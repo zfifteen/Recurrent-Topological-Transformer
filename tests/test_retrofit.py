@@ -40,6 +40,6 @@ class RetrofitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             LoopPlan(5, 1, 6)
         plan = LoopPlan(3, 1, 2)
-        for layers, loops in [([], 1), ([0]*3, 0), ([0]*3, 2), ([0]*3, 9)]:
+        for layers, loops in [([0]*3, 1.5), ([], 1), ([0]*3, 0), ([0]*3, 2), ([0]*3, 9)]:
             with self.assertRaises(ValueError):
                 plan.forward(layers, None, apply=None, loops=loops)

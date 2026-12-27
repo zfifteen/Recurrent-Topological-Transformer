@@ -16,7 +16,7 @@ diff examples/triangle-audit.json runs/triangle-audit.json
 diff examples/routing-comparison.json runs/routing-comparison.json
 ```
 
-The reference run started from commit 54f258a with the changes in this experiment. It used Linux x86_64, Python 3.12.16 and NumPy 2.3.5. The six-condition comparison took about 84 seconds in one run. Energy, joules per correct answer and peak memory were unmeasured. No Apple hardware measurements were made.
+The original run appeared in 978eb98. The expanded evaluation starts from c4847c7. It used Linux x86_64, Python 3.12.16 and NumPy 2.3.5. The expanded six-condition comparison ran in about 59 seconds with 63,544 KiB peak resident memory, including offline diagnostics. Energy and joules per correct answer were unmeasured. No Apple hardware measurements were made.
 
 ## First-pass audit
 
@@ -56,10 +56,16 @@ There is a useful boundary case. At k = 2 the swap rule always attaches the new 
 
 [routing_comparison.py](../routing_comparison.py) fits a fresh linear ridge classifier on the final byte's hidden state for each policy, seed and gain. It reuses the [pilot readout and bootstrap](routing-pilot.md). Each random RTT block stays fixed for four passes. Gain zero disables the product term while still applying the selected routes. Gain one enables it. The experiment matches parameters, inputs and passes. Only score and swap also have identical link counts. Both topology-aware rules incur additional selection work.
 
-| Triangle gain | Score | Swap | Expand |
-| ---: | ---: | ---: | ---: |
-| 0 | 51.64% | 51.71% | 52.70% |
-| 1 | 52.04% | 52.04% | 51.05% |
+| Gain | Rule | Raw | Four-cycle balanced | Constraint coverage | Visible odd cycles / 760 |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | Score | 51.64% | 50.48% | 48.02% | 46 |
+| 0 | Swap | 51.71% | 51.56% | 45.41% | 31 |
+| 0 | Expand | 52.70% | 52.09% | 49.61% | 48 |
+| 1 | Score | 52.04% | 53.10% | 48.15% | 45 |
+| 1 | Swap | 52.04% | 53.71% | 45.09% | 37 |
+| 1 | Expand | 51.05% | 51.78% | 49.67% | 55 |
+
+The [same controls](routing-pilot.md#controls) give 100% for the hand-built parity readout and 71.05% raw or 50% balanced for the four-cycle lookup. The JSON includes pair-preserving permutation bands. At gain one with score routing, the final query's triangle norm divided by ordinary message norm was 0.232, 0.175, 0.163 and 0.150 across passes. We sum Euclidean norms over all validation rows and seeds before dividing, before applying gain or output projection. A measurable contribution need not help classification.
 
 With gain one, swap changed the number correct relative to score by **+1, +5, +5, +1, and -12** across the five seeds. Each policy scored 791 correct out of 1,520 validation predictions. The paired 95% bootstrap intervals for the accuracy difference were -1.97 to +1.38 percentage points across seeds and -2.04 to +1.97 across families. Expansion used 3.81% more selected links across training and validation and scored 776 correct. All reported paired intervals in the JSON include zero.
 

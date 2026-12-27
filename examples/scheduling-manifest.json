@@ -38,6 +38,7 @@
   "splits": {
     "larger": {
       "always_no_correct": 1124,
+      "cycle4_lookup_correct": 1560,
       "disconnected": 208,
       "families": 562,
       "feasible": 1124,
@@ -45,10 +46,12 @@
       "infeasible": 1124,
       "matched_strata": 64,
       "one_edit_no_families": 128,
+      "pairs": 281,
       "rows": 2248
     },
     "test": {
       "always_no_correct": 152,
+      "cycle4_lookup_correct": 200,
       "disconnected": 8,
       "families": 76,
       "feasible": 152,
@@ -56,10 +59,12 @@
       "infeasible": 152,
       "matched_strata": 27,
       "one_edit_no_families": 10,
+      "pairs": 38,
       "rows": 304
     },
     "train": {
       "always_no_correct": 508,
+      "cycle4_lookup_correct": 708,
       "disconnected": 72,
       "families": 254,
       "feasible": 508,
@@ -67,10 +72,12 @@
       "infeasible": 508,
       "matched_strata": 56,
       "one_edit_no_families": 52,
+      "pairs": 127,
       "rows": 1016
     },
     "validation": {
       "always_no_correct": 152,
+      "cycle4_lookup_correct": 216,
       "disconnected": 8,
       "families": 76,
       "feasible": 152,
@@ -78,6 +85,7 @@
       "infeasible": 152,
       "matched_strata": 24,
       "one_edit_no_families": 7,
+      "pairs": 38,
       "rows": 304
     }
   },

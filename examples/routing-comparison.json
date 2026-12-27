@@ -8,6 +8,33 @@
     20,
     21
   ],
+  "cycle4_lookup": {
+    "raw_pct": 71.053,
+    "cycle4_balanced_pct": 50.0,
+    "included_rows_per_seed": 284,
+    "strata": {
+      "deletions_1": {
+        "families": 62,
+        "raw_pct": 75.806
+      },
+      "deletions_2": {
+        "families": 3,
+        "raw_pct": 66.667
+      },
+      "deletions_no_match_within_two": {
+        "families": 11,
+        "raw_pct": 45.455
+      },
+      "connected": {
+        "families": 74,
+        "raw_pct": 71.622
+      },
+      "disconnected": {
+        "families": 2,
+        "raw_pct": 50.0
+      }
+    }
+  },
   "width": 24,
   "steps": 4,
   "k": 3,
@@ -29,7 +56,55 @@
           322464,
           322464,
           322464
-        ]
+        ],
+        "raw_pct": 51.645,
+        "cycle4_balanced_pct": 50.479,
+        "included_rows_per_seed": 284,
+        "strata": {
+          "deletions_1": {
+            "families": 62,
+            "raw_pct": 51.613
+          },
+          "deletions_2": {
+            "families": 3,
+            "raw_pct": 63.333
+          },
+          "deletions_no_match_within_two": {
+            "families": 11,
+            "raw_pct": 48.636
+          },
+          "connected": {
+            "families": 74,
+            "raw_pct": 51.892
+          },
+          "disconnected": {
+            "families": 2,
+            "raw_pct": 42.5
+          }
+        },
+        "cycle4_probe_mse": 0.778048,
+        "cycle4_mean_baseline_mse": 1.270112,
+        "constraint_coverage": 0.480158,
+        "mean_reachable_bytes": 15.382,
+        "certifiable_infeasible": 46,
+        "infeasible": 760,
+        "triangle_ratio": [
+          0.231647,
+          0.175774,
+          0.161582,
+          0.151523
+        ],
+        "permutation_null": {
+          "draws": 256,
+          "raw_pct": [
+            47.327,
+            52.368
+          ],
+          "cycle4_balanced_pct": [
+            46.737,
+            53.483
+          ]
+        }
       },
       "swap": {
         "correct_by_seed": [
@@ -47,6 +122,54 @@
           322464,
           322464
         ],
+        "raw_pct": 51.711,
+        "cycle4_balanced_pct": 51.556,
+        "included_rows_per_seed": 284,
+        "strata": {
+          "deletions_1": {
+            "families": 62,
+            "raw_pct": 51.29
+          },
+          "deletions_2": {
+            "families": 3,
+            "raw_pct": 58.333
+          },
+          "deletions_no_match_within_two": {
+            "families": 11,
+            "raw_pct": 52.273
+          },
+          "connected": {
+            "families": 74,
+            "raw_pct": 51.622
+          },
+          "disconnected": {
+            "families": 2,
+            "raw_pct": 55.0
+          }
+        },
+        "cycle4_probe_mse": 0.772532,
+        "cycle4_mean_baseline_mse": 1.270112,
+        "constraint_coverage": 0.454137,
+        "mean_reachable_bytes": 14.974,
+        "certifiable_infeasible": 31,
+        "infeasible": 760,
+        "triangle_ratio": [
+          0.25804,
+          0.213232,
+          0.192086,
+          0.182401
+        ],
+        "permutation_null": {
+          "draws": 256,
+          "raw_pct": [
+            47.549,
+            52.015
+          ],
+          "cycle4_balanced_pct": [
+            46.893,
+            53.438
+          ]
+        },
         "minus_score": {
           "mean_pp": 0.066,
           "by_seed_pp": [
@@ -63,8 +186,62 @@
           "family_ci95_pp": [
             -2.303,
             2.368
+          ],
+          "pair_ci95_pp": [
+            -1.974,
+            1.974
+          ],
+          "seed_pair_ci95_pp": [
+            -3.158,
+            3.421
           ]
-        }
+        },
+        "common_odd_witness_by_seed": [
+          {
+            "rows": 2,
+            "by_cycle4": {
+              "1": 2
+            },
+            "left_correct": 1,
+            "right_correct": 1
+          },
+          {
+            "rows": 3,
+            "by_cycle4": {
+              "0": 2,
+              "1": 1
+            },
+            "left_correct": 2,
+            "right_correct": 2
+          },
+          {
+            "rows": 6,
+            "by_cycle4": {
+              "1": 5,
+              "2": 1
+            },
+            "left_correct": 5,
+            "right_correct": 3
+          },
+          {
+            "rows": 6,
+            "by_cycle4": {
+              "1": 5,
+              "3": 1
+            },
+            "left_correct": 3,
+            "right_correct": 4
+          },
+          {
+            "rows": 5,
+            "by_cycle4": {
+              "0": 3,
+              "1": 2
+            },
+            "left_correct": 3,
+            "right_correct": 2
+          }
+        ]
       },
       "expand": {
         "correct_by_seed": [
@@ -82,6 +259,54 @@
           332022,
           339073
         ],
+        "raw_pct": 52.697,
+        "cycle4_balanced_pct": 52.087,
+        "included_rows_per_seed": 284,
+        "strata": {
+          "deletions_1": {
+            "families": 62,
+            "raw_pct": 52.5
+          },
+          "deletions_2": {
+            "families": 3,
+            "raw_pct": 61.667
+          },
+          "deletions_no_match_within_two": {
+            "families": 11,
+            "raw_pct": 51.364
+          },
+          "connected": {
+            "families": 74,
+            "raw_pct": 52.77
+          },
+          "disconnected": {
+            "families": 2,
+            "raw_pct": 50.0
+          }
+        },
+        "cycle4_probe_mse": 0.774138,
+        "cycle4_mean_baseline_mse": 1.270112,
+        "constraint_coverage": 0.496084,
+        "mean_reachable_bytes": 15.622,
+        "certifiable_infeasible": 48,
+        "infeasible": 760,
+        "triangle_ratio": [
+          0.259223,
+          0.208755,
+          0.187671,
+          0.179411
+        ],
+        "permutation_null": {
+          "draws": 256,
+          "raw_pct": [
+            47.311,
+            52.196
+          ],
+          "cycle4_balanced_pct": [
+            46.893,
+            53.22
+          ]
+        },
         "minus_score": {
           "mean_pp": 1.053,
           "by_seed_pp": [
@@ -98,8 +323,65 @@
           "family_ci95_pp": [
             -1.118,
             3.224
+          ],
+          "pair_ci95_pp": [
+            -1.184,
+            3.289
+          ],
+          "seed_pair_ci95_pp": [
+            -2.303,
+            4.737
           ]
-        }
+        },
+        "common_odd_witness_by_seed": [
+          {
+            "rows": 2,
+            "by_cycle4": {
+              "1": 2
+            },
+            "left_correct": 1,
+            "right_correct": 1
+          },
+          {
+            "rows": 4,
+            "by_cycle4": {
+              "0": 2,
+              "1": 2
+            },
+            "left_correct": 3,
+            "right_correct": 3
+          },
+          {
+            "rows": 8,
+            "by_cycle4": {
+              "1": 7,
+              "2": 1
+            },
+            "left_correct": 6,
+            "right_correct": 4
+          },
+          {
+            "rows": 8,
+            "by_cycle4": {
+              "1": 6,
+              "2": 1,
+              "3": 1
+            },
+            "left_correct": 5,
+            "right_correct": 5
+          },
+          {
+            "rows": 15,
+            "by_cycle4": {
+              "0": 7,
+              "1": 5,
+              "2": 1,
+              "3": 2
+            },
+            "left_correct": 7,
+            "right_correct": 7
+          }
+        ]
       }
     },
     "1": {
@@ -118,7 +400,55 @@
           322464,
           322464,
           322464
-        ]
+        ],
+        "raw_pct": 52.039,
+        "cycle4_balanced_pct": 53.095,
+        "included_rows_per_seed": 284,
+        "strata": {
+          "deletions_1": {
+            "families": 62,
+            "raw_pct": 52.016
+          },
+          "deletions_2": {
+            "families": 3,
+            "raw_pct": 55.0
+          },
+          "deletions_no_match_within_two": {
+            "families": 11,
+            "raw_pct": 51.364
+          },
+          "connected": {
+            "families": 74,
+            "raw_pct": 52.23
+          },
+          "disconnected": {
+            "families": 2,
+            "raw_pct": 45.0
+          }
+        },
+        "cycle4_probe_mse": 0.808565,
+        "cycle4_mean_baseline_mse": 1.270112,
+        "constraint_coverage": 0.481458,
+        "mean_reachable_bytes": 15.413,
+        "certifiable_infeasible": 45,
+        "infeasible": 760,
+        "triangle_ratio": [
+          0.231647,
+          0.174949,
+          0.163425,
+          0.150324
+        ],
+        "permutation_null": {
+          "draws": 256,
+          "raw_pct": [
+            47.59,
+            52.516
+          ],
+          "cycle4_balanced_pct": [
+            46.434,
+            54.013
+          ]
+        }
       },
       "swap": {
         "correct_by_seed": [
@@ -136,6 +466,54 @@
           322464,
           322464
         ],
+        "raw_pct": 52.039,
+        "cycle4_balanced_pct": 53.71,
+        "included_rows_per_seed": 284,
+        "strata": {
+          "deletions_1": {
+            "families": 62,
+            "raw_pct": 52.581
+          },
+          "deletions_2": {
+            "families": 3,
+            "raw_pct": 56.667
+          },
+          "deletions_no_match_within_two": {
+            "families": 11,
+            "raw_pct": 47.727
+          },
+          "connected": {
+            "families": 74,
+            "raw_pct": 52.297
+          },
+          "disconnected": {
+            "families": 2,
+            "raw_pct": 42.5
+          }
+        },
+        "cycle4_probe_mse": 0.796702,
+        "cycle4_mean_baseline_mse": 1.270112,
+        "constraint_coverage": 0.4509,
+        "mean_reachable_bytes": 14.934,
+        "certifiable_infeasible": 37,
+        "infeasible": 760,
+        "triangle_ratio": [
+          0.25804,
+          0.21656,
+          0.193694,
+          0.182954
+        ],
+        "permutation_null": {
+          "draws": 256,
+          "raw_pct": [
+            47.722,
+            52.253
+          ],
+          "cycle4_balanced_pct": [
+            46.699,
+            53.398
+          ]
+        },
         "minus_score": {
           "mean_pp": 0.0,
           "by_seed_pp": [
@@ -152,8 +530,63 @@
           "family_ci95_pp": [
             -2.039,
             1.974
+          ],
+          "pair_ci95_pp": [
+            -2.237,
+            2.105
+          ],
+          "seed_pair_ci95_pp": [
+            -3.618,
+            3.421
           ]
-        }
+        },
+        "common_odd_witness_by_seed": [
+          {
+            "rows": 1,
+            "by_cycle4": {
+              "1": 1
+            },
+            "left_correct": 1,
+            "right_correct": 1
+          },
+          {
+            "rows": 4,
+            "by_cycle4": {
+              "0": 1,
+              "1": 3
+            },
+            "left_correct": 3,
+            "right_correct": 2
+          },
+          {
+            "rows": 6,
+            "by_cycle4": {
+              "1": 5,
+              "2": 1
+            },
+            "left_correct": 5,
+            "right_correct": 4
+          },
+          {
+            "rows": 6,
+            "by_cycle4": {
+              "1": 4,
+              "2": 1,
+              "3": 1
+            },
+            "left_correct": 5,
+            "right_correct": 4
+          },
+          {
+            "rows": 10,
+            "by_cycle4": {
+              "0": 4,
+              "1": 6
+            },
+            "left_correct": 4,
+            "right_correct": 3
+          }
+        ]
       },
       "expand": {
         "correct_by_seed": [
@@ -171,6 +604,54 @@
           331668,
           339016
         ],
+        "raw_pct": 51.053,
+        "cycle4_balanced_pct": 51.776,
+        "included_rows_per_seed": 284,
+        "strata": {
+          "deletions_1": {
+            "families": 62,
+            "raw_pct": 51.855
+          },
+          "deletions_2": {
+            "families": 3,
+            "raw_pct": 53.333
+          },
+          "deletions_no_match_within_two": {
+            "families": 11,
+            "raw_pct": 45.909
+          },
+          "connected": {
+            "families": 74,
+            "raw_pct": 51.284
+          },
+          "disconnected": {
+            "families": 2,
+            "raw_pct": 42.5
+          }
+        },
+        "cycle4_probe_mse": 0.798565,
+        "cycle4_mean_baseline_mse": 1.270112,
+        "constraint_coverage": 0.496684,
+        "mean_reachable_bytes": 15.634,
+        "certifiable_infeasible": 55,
+        "infeasible": 760,
+        "triangle_ratio": [
+          0.259223,
+          0.209723,
+          0.189844,
+          0.177655
+        ],
+        "permutation_null": {
+          "draws": 256,
+          "raw_pct": [
+            47.368,
+            52.5
+          ],
+          "cycle4_balanced_pct": [
+            46.589,
+            53.559
+          ]
+        },
         "minus_score": {
           "mean_pp": -0.987,
           "by_seed_pp": [
@@ -187,8 +668,63 @@
           "family_ci95_pp": [
             -3.092,
             1.184
+          ],
+          "pair_ci95_pp": [
+            -3.224,
+            1.118
+          ],
+          "seed_pair_ci95_pp": [
+            -4.276,
+            1.908
           ]
-        }
+        },
+        "common_odd_witness_by_seed": [
+          {
+            "rows": 2,
+            "by_cycle4": {
+              "1": 2
+            },
+            "left_correct": 1,
+            "right_correct": 1
+          },
+          {
+            "rows": 6,
+            "by_cycle4": {
+              "0": 2,
+              "1": 4
+            },
+            "left_correct": 5,
+            "right_correct": 4
+          },
+          {
+            "rows": 9,
+            "by_cycle4": {
+              "1": 8,
+              "2": 1
+            },
+            "left_correct": 6,
+            "right_correct": 5
+          },
+          {
+            "rows": 6,
+            "by_cycle4": {
+              "1": 5,
+              "2": 1
+            },
+            "left_correct": 3,
+            "right_correct": 3
+          },
+          {
+            "rows": 18,
+            "by_cycle4": {
+              "0": 7,
+              "1": 9,
+              "3": 2
+            },
+            "left_correct": 8,
+            "right_correct": 6
+          }
+        ]
       }
     }
   }

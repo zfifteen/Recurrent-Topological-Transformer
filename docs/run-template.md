@@ -34,6 +34,7 @@ Use the [energy protocol](experiments.md#energy-and-configurational-efficiency).
 
 ## Interpretation
 
+- Check the README, code map and reproduction commands against the saved run.
 - Report uncertainty and any failed or excluded runs.
 - Explain which competing explanations survive.
 - Describe one change that would make the next experiment more informative.

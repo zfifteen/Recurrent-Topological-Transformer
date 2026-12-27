@@ -2,6 +2,16 @@
 
 ## 2026-12-27
 
+### Equal access still leaves the routing question open
+
+We checked the four reviews against c4847c7. In #3, simply counting squares in the conflict graph predicted 216 of 304 validation answers. Exact matching left only 26 validation families and no disconnected cases. We kept all 76 families and added [a second score](docs/scheduling.md#four-cycle-shortcut) that balances answers within each square count. The shortcut fell from 71.05% to 50%. We also report how close each validation graph is to training.
+
+For #4, a final question mark had message paths to both endpoints of 48.15% of conflicts with changing routes and 31.20% with frozen routes. We replayed the changing routes on other problems of equal length. Coverage matched exactly on average. The [five-seed pilot](docs/routing-pilot.md) scored 52.04% adaptive and 51.05% replay with triangle messages on. Balanced scores were 53.10% and 51.59%. The raw difference ranged from -4.21 to +6.32 percentage points in a joint 95% bootstrap over seeds and matched pairs. The two routes still exposed different evidence. We have no clear win. Energy was unmeasured.
+
+For #1, a hand-built odd-walk detector and a trained readout got every validation answer right. The random model stayed inside the adaptive gain-one band from shuffling training labels by pair. We now export pair IDs and keep views together. For #2 we stopped repeating identical topology calculations, added prefix checks, centralized energy status and tightened input checks. The original prediction counts, edge totals and example traces reproduced. Run the [pilot](docs/routing-pilot.md#reproduce-on-a-cpu) and [policy comparison](docs/triangle-routing.md#reproduce-on-a-cpu) from fresh seed-17 data.
+
+Next, compare a trainable block with the reference on padded inputs before fitting it. Plan the sample size before a trained comparison. The random-weight pilot cannot settle that question. A random extra-key control for expansion and release packaging remain open.
+
 ### A public model is the goal of Track C
 
 We added [a Hugging Face release](docs/hugging-face.md) to the roadmap. The goal is for someone outside the project to download a trained RTT model, generate text and verify which parts of RTT ran. We will compare the downloaded model with both the trained candidate and its original base. The next dependency is a trained checkpoint from Track B.

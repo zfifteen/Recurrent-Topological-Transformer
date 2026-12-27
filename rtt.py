@@ -24,9 +24,9 @@ def rank_mod2(columns):
 def topology(mask):
     """Exact H0 and H1 of the causal flag complex, including isolated vertices."""
     mask = np.asarray(mask, dtype=bool)
-    n = len(mask)
-    if mask.shape != (n, n) or np.triu(mask).any():
+    if mask.ndim != 2 or mask.shape[0] != mask.shape[1] or np.triu(mask).any():
         raise ValueError("Expected square, strictly lower triangular support")
+    n = len(mask)
     edges = [(int(i), int(j)) for i, j in zip(*np.nonzero(mask))]
     index = {pair: k for k, pair in enumerate(edges)}
     r1 = rank_mod2((1 << i) | (1 << j) for i, j in edges)
@@ -41,6 +41,43 @@ def topology(mask):
                 beta0=n - r1, beta1=len(edges) - r1 - r2)
 
 
+def prefix_topology(mask):
+    """Compute exact diagnostics independently on each nonempty prefix."""
+    mask = np.asarray(mask)
+    if mask.ndim != 2 or mask.shape[0] != mask.shape[1]:
+        raise ValueError("Expected square support")
+    return [topology(mask[:i, :i]) for i in range(1, len(mask) + 1)]
+
+
+def _check_scores(scores):
+    scores = np.asarray(scores)
+    if (scores.ndim != 2 or scores.shape[0] != scores.shape[1] or not len(scores)
+            or scores.dtype.kind not in "fiu" or not np.isfinite(scores).all()):
+        raise ValueError("Expected a nonempty square matrix of finite real scores")
+    return scores if scores.dtype.kind == "f" else scores.astype(float)
+
+
+def _check_mask(mask, n):
+    mask = np.asarray(mask)
+    if mask.dtype != bool or mask.shape != (n, n) or np.triu(mask).any():
+        raise ValueError("Expected matching strictly causal boolean support")
+    return mask
+
+
+def dependency_set(supports, query=-1):
+    """Input positions with selected message paths, conditional on these masks."""
+    if not len(supports):
+        raise ValueError("Need at least one pass")
+    n = len(supports[0])
+    if not -n <= query < n:
+        raise ValueError("Query outside the support")
+    reachable = np.zeros(n, dtype=bool)
+    reachable[query] = True
+    for mask in reversed(supports):
+        reachable |= _check_mask(mask, n)[reachable].any(axis=0)
+    return reachable
+
+
 POLICIES = ("score", "swap", "expand")
 
 
@@ -48,7 +85,8 @@ def select_support(scores, k, policy="score"):
     """Start with k earlier keys (0 means dense). Expand may add one key."""
     if policy not in POLICIES:
         raise ValueError(f"Unknown routing policy {policy!r}")
-    if k < 0:
+    scores = _check_scores(scores)
+    if type(k) is not int or k < 0:
         raise ValueError("k must be nonnegative")
     n = len(scores)
     support = np.zeros((n, n), dtype=bool)
@@ -82,7 +120,9 @@ def route(scores, k):
 
 def attention_weights(scores, support):
     """Normalize the current scores over the specified routes and diagonal."""
+    scores = _check_scores(scores)
     n = len(scores)
+    support = _check_mask(support, n)
     # Self-attention keeps the first row defined. Omit loops from topology.
     allowed = support | np.eye(n, dtype=bool)
     logits = np.where(allowed, scores, -np.inf)
@@ -109,6 +149,8 @@ class Config:
     seed: int = 17
 
     def __post_init__(self):
+        if any(type(i) is not int for i in (self.width, self.steps, self.k, self.seed)):
+            raise ValueError("Expected integer width, steps, k and seed")
         if min(self.steps, self.width) < 1 or min(self.k, self.seed) < 0:
             raise ValueError("Invalid width, steps, k or seed")
         if not np.isfinite(self.gain):
@@ -137,9 +179,14 @@ def attention_scores(h, q, k):
     return ((h @ q) @ (h @ k).T) / np.sqrt(h.shape[1])
 
 
-def run(text, cfg=Config(), *, freeze_routes=False, policy="score"):
+def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
+        replay_routes=None, capture=False, diagnostics="full"):
     """Return final byte states and per-step diagnostics. All weights are frozen."""
     x, (q, k, v, o, up, down) = initialize(text, cfg)
+    if diagnostics not in ("full", "edges"):
+        raise ValueError("Expected full or edges diagnostics")
+    if replay_routes is not None and (freeze_routes or len(replay_routes) != cfg.steps):
+        raise ValueError("Replay requires one mask per step and no freeze")
     previous = None
     trace = []
     for step in range(1, cfg.steps + 1):
@@ -149,15 +196,32 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score"):
         if freeze_routes and previous is not None:
             # Keep selection work in the control, but discard its proposed routes.
             support = previous
+        if replay_routes is not None:
+            donor = _check_mask(replay_routes[step - 1], len(x))
+            if not np.array_equal(donor.sum(1), support.sum(1)):
+                raise ValueError("Replay must match each query's key budget")
+            support = donor
         weights = attention_weights(scores, support)
         values = h @ v
         message = weights @ values
-        if cfg.gain:
-            message += cfg.gain * triangle_messages(support, weights, values)
+        extra = {}
+        if cfg.gain or capture:
+            triangle = triangle_messages(support, weights, values)
+            if capture:
+                ordinary = float(np.linalg.norm(message[-1]))
+                magnitude = float(np.linalg.norm(triangle[-1]))
+                extra = dict(support=support.copy(), ordinary_norm=ordinary,
+                             triangle_norm=magnitude,
+                             triangle_ratio=magnitude / ordinary if ordinary else None)
+            if cfg.gain:
+                message += cfg.gain * triangle
         x = x + 0.5 * (message @ o)
         x = x + 0.5 * (np.tanh(normalize(x) @ up) @ down)
         changed = None if previous is None else int(np.count_nonzero(support ^ previous))
-        trace.append(dict(step=step, changed_edges=changed, **topology(support)))
+        # Only cache the diagnostic. Selection and weighting still run every pass.
+        if changed != 0:
+            stats = topology(support) if diagnostics == "full" else dict(edges=int(support.sum()))
+        trace.append(dict(step=step, changed_edges=changed, **stats, **extra))
         previous = support
     return x, trace
 

@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import random
 
+from reporting import ENERGY
+
 SIZES = (8, 9, 10)
 DRAWS = 12_000
 SPLITS = ("train", "validation", "test", "larger")
@@ -104,6 +106,13 @@ def features(n, edges):
     return 3 + 2 * len(edges), len(edges), tuple(sorted(map(len, adj))), triangles
 
 
+def cycle4(n, edges):
+    """Each square has two opposite vertex pairs, even when it has chords."""
+    adj = adjacency(n, edges)
+    common = (len(a & b) for a, b in combinations(adj, 2))
+    return sum(k * (k - 1) // 2 for k in common) // 2
+
+
 def components(n, edges):
     """Sorted component sizes, used as an extra control for connectivity."""
     adj = adjacency(n, edges)
@@ -190,10 +199,11 @@ def generate(seed=17, views=4):
     data = {}
     for split, pairs in planned.items():
         rows = []
-        for n, pair in pairs:
+        for index, (n, pair) in enumerate(pairs):
             for fid, answer, edges in pair:
                 for _ in range(views):
-                    rows.append(dict(text=render(n, edges, rng), label=int(answer), family=fid))
+                    rows.append(dict(text=render(n, edges, rng), label=int(answer),
+                                     family=fid, pair=f"{split}-{index:04d}"))
         rng.shuffle(rows)
         data[split] = rows
     return data
@@ -204,6 +214,9 @@ def audit(data, views):
     owners = {}
     summary = {}
     lookup = defaultdict(Counter)
+    cycle_lookup = defaultdict(Counter)
+    pair_of = {}
+    pairs = defaultdict(dict)
     for split in SPLITS:
         rows = data[split]
         strata = defaultdict(Counter)
@@ -230,9 +243,15 @@ def audit(data, views):
             disconnected += len(sizes) > 1
             key = features(n, edges)
             strata[key, sizes][label] += 1
-            shortcuts.append((key, label))
+            pair = row.get("pair")
+            if not isinstance(pair, str) or not pair or pair_of.setdefault(fid, pair) != pair:
+                raise ValueError("Missing or inconsistent pair identity")
+            pairs[pair][fid] = (split, key, sizes, label)
+            squares = cycle4(n, edges)
+            shortcuts.append((key, squares, label))
             if split == "train":
                 lookup[key][label] += 1
+                cycle_lookup[squares][label] += 1
         if not counts or set(counts.values()) != {views}:
             raise ValueError("Unexpected family multiplicities")
         if any(c[0] != c[1] for c in strata.values()):
@@ -241,7 +260,9 @@ def audit(data, views):
             raise ValueError("Duplicate presentation")
 
         # Predict training majority by the four specified features, ties/unseen -> 0.
-        correct = sum(int(lookup[key][1] > lookup[key][0]) == y for key, y in shortcuts)
+        correct = sum(int(lookup[key][1] > lookup[key][0]) == y for key, _, y in shortcuts)
+        cycle_correct = sum(int(cycle_lookup[k][1] > cycle_lookup[k][0]) == y
+                            for _, k, y in shortcuts)
         # Count distinct infeasible families one deletion from an in-split yes family.
         near = 0
         for n, edges, label in graphs.values():
@@ -252,10 +273,15 @@ def audit(data, views):
                         near += 1
                         break
         yes = sum(row["label"] for row in rows)
-        summary[split] = dict(rows=len(rows), families=len(counts), feasible=yes,
+        summary[split] = dict(rows=len(rows), families=len(counts), pairs=len(counts) // 2,
+                              cycle4_lookup_correct=cycle_correct, feasible=yes,
                               infeasible=len(rows) - yes, disconnected=disconnected,
                               matched_strata=len(strata), one_edit_no_families=near,
                               feature_lookup_correct=correct, always_no_correct=len(rows) - yes)
+    for members in pairs.values():
+        if (len(members) != 2 or len({v[:3] for v in members.values()}) != 1
+                or {v[3] for v in members.values()} != {0, 1}):
+            raise ValueError("Expected two matched families of opposite labels per pair")
     return summary
 
 
@@ -264,7 +290,7 @@ def export(output, seed=17, views=4):
     report = dict(seed=seed, views_per_family=views, sizes=SIZES, draws_per_size=DRAWS,
                   edges="n-1 through n+2", triangles=0, isolates=False,
                   cross_check=cross_check(), splits=audit(data, views),
-                  energy="unmeasured")
+                  energy=ENERGY)
     output.mkdir(parents=True, exist_ok=True)
     for split, rows in data.items():
         with (output / f"{split}.jsonl").open("w", encoding="utf-8") as stream:

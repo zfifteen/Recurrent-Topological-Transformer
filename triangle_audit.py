@@ -6,12 +6,13 @@ from pathlib import Path
 
 import numpy as np
 
+from reporting import ENERGY
 from rtt import POLICIES, Config, attention_scores, initialize, normalize, select_support
 
 
-def query_triangles(mask):
+def query_triangles(mask, query=-1):
     """The selected keys induce one edge per triangle ending at the query."""
-    keys = np.flatnonzero(mask[-1])
+    keys = np.flatnonzero(mask[query])
     return int(mask[np.ix_(keys, keys)].sum())
 
 
@@ -46,7 +47,7 @@ def main():
               for name in POLICIES}
     print(json.dumps(dict(split="train", prompts=len(texts), width=24, k=3, step=1,
                           query="last byte", observations=len(texts) * len(runs),
-                          zero_queries=pooled, energy="unmeasured", runs=runs), indent=2))
+                          zero_queries=pooled, energy=ENERGY, runs=runs), indent=2))
 
 
 if __name__ == "__main__":

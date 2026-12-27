@@ -13,7 +13,8 @@ class LoopPlan:
     stop: int
 
     def __post_init__(self):
-        if not 0 <= self.start < self.stop <= self.depth:
+        if (any(type(i) is not int for i in (self.start, self.stop, self.depth))
+                or not 0 <= self.start < self.stop <= self.depth):
             raise ValueError("Expected a nonempty block inside the original layer stack")
 
     def forward(self, layers, state, *, loops=1, apply, bridge=None):
@@ -25,7 +26,7 @@ class LoopPlan:
         """
         if len(layers) != self.depth:
             raise ValueError("Checkpoint depth differs from the plan")
-        if not 1 <= loops <= 8:
+        if type(loops) is not int or not 1 <= loops <= 8:
             raise ValueError("Set loops between one and eight")
         if loops > 1 and bridge is None:
             raise ValueError("Supply an explicit re-entry bridge for later passes")

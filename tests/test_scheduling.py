@@ -58,6 +58,15 @@ class SplitTests(unittest.TestCase):
             self.assertGreater(summary["disconnected"], 0)
             self.assertEqual(2 * summary["feature_lookup_correct"], summary["rows"])
 
+        self.assertEqual(report["validation"]["cycle4_lookup_correct"], 216)
+        self.assertEqual(report["validation"]["pairs"], 38)
+
+    def test_wrong_pair(self):
+        rows = [r.copy() for r in self.data["train"]]
+        rows[0]["pair"] = "bogus"
+        with self.assertRaisesRegex(ValueError, "pair"):
+            s.audit(dict(self.data, train=rows), 4)
+
     def test_leakage_fails_even_after_relabeling(self):
         row = self.data["train"][0].copy()
         row["text"] = row["text"].translate(str.maketrans("AB", "BA"))

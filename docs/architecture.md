@@ -51,6 +51,10 @@ Each trace entry describes the support used to produce that step's output. A cha
 | Function in [rtt.py](../rtt.py) | Responsibility |
 | --- | --- |
 | `Config` | Validate the experimental settings |
+| `initialize`, `normalize`, `attention_scores` | Draw initial states and weights, scale rows and score keys |
+| `POLICIES` | Enumerate score, swap and expand |
+| `dependency_set` | Trace selected message paths backwards through the passes |
+| `prefix_topology` | Run exact topology separately on each prefix |
 | `run` | Initialize once, repeat the block and return states and trace |
 | `select_support`, `attention_weights`, `route` | Select earlier keys, normalize the scores and expose both results |
 | `triangle_messages` | Compute the additional feature interaction |
@@ -60,7 +64,11 @@ Each trace entry describes the support used to produce that step's output. A cha
 
 ## Cost and boundaries
 
-The prototype forms dense scores and uses dense matrix multiplication even when the support is sparse. Attention requires order N squared times d arithmetic. Sorting all eligible scores costs up to order N squared log N. The triangle operation examines at most k choose two pairs per position in sparse mode. In dense mode the number of triples grows cubically. Exact boundary reduction adds separate time and memory costs.
+The prototype forms dense scores and uses dense matrix multiplication even when the support is sparse. Attention requires order N squared times d arithmetic. Sorting all eligible scores costs up to order N squared log N. Score and swap examine at most k choose two pairs per position in sparse mode. Expansion permits (k + 1) choose two, or six instead of three at k = 3. In dense mode the number of triples grows cubically. Exact boundary reduction adds separate time and memory costs.
+
+Consecutive identical supports reuse the topology summary. Selection and normalization still run each time. Use `diagnostics="edges"` to omit homology. With `capture=True`, each trace entry also holds a copy of the boolean mask and final-query norms before gain and output projection. This computes the diagnostic triangle even at gain zero. It leaves states unchanged and adds overhead. The default JSON traces stay unchanged.
+
+`prefix_topology` makes N independent calls on progressively larger squares. Dense triangle enumeration alone visits order N to the fourth triples across prefixes, before boundary reduction. This reference check stays outside the block. Appending positions leaves all earlier results unchanged.
 
 The 64-byte cap keeps this reference implementation small. A production experiment should benchmark selection, message passing and homology separately. Reporting only selected edges as a measure of compute would be misleading.
 

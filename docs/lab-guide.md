@@ -14,7 +14,7 @@ python -c "import platform, numpy; print(platform.machine(), platform.python_ver
 python -m unittest discover -s tests -v
 ```
 
-The reference run used Python 3.12.16 with NumPy 2.3.5 on Linux. On Apple silicon, look for arm64 when checking the machine type. The example only uses the CPU. There is no CUDA or Metal setup. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+The reference run used Python 3.12.16 with NumPy 2.3.5 on Linux. The control suite also passed locally on Python 3.13.5 with NumPy 2.2.4. Keep the pinned environment for reference results. On Apple silicon, look for arm64 when checking the machine type. The example only uses the CPU. There is no CUDA or Metal setup. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
 ## A ten-minute investigation
 

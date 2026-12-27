@@ -5,46 +5,38 @@ from pathlib import Path
 
 import numpy as np
 
-from probe import paired_summary, readout
-from rtt import POLICIES, Config, run
-
-
-def evaluate(train, validation, seed, gain, policy):
-    cfg = Config(seed=seed, gain=gain)
-    states = []
-    edges = 0
-    for row in train + validation:
-        x, trace = run(row["text"], cfg, policy=policy)
-        states.append(x[-1])
-        edges += sum(step["edges"] for step in trace)
-    features = np.stack(states)
-    cut = len(train)
-    predicted = readout(features[:cut], np.array([r["label"] for r in train]), features[cut:])
-    correct = (predicted == np.array([r["label"] for r in validation])).astype(int)
-    return correct, edges
+from evaluation import Evaluation, common_witness
+from probe import evaluate, paired_summary, permuted_labels, summarize
+from reporting import ENERGY
+from rtt import POLICIES, Config
 
 
 def compare(train, validation, seeds=range(17, 22)):
-    if {r["family"] for r in train} & {r["family"] for r in validation}:
-        raise ValueError("Family overlap between training and validation")
+    metrics = Evaluation(train, validation)
+    has_pairs = all("pair" in r for r in train + validation)
+    null_y = permuted_labels(train) if has_pairs else None
     report = {}
     for gain in (0, 1):
         results = {}
         for policy in POLICIES:
-            runs = [evaluate(train, validation, seed, gain, policy) for seed in seeds]
-            correct = np.stack([run[0] for run in runs])
-            edges = [run[1] for run in runs]
+            runs = [evaluate(train, validation, Config(seed=seed, gain=gain), metrics,
+                             policy=policy, null_y=null_y) for seed in seeds]
+            correct = np.stack([run["correct"] for run in runs])
+            edges = [run["edges"] for run in runs]
             record = dict(correct_by_seed=correct.sum(axis=1).tolist(),
                           mean_accuracy_pct=round(100 * float(correct.mean()), 3),
-                          edges_by_seed=edges)
+                          edges_by_seed=edges, **summarize(runs, metrics))
             if policy == "score":
-                baseline = correct
+                baseline, reference = correct, runs
             else:
                 record["minus_score"] = paired_summary(correct - baseline, validation)
+                record["common_odd_witness_by_seed"] = [
+                    common_witness(a, b, metrics) for a, b in zip(runs, reference)]
             results[policy] = record
         report[gain] = results
     return dict(train=len(train), validation=len(validation), seeds=list(seeds),
-                width=24, steps=4, k=3, energy="unmeasured", by_gain=report)
+                cycle4_lookup=metrics.shortcut,
+                width=24, steps=4, k=3, energy=ENERGY, by_gain=report)
 
 
 if __name__ == "__main__":
