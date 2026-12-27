@@ -2,6 +2,10 @@
 
 ## 2026-12-27
 
+### A public model is the goal of Track C
+
+We added [a Hugging Face release](docs/hugging-face.md) to the roadmap. The goal is for someone outside the project to download a trained RTT model, generate text and verify which parts of RTT ran. We will compare the downloaded model with both the trained candidate and its original base. The next dependency is a trained checkpoint from Track B.
+
 ### Three strong keys can leave the triangle message empty
 
 We reproduced the [triangle audit](docs/triangle-routing.md). Across five seeds, the final position had no linked pair on the first pass in 807 of 5,080 training observations. We added two optional rules. Swapping a key closed a triangle without adding links. Expanding allowed one extra link.

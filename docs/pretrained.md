@@ -8,6 +8,10 @@ Claude proposed starting with an existing checkpoint, looping the middle layers,
 
 The repository includes an executable layer scheduler and tests with synthetic layers. The pretrained model loader, MLX attention implementation, LoRA training and Mac power measurements remain open. No results from this repository establish that a pretrained retrofit preserves logits, reduces energy or improves reasoning.
 
+## Handoff to Track C
+
+Keep the base revision, tokenizer, training configuration, reference outputs and all trained RTT parameters together for each candidate. [Track C](hugging-face.md) uses these records to verify that a downloaded model behaves like the trained model.
+
 ## Start with an intact model
 
 Target an Apple M1 Max with 32 GB of unified memory. Use MLX and MLX-LM for the initial backend. Keep the NumPy setup independent of Apple-only packages. Begin with the smaller checkpoint, then repeat with Qwen. These splits are proposed starting points. Indices start at zero and the stop index is excluded.

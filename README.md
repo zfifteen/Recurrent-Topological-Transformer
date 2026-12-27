@@ -6,10 +6,11 @@
 
 His [founding hypothesis](docs/background.md#the-founding-hypothesis) is that a model can expand what it can do by learning more ways to use the same parameters. RTT investigates whether changing which connections are active during reasoning can improve accuracy within a fixed energy budget.
 
-## Two research tracks
+## Three project tracks
 
 - **Track A** uses the [CPU reference](rtt.py) to isolate recurrence, key selection and triangle messages. The next milestone is training the block itself.
 - **Track B** will retrofit [SmolLM2 and Qwen on Apple silicon](docs/pretrained.md). A [layer scheduler](retrofit.py) preserves the original layer order in one pass. Pretrained logit checks and MLX training remain open.
+- **Track C** will [publish a modified RTT language model on Hugging Face](docs/hugging-face.md). The release will include runnable inference code and a check that the downloaded model actually uses RTT. No checkpoint has been released yet.
 
 The [triangle experiment](docs/triangle-routing.md) found that three individually strong keys sometimes leave no linked pair for the triangle message. One replacement eliminated those cases at the same link budget. With triangle messages on, both the original and replacement rules scored 52.04% on validation with frozen random weights.
 

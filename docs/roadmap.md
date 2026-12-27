@@ -2,9 +2,11 @@
 
 [Home](../README.md) · [Protocol](experiments.md) · [Contributing](../CONTRIBUTING.md)
 
-## Two complementary tracks
+## Three complementary tracks
 
 **Track A** keeps the laptop-scale reference and controlled tests below. **Track B** applies the same questions to an existing language model. Both use the same scheduling families, accuracy definitions and energy protocol. Report each model separately since tokenization, training and available information differ.
+
+**Track C** turns a trained Track B candidate into a downloadable Hugging Face release. Track A supplies controls and verification methods.
 
 ## Track A. Controlled experiments
 
@@ -48,6 +50,16 @@ Follow the [Apple silicon plan](pretrained.md). Claude proposed introducing recu
 4. Compare score routing, topology-aware swaps and variable budgets under matched conditions. Check retention and measure energy per correct answer. Repeat with Qwen2.5-0.5B-Instruct after the smaller model passes the checks.
 
 **Exit test.** A pinned checkpoint can be reproduced with the additions disabled. Training and evaluation can be rerun with a documented memory budget. Report the effect of each addition, including null results.
+
+## Track C. Publish an RTT model on Hugging Face
+
+**Planned.** Publish a trained, modified language model that runs the RTT architecture by default. Follow the [release checklist](hugging-face.md) once Track B produces a candidate.
+
+1. Select the checkpoint, verify redistribution terms and package the weights, architecture, tokenizer and runtime.
+2. Check that the exported model reproduces the original RTT outputs and runs the intended recurrent and triangle operations. Compare it with the base model.
+3. Publish the checkpoint and model card on the Hub. Link the exact release revision and evaluation results here.
+
+**Exit test.** From a clean environment, a researcher can download the pinned release, generate text, verify RTT execution and reproduce the documented comparison using the model card alone.
 
 ## Longer-term questions
 
