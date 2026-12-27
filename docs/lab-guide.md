@@ -38,7 +38,8 @@ Check whether dense and tree routing give identical loop counts despite differen
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--text` | `A implies B. B implies C. A?` | Between 1 and 64 UTF-8 bytes |
-| `--k` | 3 | Earlier positions retained per query, with 0 meaning dense |
+| `--k` | 3 | Initial budget of earlier positions per query, with 0 meaning dense |
+| `--policy` | `score` | Keep top scores, `swap` one key or `expand` by one for [triangle coverage](triangle-routing.md) |
 | `--steps` | 4 | Positive number of passes through the shared block |
 | `--width` | 24 | Positive hidden dimension |
 | `--gain` | 1 | Finite multiplier for the triangle message, with 0 disabling it |
@@ -58,7 +59,7 @@ The top-level JSON includes the configuration, byte count, Python version, NumPy
 | beta1 | Independent loops modulo filled triangle boundaries |
 | changed_edges | Added plus removed edges since the last step, null on the first |
 
-For fixed k and length, every new edge replaces another, so the change count is even. It can be zero while attention values change.
+For fixed k and length under `score` or `swap`, every new edge replaces another, so the change count is even. Under `expand` the budget can vary. A zero change count still allows the attention weights to change.
 
 ## Python interface
 

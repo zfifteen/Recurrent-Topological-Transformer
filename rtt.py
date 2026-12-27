@@ -41,8 +41,13 @@ def topology(mask):
                 beta0=n - r1, beta1=len(edges) - r1 - r2)
 
 
-def select_support(scores, k):
-    """Select up to k previous tokens per query. Zero means all predecessors."""
+POLICIES = ("score", "swap", "expand")
+
+
+def select_support(scores, k, policy="score"):
+    """Start with k earlier keys (0 means dense). Expand may add one key."""
+    if policy not in POLICIES:
+        raise ValueError(f"Unknown routing policy {policy!r}")
     if k < 0:
         raise ValueError("k must be nonnegative")
     n = len(scores)
@@ -50,6 +55,22 @@ def select_support(scores, k):
     for i in range(1, n):
         selected = np.argsort(-scores[i, :i], kind="stable")[:k or i]
         support[i, selected] = True
+        if policy == "score" or not 2 <= k < i:
+            continue
+        # Earlier rows are final. A link in either direction between two
+        # selected keys closes a triangle at this query.
+        if any(support[max(a, b), min(a, b)] for a, b in combinations(selected, 2)):
+            continue
+        retained = selected[:-1] if policy == "swap" else selected
+        prefix = support[:i, :i]
+        neighbors = prefix[retained].any(axis=0) | prefix[:, retained].any(axis=1)
+        candidates = np.flatnonzero(neighbors & ~support[i, :i])
+        # Every earlier vertex has a neighbor when i >= 2. With no existing
+        # triangle all those neighbors are outside the original selection.
+        replacement = candidates[np.argmax(scores[i, candidates])]
+        if policy == "swap":
+            support[i, selected[-1]] = False
+        support[i, replacement] = True
     return support
 
 
@@ -98,8 +119,8 @@ def normalize(x):
     return (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)
 
 
-def run(text, cfg=Config(), *, freeze_routes=False):
-    """Return final byte states and per-step diagnostics. All weights are frozen."""
+def initialize(text, cfg):
+    """Return the starting states and shared weights in reference draw order."""
     data = text.encode("utf-8")
     if not 1 <= len(data) <= 64:
         raise ValueError("Supply 1 to 64 UTF-8 bytes")
@@ -109,12 +130,22 @@ def run(text, cfg=Config(), *, freeze_routes=False):
     positions = rng.standard_normal((64, d))
     q, k, v, o, up, down = rng.standard_normal((6, d, d)) / np.sqrt(d)
     x = embedding[list(data)] + 0.25 * positions[:len(data)]
+    return x, (q, k, v, o, up, down)
+
+
+def attention_scores(h, q, k):
+    return ((h @ q) @ (h @ k).T) / np.sqrt(h.shape[1])
+
+
+def run(text, cfg=Config(), *, freeze_routes=False, policy="score"):
+    """Return final byte states and per-step diagnostics. All weights are frozen."""
+    x, (q, k, v, o, up, down) = initialize(text, cfg)
     previous = None
     trace = []
     for step in range(1, cfg.steps + 1):
         h = normalize(x)
-        scores = ((h @ q) @ (h @ k).T) / np.sqrt(d)
-        support = select_support(scores, cfg.k)
+        scores = attention_scores(h, q, k)
+        support = select_support(scores, cfg.k, policy)
         if freeze_routes and previous is not None:
             # Keep selection work in the control, but discard its proposed routes.
             support = previous
@@ -139,14 +170,20 @@ def main():
     parser.add_argument("--width", type=int, default=24)
     parser.add_argument("--gain", type=float, default=1.0, help="triangle gain, 0 disables")
     parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument("--policy", choices=POLICIES, default="score",
+                        help="score (default), swap at fixed k or expand by one")
     args = vars(parser.parse_args())
+    policy = args.pop("policy")
     text = args.pop("text")
     try:
         cfg = Config(**args)
-        _, trace = run(text, cfg)
+        _, trace = run(text, cfg, policy=policy)
     except ValueError as error:
         parser.error(str(error))
-    print(json.dumps(dict(config=asdict(cfg), input_bytes=len(text.encode()),
+    config = asdict(cfg)
+    if policy != "score":
+        config["policy"] = policy
+    print(json.dumps(dict(config=config, input_bytes=len(text.encode()),
                           python=platform.python_version(), numpy=np.__version__,
                           trace=trace), indent=2))
 

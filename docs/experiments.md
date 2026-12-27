@@ -24,6 +24,12 @@ This gives eight cells. Also measure a single pass through the shared block. Var
 
 Report two comparisons. First hold width, number of passes and training examples fixed. Then match total training compute by tuning width or training duration using validation data. Shared blocks change parameter count, and triangle enumeration changes cost. One comparison cannot hold every resource fixed. Report parameters, training tokens, measured runtime, peak memory and inference latency for each cell.
 
+### Compare routing policies
+
+Use [the first-pass audit](triangle-routing.md) to verify how often a query has a linked pair. Keep the original score policy for the eight cells above. Add a separate comparison of score selection, a topology-aware swap and a variable budget, with gain zero and one. Report graph coverage, triangle message norm, prediction quality and cost separately. Distinguish reselecting keys on each pass from learning how many keys to select.
+
+For the [pretrained experiments](pretrained.md), first establish one-pass equivalence. Reuse a single checkpoint revision and fixed tokenizer across conditions. Record the realized edge budget per head and the number of queries for which a cap actually removed keys.
+
 ## Energy and configurational efficiency
 
 Compare the trained recurrent model with two controls that reuse its weights. In the first, freeze each input's routing mask after the first pass. In the second, replay the sequence of masks from another input of the same length. The first control tests the value of revising a route. The second tests whether matching the route to the problem matters. Keep the number of passes, precision, key budget and batch size fixed. Recompute attention weights on the selected keys in every condition.

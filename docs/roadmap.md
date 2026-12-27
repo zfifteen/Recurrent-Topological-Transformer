@@ -2,33 +2,52 @@
 
 [Home](../README.md) · [Protocol](experiments.md) · [Contributing](../CONTRIBUTING.md)
 
-## 0. Reference implementation
+## Two complementary tracks
+
+**Track A** keeps the laptop-scale reference and controlled tests below. **Track B** applies the same questions to an existing language model. Both use the same scheduling families, accuracy definitions and energy protocol. Report each model separately since tokenization, training and available information differ.
+
+## Track A. Controlled experiments
+
+### 0. Reference implementation
 
 **Available.** The NumPy instrument computes recurrent states, selected edges, triangle messages and exact low-dimensional homology. It includes a seven-position counterexample, three traces and deterministic tests.
 
-## 1. Build a benchmark with reliable labels
+### 1. Build a benchmark with reliable labels
 
 **Complete for the reference run.** The [benchmark](scheduling.md) includes a generator, independent solvers, a fixed pair of prompts and a manifest. The solvers agreed on all 1,100 labeled graphs through five vertices including the empty graph. All four splits have disjoint families and both shortcut baselines scored 50%. The [frozen-model pilot](routing-pilot.md) found no clear benefit from changing routes.
 
 **Exit test.** Solvers agree on all small instances, no graph family crosses splits, and the simple baselines in the protocol have been measured.
 
-## 2. Train a minimal model
+### 2. Train a minimal model
 
 **Next.** Port the reference operations to a differentiable backend. Retain a CPU path. Add batched examples, padding masks, a vocabulary projection, checkpoints and a single-command training run. Import reference weights to compare the two implementations before training.
 
 **Exit test.** The port reproduces the reference masks and states within a documented tolerance, overfits a tiny dataset, and passes the prefix test with padding and mixed lengths.
 
-## 3. Measure the contribution of each change
+### 3. Measure the contribution of each change
+
+The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 
 Run the eight comparison cells in the protocol. Save per-seed results and report the time spent measuring topology separately. Compare adaptive routing with frozen and replayed routes using the [energy protocol](experiments.md#energy-and-configurational-efficiency). Add a second task involving variable binding or multi-step retrieval to check transfer.
 
 **Exit test.** A clean checkout can regenerate the results table and show every comparison, including outcomes that favor the simpler model.
 
-## 4. Intervene before adding feedback
+### 4. Intervene before adding feedback
 
 Implement matched rewiring and keep complete records of which examples admit valid swaps. Test whether knowledge of the first Betti number adds predictive value over ordinary graph statistics. Keep any exploratory feature search separate from the final evaluation.
 
 **Decision.** Build a topology-aware stopping controller only if the predictive signal survives held-out evaluation and has a plausible cost advantage. Otherwise keep topology as an analysis tool and explain the result.
+
+## Track B. Pretrained retrofits
+
+Follow the [Apple silicon plan](pretrained.md). Claude proposed introducing recurrence and sparsity incrementally. Preserve every original layer so that an unmodified one-pass execution can serve as the control.
+
+1. **Available.** The [scheduler](../retrofit.py) reuses middle layers and bypasses the bridge on the first pass. Synthetic tests check order, reuse and exact one-pass outputs.
+2. **Next.** Connect SmolLM2-135M to MLX and verify logits against the intact checkpoint before any updates. Record the model revision, backend and numerical tolerances.
+3. Freeze the original weights, install LoRA and a re-entry bridge, then test increasing recurrent depth. Introduce the triangle gain from zero and progressively reduce the key budget.
+4. Compare score routing, topology-aware swaps and variable budgets under matched conditions. Check retention and measure energy per correct answer. Repeat with Qwen2.5-0.5B-Instruct after the smaller model passes the checks.
+
+**Exit test.** A pinned checkpoint can be reproduced with the additions disabled. Training and evaluation can be rerun with a documented memory budget. Report the effect of each addition, including null results.
 
 ## Longer-term questions
 

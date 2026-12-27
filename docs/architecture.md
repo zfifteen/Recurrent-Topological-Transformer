@@ -16,6 +16,8 @@ $$S = (H W_Q)(H W_K)^T / \sqrt{d}.$$
 
 Row i is the receiving query. Column j is a possible sender. Only j less than i can enter the binary support matrix M. Each row keeps its k highest-scoring earlier positions, or all available positions if there are fewer. Ties favor earlier positions. The special value k = 0 requests dense attention.
 
+The default `score` policy ends here. Optional `swap` and `expand` rules inspect links among the selected keys using only completed earlier rows. They replace one key or add one when necessary to form a triangle. See the [selection algorithm and limits](triangle-routing.md). With expansion, use k plus one when bounding the number of keys. The [pretrained model plan](pretrained.md) applies these rules separately per query head.
+
 ### 2. Normalize selected scores
 
 Apply row softmax over the selected keys plus the query itself. Subtract the largest permitted logit before exponentiation. This gives the attention matrix A. A self-link keeps the first row valid and supplies a local value at every position. Graph analysis excludes those self-links.

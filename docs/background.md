@@ -56,6 +56,8 @@ The model measures a graph of selected routes. A route may have a tiny weight, s
 6. [Geiping et al., 2025](https://arxiv.org/abs/2502.05171) investigates repeated computation inside a language model. RTT borrows weight sharing across depth. Any improvement must be compared with recurrence alone.
 7. [Roy et al., 2025](https://arxiv.org/abs/2507.02754) studies trilinear attention and token efficiency. RTT uses a simpler product gated by three selected edges. Results from that paper do not transfer to this operator.
 
+For later work on converting pretrained models, see the [retrofit studies, public checkpoints and MLX documentation](pretrained.md#prior-work-and-limits).
+
 ## What would change our minds?
 
 If an ordinary recurrent model predicts just as well at the same cost, there is little reason to build a more expensive controller. If simple edge statistics predict the same errors, use them. If the effect vanishes after matching which evidence remains available, information access is a more plausible explanation than loop structure.

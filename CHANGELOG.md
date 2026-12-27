@@ -2,6 +2,14 @@
 
 ## 2026-12-27
 
+### Three strong keys can leave the triangle message empty
+
+We reproduced the [triangle audit](docs/triangle-routing.md). Across five seeds, the final position had no linked pair on the first pass in 807 of 5,080 training observations. We added two optional rules. Swapping a key closed a triangle without adding links. Expanding allowed one extra link.
+
+With triangle messages enabled, the swap rule gained 12 correct validation predictions across four seeds and lost 12 on the fifth. Both score and swap finished at 791 of 1,520. The block still uses random weights. We left score routing as the default. Energy was unmeasured.
+
+We also adopted [two research tracks](docs/roadmap.md). Alongside the trainable CPU reference, we will test Claude's pretrained retrofit proposal on SmolLM2 and then Qwen. The new scheduler passes synthetic checks. Comparing real one-pass logits on Apple silicon is still ahead.
+
 ### The first scheduling benchmark
 
 We built [a two-slot scheduling task](docs/scheduling.md) and checked the labels two ways. Both solvers agreed on 1,100 small graphs and every generated prompt. The first draft had more disconnected graphs in one class. We matched component sizes too. The final dataset has 968 distinct graph families, each confined to one split. Four ways of writing each problem give 3,872 prompts.

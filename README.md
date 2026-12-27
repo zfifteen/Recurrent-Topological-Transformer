@@ -6,6 +6,13 @@
 
 His [founding hypothesis](docs/background.md#the-founding-hypothesis) is that a model can expand what it can do by learning more ways to use the same parameters. RTT investigates whether changing which connections are active during reasoning can improve accuracy within a fixed energy budget.
 
+## Two research tracks
+
+- **Track A** uses the [CPU reference](rtt.py) to isolate recurrence, key selection and triangle messages. The next milestone is training the block itself.
+- **Track B** will retrofit [SmolLM2 and Qwen on Apple silicon](docs/pretrained.md). A [layer scheduler](retrofit.py) preserves the original layer order in one pass. Pretrained logit checks and MLX training remain open.
+
+The [triangle experiment](docs/triangle-routing.md) found that three individually strong keys sometimes leave no linked pair for the triangle message. One replacement eliminated those cases at the same link budget. With triangle messages on, both the original and replacement rules scored 52.04% on validation with frozen random weights.
+
 ## A first test of the mathematics
 
 We can answer one narrower question exactly. If two causal attention patterns have the same number of connections at every position, and the same number of triangles, can their loops still differ?
@@ -51,6 +58,8 @@ The RTT block uses frozen random weights. The [two-slot scheduling benchmark](do
 ```sh
 python scheduling.py --seed 17 --views 4
 OPENBLAS_NUM_THREADS=1 python probe.py
+python triangle_audit.py
+OPENBLAS_NUM_THREADS=1 python routing_comparison.py
 ```
 
 ## How the experiment works

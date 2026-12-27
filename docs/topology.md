@@ -36,7 +36,7 @@ Edges and triangles suffice for these two ranks. A higher-dimensional void requi
 
 **One predecessor.** Every position after the first selects exactly one earlier key. Following predecessors reaches position zero. The graph is connected and has N minus one edges, hence it is a tree. It can change its routes while keeping zero loops.
 
-**Two predecessors.** Each new position can close at most one triangle with its two earlier keys. Every such triangle introduces an edge absent from the boundaries of all previous triangles, so those columns are independent. Thus r2 equals the triangle count. For fixed length and k = 2, the first Betti number adds no information beyond the number of triangles. This is a useful negative control.
+**Two predecessors.** Each new position can close at most one triangle with its two earlier keys. Every such triangle introduces an edge absent from the boundaries of all previous triangles, so those columns are independent. Thus r2 equals the triangle count. For fixed length and exactly two previous keys wherever available, the first Betti number adds no information beyond the number of triangles. This is a useful negative control. The [swap rule](triangle-routing.md) fills every potential loop at k = 2. Expansion may select a third predecessor, so this identity need not hold for that policy.
 
 These arguments also imply that the default routing rule always gives one component for nonempty input. A measured value above one would indicate a bug or a different routing rule.
 
