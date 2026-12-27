@@ -2,6 +2,10 @@
 
 ## 2026-12-27
 
+### Run the reference checks on pushes and pull requests
+
+For #1 and #2 we added a read-only GitHub Actions job for Python 3.12 and 3.13. It runs the full suite, the matched graphs, both sparse and dense traces and a seed-17 manifest comparison. All 53 tests passed locally on both interpreters. The longer model experiments remain separate.
+
 ### Equal access still leaves the routing question open
 
 We checked the four reviews against c4847c7. In #3, simply counting squares in the conflict graph predicted 216 of 304 validation answers. Exact matching left only 26 validation families and no disconnected cases. We kept all 76 families and added [a second score](docs/scheduling.md#four-cycle-shortcut) that balances answers within each square count. The shortcut fell from 71.05% to 50%. We also report how close each validation graph is to training.
