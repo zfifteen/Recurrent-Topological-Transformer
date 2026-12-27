@@ -14,6 +14,7 @@ Copy this file to a new run directory. Fill in the planned comparison before exa
 - Paste the command, configuration, seeds and input or dataset manifest.
 - Record the split unit, number of examples per class and leakage checks.
 - State the time and memory budget and which operations the timing includes.
+- Record the energy meter, measurement boundary, sampling interval, warm-up, repetitions, batch size and precision. List any costs measured separately.
 
 ## Results
 
@@ -21,6 +22,15 @@ Copy this file to a new run directory. Fill in the planned comparison before exa
 | --- | --- | --- | --- | --- | --- |
 | Baseline | | | | | |
 | Intervention | | | | | |
+
+### Inference energy
+
+| Condition | Attempts | Correct | Total joules | Joules per correct answer |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | | | | |
+| Intervention | | | | |
+
+Use the [energy protocol](experiments.md#energy-and-configurational-efficiency). Include failed attempts in total energy and mark missing readings as unmeasured.
 
 ## Interpretation
 

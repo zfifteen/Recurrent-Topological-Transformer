@@ -2,7 +2,13 @@
 
 **Can a language model use the changing shape of its attention network to decide how to reason?**
 
-Recurrent Topological Transformer (RTT) is a research project by [zfifteen](https://github.com/zfifteen). It starts with a small question we can answer exactly. If two causal attention patterns have the same number of connections at every position, and the same number of triangles, can their loops still differ?
+[Dionisio Alberto Lopez III (zfifteen)](https://github.com/zfifteen) started with a question about the human brain. How does it support so many kinds of reasoning within such tight limits on space and energy, compared with the hardware used to run frontier language models?
+
+His [founding hypothesis](docs/background.md#the-founding-hypothesis) is that a model can expand what it can do by learning more ways to use the same parameters. RTT investigates whether changing which connections are active during reasoning can improve accuracy within a fixed energy budget.
+
+## A first test of the mathematics
+
+We can answer one narrower question exactly. If two causal attention patterns have the same number of connections at every position, and the same number of triangles, can their loops still differ?
 
 **Yes.** The [seven-position example](docs/matched-example.md) gives two such networks. The open question is whether that difference matters for prediction.
 

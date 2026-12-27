@@ -24,6 +24,18 @@ This gives eight cells. Also measure a single pass through the shared block. Var
 
 Report two comparisons. First hold width, number of passes and training examples fixed. Then match total training compute by tuning width or training duration using validation data. Shared blocks change parameter count, and triangle enumeration changes cost. One comparison cannot hold every resource fixed. Report parameters, training tokens, measured runtime, peak memory and inference latency for each cell.
 
+## Energy and configurational efficiency
+
+Compare the trained recurrent model with two controls that reuse its weights. In the first, freeze each input's routing mask after the first pass. In the second, replay the sequence of masks from another input of the same length. The first control tests the value of revising a route. The second tests whether matching the route to the problem matters. Keep the number of passes, precision, key budget and batch size fixed. Recompute attention weights on the selected keys in every condition.
+
+For the intervention study, run the selector in all conditions and override its choices in the controls. This keeps the selection work comparable. For a deployment comparison, also measure a fixed-routing implementation that skips unnecessary selection. Include the cost of producing any replayed routes or label replay as an experimental control only.
+
+Use the same held-out tasks, machine and power settings. Warm up each condition, alternate their order, and repeat batches long enough to measure reliably. Record the meter, sampling interval, and whether measurements cover the whole machine or only a device. Integrate power over elapsed time or take the difference between energy counter readings. Include routing, recurrent passes, any topology used for decisions, and answer generation. Report offline diagnostics and training separately.
+
+Report accuracy, latency, parameter count, peak memory and total inference joules. Divide total joules spent on **all** attempts by the number correct. If none are correct, report the ratio as undefined. When energy data are unavailable, mark them unmeasured. Parameter count and runtime alone cannot establish energy savings.
+
+For example, a model using 2 joules per pass for six passes spends 12 joules per attempt. A larger model completing the same task in one 8-joule pass uses less energy at equal accuracy. These are illustrative numbers. A useful gain would be higher accuracy at the same energy budget or lower energy at matched accuracy, within the declared memory limit. Compare against the separate-block baseline too.
+
 ## Stage 2. Test joint consistency
 
 Consider three meetings A, B and C. Each can use one of two time slots. A list of constraints names pairs that must use different slots. Can all meetings be scheduled?

@@ -20,7 +20,7 @@ Port the reference operations to a differentiable backend. Retain a CPU path. Ad
 
 ## 3. Measure the contribution of each change
 
-Run the eight comparison cells in the protocol. Save per-seed results and report the time spent measuring topology separately. Add a second task involving variable binding or multi-step retrieval to check transfer.
+Run the eight comparison cells in the protocol. Save per-seed results and report the time spent measuring topology separately. Compare adaptive routing with frozen and replayed routes using the [energy protocol](experiments.md#energy-and-configurational-efficiency). Add a second task involving variable binding or multi-step retrieval to check transfer.
 
 **Exit test.** A clean checkout can regenerate the results table and show every comparison, including outcomes that favor the simpler model.
 

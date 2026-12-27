@@ -2,7 +2,24 @@
 
 [Home](../README.md) · [Architecture](architecture.md) · [Experiments](experiments.md)
 
-## The question that prompted RTT
+## The founding hypothesis
+
+Months before the discussion of algebraic topology that led to RTT, Dionisio Alberto Lopez III (zfifteen) independently arrived at the idea of dynamic reconfiguration. He was considering the compactness and energy efficiency of the human brain alongside the hardware demands of frontier language models.
+
+The question he brought to the project was how a system with limited physical resources could support so many different kinds of computation. One possibility is that the same components participate in many temporary arrangements. A model could learn to choose an arrangement for a particular problem, revise it as intermediate results become available, and reuse those components for a different task without changing their learned weights.
+
+This reasoning suggests two ways to scale a model.
+
+- **Structural scaling** adds parameters or other computational components.
+- **Configurational scaling** increases the range of useful computations a fixed set of components can perform by changing how they interact.
+
+These approaches can coexist. The difficult word is *useful*. A random router can generate many distinct connection patterns. To count that variety as a benefit, we need evidence that choosing the right pattern for the input improves performance on unseen problems.
+
+We use **configurational efficiency** as a research question. At a fixed parameter count and memory limit, can a model solve more problems correctly per joule by reorganizing its computation? A smaller model can lose its energy advantage if it requires too many passes. The [energy comparison](experiments.md#energy-and-configurational-efficiency) measures that tradeoff.
+
+The comparison with the brain motivates the hypothesis. Biological tissue and computing hardware do different work, and their energy budgets cover different processes. RTT tests the idea by comparing models on the same hardware and tasks. Whether the brain achieves its efficiency through this mechanism remains open.
+
+## How topology entered the project
 
 A fixed network can use different subsets of its connections from one moment to the next. Does the arrangement of those active connections influence what the network can compute? RTT studies this question using repeated attention over a fixed input.
 
