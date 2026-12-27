@@ -1,0 +1,125 @@
+{
+  "train": 1016,
+  "validation": 304,
+  "energy": "unmeasured",
+  "correct": [
+    {
+      "seed": 17,
+      "gain": 0,
+      "adaptive_state": 156,
+      "adaptive_loops": 162,
+      "frozen_state": 153,
+      "frozen_loops": 162
+    },
+    {
+      "seed": 17,
+      "gain": 1,
+      "adaptive_state": 152,
+      "adaptive_loops": 164,
+      "frozen_state": 149,
+      "frozen_loops": 162
+    },
+    {
+      "seed": 18,
+      "gain": 0,
+      "adaptive_state": 158,
+      "adaptive_loops": 165,
+      "frozen_state": 156,
+      "frozen_loops": 150
+    },
+    {
+      "seed": 18,
+      "gain": 1,
+      "adaptive_state": 153,
+      "adaptive_loops": 155,
+      "frozen_state": 161,
+      "frozen_loops": 150
+    },
+    {
+      "seed": 19,
+      "gain": 0,
+      "adaptive_state": 145,
+      "adaptive_loops": 169,
+      "frozen_state": 152,
+      "frozen_loops": 152
+    },
+    {
+      "seed": 19,
+      "gain": 1,
+      "adaptive_state": 161,
+      "adaptive_loops": 150,
+      "frozen_state": 155,
+      "frozen_loops": 152
+    },
+    {
+      "seed": 20,
+      "gain": 0,
+      "adaptive_state": 165,
+      "adaptive_loops": 151,
+      "frozen_state": 147,
+      "frozen_loops": 144
+    },
+    {
+      "seed": 20,
+      "gain": 1,
+      "adaptive_state": 157,
+      "adaptive_loops": 154,
+      "frozen_state": 143,
+      "frozen_loops": 144
+    },
+    {
+      "seed": 21,
+      "gain": 0,
+      "adaptive_state": 161,
+      "adaptive_loops": 146,
+      "frozen_state": 163,
+      "frozen_loops": 147
+    },
+    {
+      "seed": 21,
+      "gain": 1,
+      "adaptive_state": 168,
+      "adaptive_loops": 158,
+      "frozen_state": 157,
+      "frozen_loops": 147
+    }
+  ],
+  "adaptive_minus_frozen_state": {
+    "0": {
+      "mean_pp": 0.921,
+      "by_seed_pp": [
+        0.987,
+        0.658,
+        -2.303,
+        5.921,
+        -0.658
+      ],
+      "seed_ci95_pp": [
+        -1.118,
+        3.618
+      ],
+      "family_ci95_pp": [
+        -2.041,
+        3.882
+      ]
+    },
+    "1": {
+      "mean_pp": 1.711,
+      "by_seed_pp": [
+        0.987,
+        -2.632,
+        1.974,
+        4.605,
+        3.618
+      ],
+      "seed_ci95_pp": [
+        -0.658,
+        3.684
+      ],
+      "family_ci95_pp": [
+        -1.515,
+        5.066
+      ]
+    }
+  }
+}

@@ -46,7 +46,12 @@ See the [lab guide](docs/lab-guide.md) for setup, trace fields, troubleshooting 
 
 The [single-file prototype](rtt.py) embeds bytes, repeatedly applies one shared causal attention block, and sends an extra message when three selected positions form a triangle. It measures the number of connected components and independent loops after each routing decision. [Three saved traces](examples/README.md) show what to expect.
 
-The weights are frozen random numbers. The program produces hidden states and measurements. Training, text generation, topology-driven stopping and claims about reasoning quality remain future work.
+The RTT block uses frozen random weights. The [two-slot scheduling benchmark](docs/scheduling.md) supplies 3,872 labeled prompts from 968 graph families. A [five-seed pilot](docs/routing-pilot.md) trained linear classifiers on the frozen model. The validation results leave the advantage of changing routes unresolved. Training the block itself is the next milestone.
+
+```sh
+python scheduling.py --seed 17 --views 4
+OPENBLAS_NUM_THREADS=1 python probe.py
+```
 
 ## How the experiment works
 

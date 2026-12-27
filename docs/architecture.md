@@ -38,7 +38,7 @@ $$Y=X+0.5(AV+gT)W_O$$
 
 $$X_{next}=Y+0.5\tanh(\mathrm{norm}(Y)W_U)W_D$$
 
-The gain g defaults to one. Setting it to zero skips the triangle operation. The next step selects its own routes from the updated states. Reusing weights permits a controlled change in the number of steps without adding parameters.
+The gain g defaults to one. Setting it to zero skips the triangle operation. The next step normally selects its own routes from the updated states. The optional Python argument `freeze_routes=True` keeps the first support and recalculates its attention weights at every step. See the [routing pilot](routing-pilot.md). Reusing weights permits a controlled change in the number of steps without adding parameters.
 
 ### 5. Observe
 
@@ -50,7 +50,7 @@ Each trace entry describes the support used to produce that step's output. A cha
 | --- | --- |
 | `Config` | Validate the experimental settings |
 | `run` | Initialize once, repeat the block and return states and trace |
-| `route` | Convert scores to binary support and normalized attention |
+| `select_support`, `attention_weights`, `route` | Select earlier keys, normalize the scores and expose both results |
 | `triangle_messages` | Compute the additional feature interaction |
 | `topology` | Count vertices, edges, triangles and two Betti numbers |
 | `rank_mod2` | Reduce binary boundary columns |

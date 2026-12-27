@@ -2,6 +2,14 @@
 
 ## 2026-12-27
 
+### The first scheduling benchmark
+
+We built [a two-slot scheduling task](docs/scheduling.md) and checked the labels two ways. Both solvers agreed on 1,100 small graphs and every generated prompt. The first draft had more disconnected graphs in one class. We matched component sizes too. The final dataset has 968 distinct graph families, each confined to one split. Four ways of writing each problem give 3,872 prompts.
+
+In [the first routing pilot](docs/routing-pilot.md), we trained only a linear classifier. With triangle messages enabled, changing routes reached 52.04% on validation against 50.33% for keeping the first routes. The advantage reversed on one of five seeds. Both uncertainty intervals included zero. We could not measure energy. Next we will train the block itself, starting with a check that the trainable implementation reproduces the NumPy states.
+
+### Founding hypothesis and reference model
+
 We documented how Dionisio Alberto Lopez III (zfifteen) arrived at the reconfiguration hypothesis months before the topology discussion. His starting point was the brain's ability to do so much within a small physical and energy budget. We added a way to test whether choosing different routes for each problem saves enough energy to justify the extra work.
 
 We started with a question about how attention changes over repeated passes. The first thing we learned was that a dense causal mask gives us no variation in loop counts. Selecting only one earlier position also leaves no loops.

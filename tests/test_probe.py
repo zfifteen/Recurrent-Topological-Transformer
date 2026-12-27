@@ -1,0 +1,40 @@
+import unittest
+
+import numpy as np
+
+from probe import paired_summary, readout
+from rtt import Config, run
+
+
+class ProbeTests(unittest.TestCase):
+    def test_frozen_selection(self):
+        cfg = Config(steps=1)
+        a, _ = run("abcdefghi", cfg)
+        b, _ = run("abcdefghi", cfg, freeze_routes=True)
+        np.testing.assert_array_equal(a, b)
+        c, trace = run("abcdefghi", freeze_routes=True)
+        self.assertTrue(all(t["changed_edges"] == 0 for t in trace[1:]))
+        self.assertFalse(np.allclose(b, c))
+        self.assertFalse(np.allclose(c, run("abcdefghi")[0]))
+
+    def test_prefix(self):
+        x, _ = run("abcdefghi", freeze_routes=True)
+        y, _ = run("abcdefghiXYZ", freeze_routes=True)
+        np.testing.assert_allclose(x, y[:len(x)], atol=1e-12)
+
+    def test_family_weighting(self):
+        rows = [{"family": key} for key in ["a", "a", "b"]]
+        summary = paired_summary([[1, 1, -1], [1, 1, -1]], rows)
+        self.assertEqual(summary["mean_pp"], 0)
+        self.assertEqual(summary["seed_ci95_pp"], [0, 0])
+        self.assertEqual(summary["family_ci95_pp"], [-100, 100])
+
+    def test_readout_handles_constant_columns_and_unseen_extremes(self):
+        x = np.array([[0, 0], [1, 0], [2, 0], [3, 0]])
+        y = np.array([0, 0, 1, 1])
+        z = np.array([[0, 0], [3, 0], [-10000, 9]])
+        np.testing.assert_array_equal(readout(x, y, z), [0, 1, 0])
+
+
+if __name__ == "__main__":
+    unittest.main()

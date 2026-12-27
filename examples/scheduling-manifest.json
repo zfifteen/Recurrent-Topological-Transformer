@@ -1,0 +1,86 @@
+{
+  "cross_check": {
+    "0": {
+      "feasible": 1,
+      "graphs": 1
+    },
+    "1": {
+      "feasible": 1,
+      "graphs": 1
+    },
+    "2": {
+      "feasible": 2,
+      "graphs": 2
+    },
+    "3": {
+      "feasible": 7,
+      "graphs": 8
+    },
+    "4": {
+      "feasible": 41,
+      "graphs": 64
+    },
+    "5": {
+      "feasible": 376,
+      "graphs": 1024
+    }
+  },
+  "draws_per_size": 12000,
+  "edges": "n-1 through n+2",
+  "energy": "unmeasured",
+  "isolates": false,
+  "seed": 17,
+  "sizes": [
+    8,
+    9,
+    10
+  ],
+  "splits": {
+    "larger": {
+      "always_no_correct": 1124,
+      "disconnected": 208,
+      "families": 562,
+      "feasible": 1124,
+      "feature_lookup_correct": 1124,
+      "infeasible": 1124,
+      "matched_strata": 64,
+      "one_edit_no_families": 128,
+      "rows": 2248
+    },
+    "test": {
+      "always_no_correct": 152,
+      "disconnected": 8,
+      "families": 76,
+      "feasible": 152,
+      "feature_lookup_correct": 152,
+      "infeasible": 152,
+      "matched_strata": 27,
+      "one_edit_no_families": 10,
+      "rows": 304
+    },
+    "train": {
+      "always_no_correct": 508,
+      "disconnected": 72,
+      "families": 254,
+      "feasible": 508,
+      "feature_lookup_correct": 508,
+      "infeasible": 508,
+      "matched_strata": 56,
+      "one_edit_no_families": 52,
+      "rows": 1016
+    },
+    "validation": {
+      "always_no_correct": 152,
+      "disconnected": 8,
+      "families": 76,
+      "feasible": 152,
+      "feature_lookup_correct": 152,
+      "infeasible": 152,
+      "matched_strata": 24,
+      "one_edit_no_families": 7,
+      "rows": 304
+    }
+  },
+  "triangles": 0,
+  "views_per_family": 4
+}

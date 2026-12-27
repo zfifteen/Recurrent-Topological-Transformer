@@ -41,7 +41,7 @@ def topology(mask):
                 beta0=n - r1, beta1=len(edges) - r1 - r2)
 
 
-def route(scores, k):
+def select_support(scores, k):
     """Select up to k previous tokens per query. Zero means all predecessors."""
     if k < 0:
         raise ValueError("k must be nonnegative")
@@ -50,11 +50,23 @@ def route(scores, k):
     for i in range(1, n):
         selected = np.argsort(-scores[i, :i], kind="stable")[:k or i]
         support[i, selected] = True
+    return support
+
+
+def route(scores, k):
+    """Return the selected support and its attention weights."""
+    support = select_support(scores, k)
+    return support, attention_weights(scores, support)
+
+
+def attention_weights(scores, support):
+    """Normalize the current scores over the specified routes and diagonal."""
+    n = len(scores)
     # Self-attention keeps the first row defined. Omit loops from topology.
     allowed = support | np.eye(n, dtype=bool)
     logits = np.where(allowed, scores, -np.inf)
     weights = np.exp(logits - logits.max(axis=1, keepdims=True))
-    return support, weights / weights.sum(axis=1, keepdims=True)
+    return weights / weights.sum(axis=1, keepdims=True)
 
 
 def triangle_messages(support, weights, values):
@@ -86,7 +98,7 @@ def normalize(x):
     return (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)
 
 
-def run(text, cfg=Config()):
+def run(text, cfg=Config(), *, freeze_routes=False):
     """Return final byte states and per-step diagnostics. All weights are frozen."""
     data = text.encode("utf-8")
     if not 1 <= len(data) <= 64:
@@ -102,7 +114,11 @@ def run(text, cfg=Config()):
     for step in range(1, cfg.steps + 1):
         h = normalize(x)
         scores = ((h @ q) @ (h @ k).T) / np.sqrt(d)
-        support, weights = route(scores, cfg.k)
+        support = select_support(scores, cfg.k)
+        if freeze_routes and previous is not None:
+            # Keep selection work in the control, but discard its proposed routes.
+            support = previous
+        weights = attention_weights(scores, support)
         values = h @ v
         message = weights @ values
         if cfg.gain:

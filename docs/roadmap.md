@@ -8,13 +8,13 @@
 
 ## 1. Build a benchmark with reliable labels
 
-Write a two-slot scheduling generator and an independent exhaustive solver for small instances. Cross-check every graph through five vertices. Split graph families before relabeling them. Export a manifest with generation settings and class balance. Keep a tiny fixed fixture in Git.
+**Complete for the reference run.** The [benchmark](scheduling.md) includes a generator, independent solvers, a fixed pair of prompts and a manifest. The solvers agreed on all 1,100 labeled graphs through five vertices including the empty graph. All four splits have disjoint families and both shortcut baselines scored 50%. The [frozen-model pilot](routing-pilot.md) found no clear benefit from changing routes.
 
 **Exit test.** Solvers agree on all small instances, no graph family crosses splits, and the simple baselines in the protocol have been measured.
 
 ## 2. Train a minimal model
 
-Port the reference operations to a differentiable backend. Retain a CPU path. Add batched examples, padding masks, a vocabulary projection, checkpoints and a single-command training run. Import reference weights to compare the two implementations before training.
+**Next.** Port the reference operations to a differentiable backend. Retain a CPU path. Add batched examples, padding masks, a vocabulary projection, checkpoints and a single-command training run. Import reference weights to compare the two implementations before training.
 
 **Exit test.** The port reproduces the reference masks and states within a documented tolerance, overfits a tiny dataset, and passes the prefix test with padding and mixed lengths.
 
