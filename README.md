@@ -1,0 +1,76 @@
+# Recurrent Topological Transformer
+
+**Can a language model use the changing shape of its attention network to decide how to reason?**
+
+Recurrent Topological Transformer (RTT) is a research project by [zfifteen](https://github.com/zfifteen). It starts with a small question we can answer exactly. If two causal attention patterns have the same number of connections at every position, and the same number of triangles, can their loops still differ?
+
+**Yes.** The [seven-position example](docs/matched-example.md) gives two such networks. The open question is whether that difference matters for prediction.
+
+| Property | Network A | Network B |
+| --- | ---: | ---: |
+| Positions | 7 | 7 |
+| Connections | 15 | 15 |
+| Triangles | 10 | 10 |
+| Independent unfilled loops | 2 | 1 |
+
+## Try it locally
+
+Use Python 3.12 and a CPU. The programs need no model files, account or dataset. After NumPy is installed, everything runs offline.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python matched.py
+python rtt.py
+python -m unittest discover -s tests -v
+```
+
+Run the same input with all previous positions available, then disable the extra triangle operation on the sparse model.
+
+```sh
+python rtt.py --k 0
+python rtt.py --gain 0
+python rtt.py --text "A precedes B. B precedes C." --steps 6 --k 3
+```
+
+See the [lab guide](docs/lab-guide.md) for setup, trace fields, troubleshooting and a short investigation.
+
+## What runs today
+
+The [single-file prototype](rtt.py) embeds bytes, repeatedly applies one shared causal attention block, and sends an extra message when three selected positions form a triangle. It measures the number of connected components and independent loops after each routing decision. [Three saved traces](examples/README.md) show what to expect.
+
+The weights are frozen random numbers. The program produces hidden states and measurements. Training, text generation, topology-driven stopping and claims about reasoning quality remain future work.
+
+## How the experiment works
+
+```mermaid
+flowchart TD
+  A["UTF-8 bytes and positions"] --> B["Shared attention block"]
+  B --> C["Select earlier positions"]
+  C --> D["Measure components and loops"]
+  C --> E["Weighted values and triangle products"]
+  E --> F["Update hidden states"]
+  F -->|"More steps"| B
+  F -->|"Last step"| G["Return states"]
+  D --> H["Record trace"]
+```
+
+The trace is read-only. Feeding a whole sequence's loop count back into earlier positions would leak information about later tokens. A future controller must compute its statistics separately for each available prefix.
+
+## Reading paths
+
+| If you want to | Start here |
+| --- | --- |
+| Understand the neuroscience and where the analogy ends | [Research background and sources](docs/background.md) |
+| Follow one pass through the model | [Architecture and implementation](docs/architecture.md) |
+| Check the mathematics | [Topology and invariants](docs/topology.md) |
+| Verify the seven-position result by hand | [Matched example](docs/matched-example.md) |
+| Run and interpret an experiment | [Lab guide](docs/lab-guide.md) and [reference traces](examples/README.md) |
+| Test a claim about reasoning | [Evaluation protocol](docs/experiments.md) |
+| Build the next version | [Roadmap](docs/roadmap.md) and [contributing guide](CONTRIBUTING.md) |
+| Follow decisions and reproduce work | [Log](CHANGELOG.md) and [run template](docs/run-template.md) |
+
+## The standard for evidence
+
+A changing loop count can appear in a randomly initialized model. To argue that topology helps reasoning, a trained model must beat comparable controls on unseen problems, and interventions must distinguish the effect from extra compute, sparsity and the identities of the selected tokens. A negative result is worth recording.

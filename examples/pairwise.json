@@ -1,0 +1,50 @@
+{
+  "config": {
+    "width": 24,
+    "steps": 4,
+    "k": 3,
+    "gain": 0.0,
+    "seed": 17
+  },
+  "input_bytes": 28,
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "trace": [
+    {
+      "step": 1,
+      "changed_edges": null,
+      "vertices": 28,
+      "edges": 78,
+      "triangles": 35,
+      "beta0": 1,
+      "beta1": 19
+    },
+    {
+      "step": 2,
+      "changed_edges": 56,
+      "vertices": 28,
+      "edges": 78,
+      "triangles": 33,
+      "beta0": 1,
+      "beta1": 22
+    },
+    {
+      "step": 3,
+      "changed_edges": 42,
+      "vertices": 28,
+      "edges": 78,
+      "triangles": 37,
+      "beta0": 1,
+      "beta1": 19
+    },
+    {
+      "step": 4,
+      "changed_edges": 44,
+      "vertices": 28,
+      "edges": 78,
+      "triangles": 49,
+      "beta0": 1,
+      "beta1": 8
+    }
+  ]
+}

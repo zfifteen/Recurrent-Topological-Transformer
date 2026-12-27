@@ -1,0 +1,44 @@
+# Research background
+
+[Home](../README.md) · [Architecture](architecture.md) · [Experiments](experiments.md)
+
+## The question that prompted RTT
+
+A fixed network can use different subsets of its connections from one moment to the next. Does the arrangement of those active connections influence what the network can compute? RTT studies this question using repeated attention over a fixed input.
+
+In 2017, Michael Reimann and colleagues studied reconstructed microcircuits from juvenile rat cortex. Their structural graphs described possible connections. A second set of graphs described connections whose endpoints fired in a particular time window. Groups of neurons in ordered cliques showed related firing patterns. Simulated sensory inputs produced a rise and fall in the complexity of the active networks.
+
+Several distinctions matter for this project.
+
+- A clique of eight ordered vertices has dimension seven. This convention says nothing about extra physical dimensions.
+- The 42 circuit reconstructions represented variations based on measurements from five rats and their average. They were not 42 independent animals.
+- The tissue recordings found a five-neuron directed clique. The largest rat-model cliques and the detailed dynamics relied on simulation.
+- Shared input can make neurons fire together. Timing alone cannot identify which signal caused another neuron to fire.
+
+A 2024 study with an overlapping lead author used mouse visual cortex data from MICrONS. It found stronger activity correlations in certain large directed cliques and toward their receiving end. It supports a relationship between wiring and activity. It leaves open the computational role of cavities.
+
+## Translating the idea carefully
+
+| Biology | RTT measurement | Important difference |
+| --- | --- | --- |
+| Neuron | Byte position | A position contains a vector and has no fixed biological identity. |
+| Synaptic connection | Allowed attention link | The causal mask follows sequence order. |
+| Activity within a time window | Link selected during a recurrent step | Selection follows a score and budget. |
+| Overlapping directed cliques | Fully linked sets of positions | Time order fixes the orientation of every link. |
+| Evolution of cavities | Sequence of first Betti numbers | Equal counts can describe different loops. |
+
+The model measures a graph of selected routes. A route may have a tiny weight, send a nearly zero value or be canceled by another message. Its presence gives no guarantee of influence. This is why the evaluation plan includes interventions.
+
+## Related work and what it contributes
+
+1. [Markram et al., 2015, Cell](https://doi.org/10.1016/j.cell.2015.09.029) describes the biological measurements and assumptions behind the reconstructed microcircuit.
+2. [Reimann et al., 2017, Frontiers in Computational Neuroscience](https://doi.org/10.3389/fncom.2017.00048) develops the structural and activity graphs. Sections 2.2, 2.5 and 4.9 are especially useful for checking the model, dynamics and timing rule.
+3. [Reimann et al., 2024, Cerebral Cortex](https://doi.org/10.1093/cercor/bhae433) tests clique-related predictions in mouse tissue. Figure 1C connects clique position to activity.
+4. [Vaswani et al., 2017](https://arxiv.org/abs/1706.03762) gives the scaled dot-product attention used as the starting point here.
+5. [Kushnareva et al., 2022](https://arxiv.org/abs/2207.01903) uses topology of BERT attention graphs for classification. Our first prototype computes separate snapshots. It does not implement persistent homology.
+6. [Geiping et al., 2025](https://arxiv.org/abs/2502.05171) investigates repeated computation inside a language model. RTT borrows weight sharing across depth. Any improvement must be compared with recurrence alone.
+7. [Roy et al., 2025](https://arxiv.org/abs/2507.02754) studies trilinear attention and token efficiency. RTT uses a simpler product gated by three selected edges. Results from that paper do not transfer to this operator.
+
+## What would change our minds?
+
+If an ordinary recurrent model predicts just as well at the same cost, there is little reason to build a more expensive controller. If simple edge statistics predict the same errors, use them. If the effect vanishes after matching which evidence remains available, information access is a more plausible explanation than loop structure.

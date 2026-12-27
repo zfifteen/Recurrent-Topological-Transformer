@@ -1,0 +1,63 @@
+# Evaluation protocol
+
+[Home](../README.md) · [Run record](run-template.md) · [Roadmap](roadmap.md)
+
+The current code runs the structural checks in Stage 0. The remaining stages describe experiments to run once a trainable implementation exists. Record decisions before evaluating on the held-out set.
+
+## Stage 0. Verify the instrument
+
+Run the [lab guide](lab-guide.md). Dense support and one-key routing must both have zero first Betti number. Two-key routing must satisfy the triangle identity. The matched graphs must give different loop counts. Later input bytes must leave earlier states unchanged at every tested depth.
+
+The random-weight example is also a warning. An attractive trajectory can emerge before training. Compare to untrained weights before interpreting any trajectory as learned behavior.
+
+## Stage 1. Isolate three changes
+
+Build a small causal decoder with a vocabulary projection. Train it on the same generated examples in the same order across conditions. Use a factorial design with two choices per factor.
+
+| Factor | Choice 1 | Choice 2 |
+| --- | --- | --- |
+| Depth | Four distinct blocks | One shared block repeated four times |
+| Support | All earlier keys | Three earlier keys per query |
+| Extra interaction | Disabled | Triangle message enabled |
+
+This gives eight cells. Also measure a single pass through the shared block. Vary the number of recurrent steps at evaluation and plot performance against actual cost.
+
+Report two comparisons. First hold width, number of passes and training examples fixed. Then match total training compute by tuning width or training duration using validation data. Shared blocks change parameter count, and triangle enumeration changes cost. One comparison cannot hold every resource fixed. Report parameters, training tokens, measured runtime, peak memory and inference latency for each cell.
+
+## Stage 2. Test joint consistency
+
+Consider three meetings A, B and C. Each can use one of two time slots. A list of constraints names pairs that must use different slots. Can all meetings be scheduled?
+
+With A different from B and B different from C, a solution exists. Adding C different from A makes the schedule impossible. Each individual pair remains feasible. This task tests whether a model combines constraints.
+
+Generate larger instances using a graph with meetings as vertices and inequalities as edges. A breadth-first two-coloring algorithm provides exact labels. Preserve the same input syntax for both answers. Balance classes within each graph size and edge count. Include disconnected cases and randomize names and constraint order. Reserve unseen graph structures before generating permutations so that renamed copies cannot cross splits.
+
+Test sizes beyond the training range. Include pairs that differ by one constraint, and pairs with the same degree sequence and different feasibility. Compare against a simple classifier using length, edge count, degree histogram and triangle count. If these features alone solve the split, redesign the split before model selection.
+
+The constraint graph and the model's attention graph are different objects. Only the first determines the ground truth. In particular, a filled triangle in an attention graph has zero first homology, while three mutually conflicting meetings are impossible to schedule with two slots.
+
+## Stage 3. Test causality
+
+For each trained model, save the support before message passing. Propose swapping two key assignments between queries. Reject swaps that introduce future keys, duplicate edges or self-links. Such swaps preserve row and column counts. Recompute the weights over the modified support using the original scores.
+
+Compare three groups of interventions.
+
+1. Apply no changes to establish the original prediction.
+2. Apply legal swaps that preserve the first Betti number.
+3. Apply the same number of legal swaps that change the first Betti number.
+
+Match the groups on triangle count, affected positions, displaced attention mass, distance changes and whether task evidence remains reachable. Record rejected swaps and unmatched examples. Never silently discard hard instances. First intervene at one preregistered step, then examine other steps as exploratory analyses.
+
+Compare paired changes in correct-answer log probability. If both swap groups disrupt performance equally, the evidence favors generic sensitivity to routing. Residual differences can still arise from unmatched information content. Repeat with other tasks and model families before generalizing.
+
+## Stage 4. Evaluate adaptive stopping
+
+Train a lightweight controller to predict whether another pass will improve the answer enough to justify its cost. Start with output confidence and hidden-state change. Add prefix-local topology in the second controller. Use the same training split and controller capacity.
+
+Compare fixed depth, confidence-only stopping and topology-assisted stopping at equal average latency. Include topology computation in the latency. Report accuracy, calibration, the fraction of examples that exhaust the budget and the 95th percentile of latency. For an online model, no decision may use future positions.
+
+## Evidence standard
+
+Use at least five paired initialization seeds for the first trained comparison. Choose a primary outcome, test set size and smallest practically useful gain before training. Report every seed, paired differences and uncertainty intervals. Resample independent graph families rather than treating permutations as independent evidence. Separate uncertainty across inputs from uncertainty across training runs.
+
+A promising accuracy gain with worse cost may still be useful, but label the tradeoff. If only recurrence helps, credit recurrence. If only the local product helps, report a local interaction effect. If no tested intervention separates topology from other factors, leave the causal question open.
