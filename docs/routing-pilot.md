@@ -19,24 +19,28 @@ The five paired initializations used seeds 17 through 21. The pilot read only tr
 
 ## Validation results
 
-| Gain | Mode | Raw | Balanced | Constraint coverage | Visible odd cycles / 760 | Loops raw | Loops balanced |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | Adaptive | 51.64% | 50.48% | 48.02% | 46 | 52.17% | 51.64% |
-| 0 | Frozen | 50.72% | 50.52% | 31.20% | 3 | 49.67% | 50.98% |
-| 0 | Replay | 49.67% | 49.70% | 48.02% | 32 | 49.14% | 45.53% |
-| 1 | Adaptive | 52.04% | 53.10% | 48.15% | 45 | 51.38% | 53.15% |
-| 1 | Frozen | 50.33% | 52.18% | 31.20% | 3 | 49.67% | 50.98% |
-| 1 | Replay | 51.05% | 51.59% | 48.15% | 34 | 48.82% | 45.29% |
+The [control audit](control-audit.md) explains the two balancing rules. Path counts constraints reached through selected messages. Edit counts constraints where each endpoint substitution separately changed the final state. Self is the final query's mean diagonal attention on pass four. The JSON gives every pass. Odd witnesses count infeasible prompts with a visible odd cycle across seeds. The local two-count classifier scored 84.21% raw, 68.54% square balanced and 50% jointly balanced on the original validation split.
 
-Raw state accuracy includes all 304 prompts per seed. [Balancing](scheduling.md#four-cycle-shortcut) equalizes both answers within each mixed four-cycle count. Replay loop counts describe the donor. Treat them as a diagnostic only.
+| Gain | Mode | Raw | Square balanced | Joint balanced | Path | Edit | Self | Odd witnesses |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | Adaptive | 51.65% | 50.48% | 49.08% | 48.02% | 67.76% | 15.65% | 46/760 |
+| 0 | Frozen | 50.72% | 50.52% | 50.33% | 31.20% | 47.10% | 22.55% | 3/760 |
+| 0 | Replay | 49.67% | 49.70% | 49.50% | 48.02% | 48.02% | 29.19% | 32/760 |
+| 0 | Mass Replay | 50.72% | 50.13% | 53.50% | 48.02% | 84.21% | 15.65% | 32/760 |
+| 1 | Adaptive | 52.04% | 53.09% | 52.08% | 48.15% | 68.54% | 15.14% | 45/760 |
+| 1 | Frozen | 50.33% | 52.18% | 52.00% | 31.20% | 47.19% | 22.69% | 3/760 |
+| 1 | Replay | 51.05% | 51.59% | 50.67% | 48.15% | 48.15% | 29.48% | 34/760 |
+| 1 | Mass Replay | 50.07% | 50.33% | 50.25% | 48.15% | 84.43% | 15.14% | 34/760 |
 
-### Why equal coverage matters
+Raw state accuracy includes all 304 prompts per seed. [Balancing](scheduling.md#four-cycle-shortcut) equalizes both answers within each mixed four-cycle count. Only 60 rows contribute to the joint score. Per-seed loop readouts remain in the JSON. Replay loop counts describe the donor. Treat them as a diagnostic only.
+
+### What equal selected-path coverage misses
 
 Start at the final question mark. Walk through masks in reverse order, adding earlier keys of every reachable position once per pass. Residuals preserve positions. Count a conflict when both endpoint bytes are reached. Average that fraction per prompt over rows and seeds. Test the visible constraints for an odd cycle, which is sufficient evidence of infeasibility. This measures available message paths. The block may lose information on these paths, and even unselected bytes can affect which keys win selection. Coverage does not bound classification accuracy.
 
 Replaying a permutation at fixed length preserves the whole distribution of coverage because endpoint positions are fixed by length. It changes which conflicts are visible. At gain one, adaptive and replay each saw an odd cycle on the same eight row and seed combinations. The cycles can differ. They correctly rejected six and three respectively. Adaptive and frozen had only two such shared cases, with one and zero correct. These tiny all-negative subsets cannot support general accuracy claims.
 
-The gain-one adaptive advantage over replay was 0.99 percentage points raw. It reversed on three of five seeds. Resampling seeds and pairs together gave a 95% interval from -4.21 to +6.32 points. Matching coverage left a difference in visible evidence, triangle magnitudes and token identity. No causal topology effect follows.
+The gain-one adaptive advantage over replay was 0.99 percentage points raw. It reversed on three of five seeds. Resampling seeds and pairs together gave a 95% interval from -4.21 to +6.32 points. Matching selected paths in aggregate left a difference in visible evidence, triangle magnitudes and token identity. No causal topology effect follows.
 
 ### Controls
 
@@ -67,7 +71,7 @@ OPENBLAS_NUM_THREADS=1 python probe.py > runs/pilot.json
 diff examples/routing-pilot.json runs/pilot.json
 ```
 
-The reference run used Linux x86_64, Python 3.12.16 and NumPy 2.3.5. The expanded probe ran in about 82 seconds with 68,360 KiB peak resident memory. This includes diagnostic capture, donor production, evaluation and bootstrap work. Replay is an experimental control only. These are single process observations including startup, with no warm-up. They are useful for planning a rerun. Floating-point differences may affect close score rankings across platforms.
+The reference run used Linux x86_64, Python 3.12.16 and NumPy 2.3.5. Before adding self-mass replay, the probe ran in about 82 seconds with 68,360 KiB peak resident memory. This includes diagnostic capture, donor production, evaluation and bootstrap work. Replay is an experimental control only. These are single process observations including startup, with no warm-up. They are useful for planning a rerun. Floating-point differences may affect close score rankings across platforms.
 
 Energy and joules per correct answer were **unmeasured**. No power meter was available. The paired runs match weights, width, passes and edge budget. Triangle counts and reduction costs can vary. These data cannot establish equal wall time, a power saving or an optimal compute budget.
 

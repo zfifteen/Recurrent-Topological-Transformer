@@ -5,7 +5,7 @@ from itertools import combinations
 import numpy as np
 
 from rtt import dependency_set
-from scheduling import components, cycle4, family, feasible, parse
+from scheduling import components, cycle4, family, feasible, parse, paths3
 
 
 def donors(rows):
@@ -27,9 +27,14 @@ def donors(rows):
 
 
 def access(text, trace):
-    """Inspect complete constraint pairs along actual paths, including residuals."""
+    """Inspect selected paths from run(..., capture=True), including residuals."""
+    if not trace or any(not {"support", "ordinary_norm", "triangle_norm"} <= t.keys()
+                        for t in trace):
+        raise ValueError("access requires a capture=True trace with supports and norms")
     n, edges = parse(text)
     seen = dependency_set([t["support"] for t in trace])
+    if len(seen) != len(text):
+        raise ValueError("Trace length differs from prompt")
     complete = seen[2:-1].reshape(-1, 2).all(axis=1)
     visible = [e for e, keep in zip(edges, complete) if keep]
     return dict(reachable_bytes=int(seen.sum()),
@@ -39,6 +44,10 @@ def access(text, trace):
 
 
 def access_summary(records, labels):
+    """Aggregate complete seed blocks of records from access()."""
+    labels = np.asarray(labels)
+    if labels.ndim != 1 or not len(labels) or not records or len(records) % len(labels):
+        raise ValueError("Expected complete nonempty seed blocks")
     ordinary, triangle = np.array([r["norms"] for r in records]).sum(axis=0).T
     return dict(constraint_coverage=round(float(np.mean([r["coverage"] for r in records])), 6),
                 mean_reachable_bytes=round(float(np.mean([r["reachable_bytes"] for r in records])), 3),
@@ -51,6 +60,8 @@ def access_summary(records, labels):
 def common_witness(left, right, metrics):
     """Descriptive accuracy only on rows with an odd-cycle witness in both runs."""
     a, b = left["access"], right["access"]
+    if len(a) != len(b) or len(a) != len(metrics.squares):
+        raise ValueError("Witness rows must align across conditions")
     mask = np.array([x["odd"] and y["odd"] for x, y in zip(a, b)])
     return dict(rows=int(mask.sum()),
                 by_cycle4={str(k): int((mask & (metrics.squares == k)).sum())
@@ -80,34 +91,71 @@ def balanced_weights(counts, labels):
     return weights / weights.sum() if weights.sum() else weights
 
 
+def one_edit_labels(train, validation):
+    """Labels of all nearest training families at distance one, in either direction."""
+    train_labels = {r["family"]: r["label"] for r in train}
+    valid_ids = {r["family"] for r in validation}
+    matches = {fid: set() for fid in valid_ids}
+    graphs = {r["family"]: r["text"] for r in train + validation}
+    for fid, text in graphs.items():
+        n, edges = parse(text)
+        for i in range(len(edges)):
+            neighbor = family(n, edges[:i] + edges[i+1:])
+            if fid in train_labels and neighbor in valid_ids:
+                matches[neighbor].add(train_labels[fid])
+            elif fid in valid_ids and neighbor in train_labels:
+                matches[fid].add(train_labels[neighbor])
+    return matches
+
+
+def local_features(rows):
+    return np.array([(paths3(n, e), cycle4(n, e)) for n, e in
+                     (parse(row["text"]) for row in rows)])
+
+
 class Evaluation:
     def __init__(self, train, validation):
         training = {r["family"] for r in train}
         if training & {r["family"] for r in validation}:
             raise ValueError("Family overlap between training and validation")
         self.y = np.array([r["label"] for r in validation])
-        self.train_counts = np.array([cycle4(*parse(r["text"])) for r in train])
+        self.train_local = local_features(train)
+        self.validation_local = local_features(validation)
+        self.train_counts = self.train_local[:, 1]
         counts = Counter(zip(self.train_counts, (r["label"] for r in train)))
         graphs = {r["family"]: parse(r["text"]) for r in validation}
-        distance = {fid: deletion_bucket(n, e, training) for fid, (n, e) in graphs.items()}
-        self.groups = {}
         self.families = np.array([r["family"] for r in validation])
-        for bucket in sorted(set(distance.values())):
-            self.groups["deletions_" + bucket] = np.array([distance[f] == bucket for f in self.families])
+        self.neighbors = one_edit_labels(train, validation)
+        near = np.array([bool(self.neighbors[f]) for f in self.families])
         multi = np.array([len(components(*graphs[f])) > 1 for f in self.families])
-        self.groups.update(connected=~multi, disconnected=multi)
-        squares = np.array([cycle4(*graphs[f]) for f in self.families])
-        self.squares = squares
-        self.weights = balanced_weights(squares, self.y)
-        predicted = np.array([counts[k, 1] > counts[k, 0] for k in squares])
+        self.groups = dict(one_edit=near, beyond_one_edit=~near,
+                           connected=~multi, disconnected=multi)
+        self.squares = self.validation_local[:, 1]
+        self.weights = balanced_weights(self.squares, self.y)
+        _, joint = np.unique(self.validation_local, axis=0, return_inverse=True)
+        self.joint_weights = balanced_weights(joint, self.y)
+        predicted = np.array([counts[k, 1] > counts[k, 0] for k in self.squares])
         self.shortcut = self.score(predicted == self.y)
+
+    def stratum(self, correct, mask):
+        sizes = [len(np.unique(self.families[mask & (self.y == y)])) for y in (0, 1)]
+        result = dict(families=sum(sizes), infeasible_families=sizes[0], feasible_families=sizes[1])
+        if min(sizes) and sum(sizes) >= 10:
+            rates = [correct[:, mask & (self.y == y)].mean() for y in (0, 1)]
+            result.update(raw_pct=round(float(correct[:, mask].mean()) * 100, 3),
+                          class_balanced_pct=round(float(np.mean(rates)) * 100, 3))
+        return result
 
     def score(self, correct):
         correct = np.atleast_2d(correct)
+
+        def weighted(w):
+            return round(float((correct @ w).mean()) * 100, 3) if w.any() else None
+
         return dict(raw_pct=round(float(correct.mean()) * 100, 3),
-                    cycle4_balanced_pct=round(float((correct @ self.weights).mean()) * 100, 3)
-                    if self.weights.any() else None,
+                    cycle4_balanced_pct=weighted(self.weights),
                     included_rows_per_seed=int((self.weights > 0).sum()),
-                    strata={key: dict(families=len(np.unique(self.families[mask])),
-                                      raw_pct=round(float(correct[:, mask].mean()) * 100, 3))
+                    joint_balanced_pct=weighted(self.joint_weights),
+                    joint_rows_per_seed=int((self.joint_weights > 0).sum()),
+                    strata={key: self.stratum(correct, mask)
                             for key, mask in self.groups.items() if mask.any()})

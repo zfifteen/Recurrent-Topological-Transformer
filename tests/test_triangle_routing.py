@@ -6,6 +6,7 @@ import numpy as np
 
 from routing_comparison import compare
 from rtt import POLICIES, Config, run, select_support, topology, triangle_messages
+from scheduling import family, parse
 from triangle_audit import measure, query_triangles
 
 
@@ -80,8 +81,9 @@ class TriangleRoutingTests(unittest.TestCase):
         train = [json.loads(line) for line in path.read_text().splitlines()]
         with self.assertRaises(ValueError):
             compare(train, train, seeds=[17])
-        validation = [dict(text="03ABBC?", family="path", label=1),
-                      dict(text="03ABBCCA?", family="cycle", label=0)]
+        train = [dict(r, pair="illustrative") for r in train]
+        validation = [dict(text=t, family=family(*parse(t)), pair="val", label=y)
+                      for t, y in [("03ABBC?", 1), ("03ABBCCA?", 0)]]
         report = compare(train, validation, seeds=[17])
         for results in report["by_gain"].values():
             self.assertEqual(results["score"]["edges_by_seed"], results["swap"]["edges_by_seed"])

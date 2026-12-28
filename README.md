@@ -54,7 +54,7 @@ See the [lab guide](docs/lab-guide.md) for setup, trace fields, troubleshooting 
 
 The [single-file prototype](rtt.py) embeds bytes, repeatedly applies one shared causal attention block, and sends an extra message when three selected positions form a triangle. It measures the number of connected components and independent loops after each routing decision. [Three saved traces](examples/README.md) show what to expect.
 
-The RTT block uses frozen random weights. The [two-slot scheduling benchmark](docs/scheduling.md) supplies 3,872 labeled prompts from 968 graph families. A [five-seed pilot](docs/routing-pilot.md) trained linear classifiers on the frozen model. At equal average constraint coverage, adaptive routing scored 52.04% and replay scored 51.05% with triangle messages on. The difference remains unresolved. A lookup using only four-cycle counts reached 71.05%, so we now also report scores balanced within those counts. Training the block itself is the next milestone.
+The RTT block uses frozen random weights. The [two-slot scheduling benchmark](docs/scheduling.md) supplies 3,872 labeled prompts from 968 graph families. A [five-seed pilot](docs/routing-pilot.md) trained linear classifiers on the frozen model. At equal average coverage along selected paths, adaptive routing scored 52.04% and replay scored 51.05% with triangle messages on. The difference remains unresolved. Editing individual letters showed that adaptive routing can use information outside the selected paths. A two-feature classifier also scored 84.21% on the original validation split. The [new benchmark and routing audit](docs/control-audit.md) address these two problems separately. Training the block itself is the next milestone.
 
 ```sh
 python scheduling.py --seed 17 --views 4

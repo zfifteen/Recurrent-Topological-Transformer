@@ -1,12 +1,26 @@
 # Research log
 
+## 2026-12-28
+
+### A harder scheduling check and a limit on replay
+
+We followed up on #8. Counting squares and three-edge paths predicted 84.21% of the original validation answers. Even after balancing on squares it scored 68.54%. All 76 validation families were one conflict away from training. Our [new joint benchmark](docs/control-audit.md) matches both counts and prevents single-edge neighbors. That classifier now scores 50% on validation and test. Each has 106 families including ten disconnected cases. Both label solvers agreed on every row and on all 1,100 small graphs.
+
+For #6 we found that an unselected letter can change which keys win. With triangle messages on, adaptive routing and replay both reached 48.15% of the original constraints along selected paths. Editing each endpoint separately affected the final state for 68.54% and 48.15% respectively. Copying adaptive self-attention weights into replay raised sensitivity to 84.43%. Those weights themselves can carry information. We corrected the earlier description of equal access.
+
+On the new split the random block with a trained readout scored 49.53% adaptive versus 49.67% replay. The interval includes zero. In a separate original-split check, reversing the order of names inside conflicts changed the sign of the comparison on two of five draws. We found no reliable routing advantage. Energy was unmeasured.
+
+For #5 we reproduced invalid query handling, missing trace fields, iterator exhaustion and inconsistent pair checks. We added validation, direct arithmetic tests, command-line smoke tests and split file hashes. The original counts reproduced. [Commands, seeds and limitations](docs/control-audit.md#reproduce-the-experiments) are recorded with the audit.
+
+Next, verify padded trainable states against NumPy before training. Record the gradient rule and compare edit sensitivity before and after learning. The trained comparison and power calculation in #1 remain open.
+
 ## 2026-12-27
 
 ### Run the reference checks on pushes and pull requests
 
 For #1 and #2 we added a read-only GitHub Actions job for Python 3.12 and 3.13. It runs the full suite, the matched graphs, both sparse and dense traces and a seed-17 manifest comparison. All 53 tests passed locally on both interpreters. The longer model experiments remain separate.
 
-### Equal access still leaves the routing question open
+### Equal selected-path coverage still leaves the routing question open
 
 We checked the four reviews against c4847c7. In #3, simply counting squares in the conflict graph predicted 216 of 304 validation answers. Exact matching left only 26 validation families and no disconnected cases. We kept all 76 families and added [a second score](docs/scheduling.md#four-cycle-shortcut) that balances answers within each square count. The shortcut fell from 71.05% to 50%. We also report how close each validation graph is to training.
 

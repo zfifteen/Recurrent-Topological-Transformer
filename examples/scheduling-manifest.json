@@ -29,6 +29,12 @@
   "edges": "n-1 through n+2",
   "energy": "unmeasured",
   "isolates": false,
+  "jsonl_sha256": {
+    "larger": "b643714ac473f6f1d9263d18e1889b87d4fa6f1fd66dad8067fb1a467c1c5e5b",
+    "test": "a1d16bbcadcc4bb6b2cced98cddc881fdc7d6d4e689322b8be653c31aa942a90",
+    "train": "3b1b12e6876a775344e255054cdd2bee2c926a7fb715cb19fe686fd2599565fb",
+    "validation": "65b14818b1d3d8b8ccb8c25c361bddb177d1d353baeb2686f5f48fb78e903617"
+  },
   "seed": 17,
   "sizes": [
     8,

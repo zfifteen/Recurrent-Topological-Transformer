@@ -6,15 +6,15 @@ from pathlib import Path
 import numpy as np
 
 from evaluation import Evaluation, common_witness
-from probe import evaluate, paired_summary, permuted_labels, summarize
+from probe import check_inputs, evaluate, local_control, paired_summary, permuted_labels, summarize
 from reporting import ENERGY
 from rtt import POLICIES, Config
 
 
 def compare(train, validation, seeds=range(17, 22)):
+    seeds = check_inputs(train, validation, seeds)
     metrics = Evaluation(train, validation)
-    has_pairs = all("pair" in r for r in train + validation)
-    null_y = permuted_labels(train) if has_pairs else None
+    null_y = permuted_labels(train)
     report = {}
     for gain in (0, 1):
         results = {}
@@ -35,7 +35,7 @@ def compare(train, validation, seeds=range(17, 22)):
             results[policy] = record
         report[gain] = results
     return dict(train=len(train), validation=len(validation), seeds=list(seeds),
-                cycle4_lookup=metrics.shortcut,
+                cycle4_lookup=metrics.shortcut, local_ridge=local_control(train, metrics),
                 width=24, steps=4, k=3, energy=ENERGY, by_gain=report)
 
 

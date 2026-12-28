@@ -1,0 +1,209 @@
+"""Regression tests for issues #5, #6 and #8."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+from evaluation import (Evaluation, access, access_summary, common_witness,
+                        one_edit_labels)
+from influence import measure
+from presentations import compare as stress, reorient
+import probe
+import routing_comparison
+from rtt import (Config, dependency_set, match_self_mass, prefix_topology, run)
+from scheduling import family, feasible, parse, paths3
+
+
+def fixture(split, texts):
+    return [dict(text=t, family=family(*parse(t)), label=int(feasible(*parse(t))),
+                 pair=split) for t in texts]
+
+
+TRAIN = fixture("train", ["04ABBCCA?", "04ABBCCD?"])
+VALID = fixture("validation", ["05ABBCCDDA?", "05ABBCCADE?"])
+
+
+class ContractTests(unittest.TestCase):
+    def test_capture_required_and_lengths_checked(self):
+        text = TRAIN[0]["text"]
+        with self.assertRaisesRegex(ValueError, "capture=True"):
+            access(text, run(text)[1])
+        trace = run(text, capture=True)[1]
+        self.assertGreater(access(text, trace)["reachable_bytes"], 0)
+        with self.assertRaisesRegex(ValueError, "length"):
+            access("02AB?", trace)
+
+    def test_bad_query_and_empty_prefix(self):
+        for query in (True, False, 1.5, -4):
+            with self.assertRaises(ValueError):
+                dependency_set([np.zeros((3, 3), bool)], query)
+        with self.assertRaises(ValueError):
+            prefix_topology(np.zeros((0, 0), bool))
+
+    def test_donor_errors_before_execution(self):
+        metrics = Evaluation(TRAIN, VALID)
+        for ids in (None, [0], [1, 0, 2, 2], [2, 3, 0, 1], [0, 1, 2, 3]):
+            with self.assertRaisesRegex(ValueError, "donor|Donor"):
+                probe.evaluate(TRAIN, VALID, Config(), metrics, mode="replay",
+                               donor_ids=ids, routes=[None]*4 if ids else None)
+
+    def test_seed_and_pair_contract(self):
+        for compare in (probe.compare, routing_comparison.compare):
+            self.assertEqual(compare(TRAIN, VALID, iter([17])), compare(TRAIN, VALID, [17]))
+            with self.assertRaisesRegex(ValueError, "seeds"):
+                compare(TRAIN, VALID, [])
+            missing = [dict(r) for r in VALID]
+            missing[0].pop("pair")
+            with self.assertRaisesRegex(ValueError, "pair IDs"):
+                compare(TRAIN, missing, [17])
+
+    def test_renamed_family_cannot_hide_behind_new_metadata(self):
+        disguised = [dict(TRAIN[0], pair="validation", family="other"),
+                     dict(TRAIN[1], pair="validation")]
+        with self.assertRaisesRegex(ValueError, "Family"):
+            probe.compare(TRAIN, disguised, [17])
+
+    def test_access_arithmetic(self):
+        yes = dict(coverage=0.5, reachable_bytes=4, odd=False, norms=[(0, 0), (1, 0)])
+        no = dict(coverage=1, reachable_bytes=6, odd=True, norms=[(0, 0), (3, 1)])
+        records = [yes, no, yes, no]
+        stats = access_summary(records, np.array([1, 0]))
+        self.assertEqual(stats["infeasible"], 2)
+        self.assertEqual(stats["certifiable_infeasible"], 2)
+        self.assertEqual(stats["constraint_coverage"], 0.75)
+        self.assertEqual(stats["mean_reachable_bytes"], 5)
+        self.assertEqual(stats["triangle_ratio"], [None, 0.25])
+        for block in (records[:3], []):
+            with self.assertRaises(ValueError):
+                access_summary(block, [1, 0])
+
+    def test_shared_witness(self):
+        metrics = Evaluation(TRAIN, VALID)
+        a = dict(access=[dict(odd=False), dict(odd=True)], correct=np.array([1, 0]))
+        b = dict(access=[dict(odd=False), dict(odd=True)], correct=np.array([0, 1]))
+        self.assertEqual(common_witness(a, b, metrics),
+                         dict(rows=1, by_cycle4={"0": 1}, left_correct=0, right_correct=1))
+        b["access"][1]["odd"] = False
+        self.assertEqual(common_witness(a, b, metrics)["rows"], 0)
+        b["access"].pop()
+        with self.assertRaises(ValueError):
+            common_witness(a, b, metrics)
+
+    def test_experiment_commands(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as data:
+            for split, rows in [("train", TRAIN), ("validation", VALID)]:
+                (Path(data) / f"{split}.jsonl").write_text("".join(json.dumps(r)+"\n" for r in rows))
+            for command in ("probe", "routing_comparison", "triangle_audit"):
+                out = subprocess.check_output([sys.executable, str(root / (command+".py")),
+                                               "--data", data], cwd=data, text=True)
+                self.assertEqual(json.loads(out)["energy"], "unmeasured")
+
+
+class ExperimentTests(unittest.TestCase):
+    def test_fixed_mask_blocks_off_path_edits(self):
+        text = "09FIFAEBHEEDDIEAAGCIGI?"
+        cfg = Config(seed=17)
+        x, trace = run(text, cfg, capture=True)
+        masks = [t["support"] for t in trace]
+        outside = np.flatnonzero(~dependency_set(masks)[2:-1]) + 2
+        self.assertTrue(len(outside))
+        for i in outside:
+            edit = text[:i] + ("B" if text[i] == "A" else "A") + text[i+1:]
+            y, _ = run(edit, cfg, replay_routes=masks)
+            np.testing.assert_array_equal(x[-1], y[-1])
+        audit = measure(text, cfg, masks, policies=False)
+        self.assertEqual(audit["replay"][3], 0)
+        self.assertGreater(audit["adaptive"][3], 0)
+
+    def test_match_mass_with_recipient_ratios(self):
+        mask = np.tri(3, k=-1, dtype=bool)
+        scores = np.zeros((3, 3))
+        scores[2, 0] = np.log(3)
+        weights = match_self_mass(scores, mask, [1, .2, .6])
+        np.testing.assert_allclose(weights, [[1, 0, 0], [.8, .2, 0], [.3, .1, .6]])
+        with self.assertRaises(ValueError):
+            match_self_mass(scores, mask, [1, .2, 1.1])
+
+    def test_joint_paths_and_neighbors(self):
+        self.assertEqual(paths3(*parse("04ABBCCD?")), 1)
+        self.assertEqual(paths3(*parse("04ABBCCDDA?")), 4)
+        self.assertEqual(paths3(*parse("03ABBCCA?")), 0)
+        graphs = fixture("g", ["04ABBCCDDA?", "04ABBCCA?"])
+        path = fixture("p", ["04ABBCCD?"])
+        self.assertEqual(one_edit_labels(graphs, path)[path[0]["family"]], {1})
+        self.assertEqual(one_edit_labels(path, graphs)[graphs[0]["family"]], {1})
+        metrics = Evaluation(TRAIN, VALID)
+        report = metrics.score(np.ones(2))
+        self.assertIsNone(report["joint_balanced_pct"])
+        self.assertNotIn("raw_pct", report["strata"]["disconnected"])
+
+    def test_orientation_preserves_graph(self):
+        for old, new in zip(VALID, reorient(VALID, 1801)):
+            self.assertEqual(old["family"], family(*parse(new["text"])))
+            self.assertEqual(old["pair"], new["pair"])
+        result = stress(TRAIN, VALID, seeds=[17], orientations=[1801])
+        self.assertEqual(result["results"]["replay"]["prediction_flip_pct"]["original"], 0)
+
+    def test_joint_benchmark(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as target:
+            data = Path(target)
+            report = json.loads(subprocess.check_output(
+                [sys.executable, str(root / "scheduling.py"), "--joint", "--output", target],
+                text=True))
+            self.assertEqual(report, json.loads((root / "examples/joint-manifest.json").read_text()))
+            train = list(map(json.loads, (data / "train.jsonl").read_text().splitlines()))
+            for split in ("validation", "test", "larger"):
+                rows = list(map(json.loads, (data / (split + ".jsonl")).read_text().splitlines()))
+                metrics = Evaluation(train, rows)
+                control = probe.local_control(train, metrics)
+                self.assertEqual(control["raw_pct"], 50)
+                self.assertEqual(control["joint_balanced_pct"], 50)
+                self.assertEqual(control["joint_rows_per_seed"], len(rows))
+                self.assertFalse(any(metrics.neighbors.values()))
+                self.assertGreaterEqual(len(metrics.neighbors), 60)
+
+    def test_row_hash_in_manifest(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as target:
+            data = Path(target)
+            report = json.loads(subprocess.check_output(
+                [sys.executable, str(root / "scheduling.py"), "--output", target], text=True))
+            for split in ("train", "validation", "test", "larger"):
+                content = (data / (split + ".jsonl")).read_bytes()
+                self.assertEqual(report["jsonl_sha256"][split], sha256(content).hexdigest())
+
+
+class ReportTests(unittest.TestCase):
+    def test_saved_diagnostics_align_with_readouts(self):
+        root = Path(__file__).resolve().parents[1] / "examples"
+
+        def load(name):
+            return json.loads((root / (name + ".json")).read_text())
+
+        for prefix, pilot in [("", "routing-pilot"), ("joint-", "joint-pilot")]:
+            report = load(pilot)
+            edits = load(prefix + "influence")
+            self.assertEqual(edits["validation"], report["validation"])
+            self.assertEqual(edits["seeds"], sorted({r["seed"] for r in report["correct"]}))
+            for gain, modes in report["by_gain"].items():
+                if not prefix:
+                    policies = load("routing-comparison")["by_gain"][gain]
+                    self.assertEqual(modes["adaptive"]["raw_pct"], policies["score"]["raw_pct"])
+                    modes.update({k: policies[k] for k in ("swap", "expand")})
+                data = edits["by_gain"][gain]
+                self.assertEqual(set(modes), set(data))
+                for key, record in modes.items():
+                    self.assertEqual(record["constraint_coverage"], data[key]["constraint_coverage"])
+                    if not prefix and gain == "1":
+                        original = load("presentations")["results"][key]["accuracy_pct"]["original"]
+                        self.assertEqual(original, record["raw_pct"])
+                self.assertEqual(data["replay"]["off_path_changes"], 0)
+                for field in ("self_final", "self_except_first"):
+                    self.assertEqual(modes["adaptive"][field], modes["mass_replay"][field])

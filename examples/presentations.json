@@ -1,0 +1,249 @@
+{
+  "weight_seeds": [
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "gain": 1,
+  "orientation_seeds": [
+    1801,
+    1802,
+    1803,
+    1804,
+    1805
+  ],
+  "energy": "unmeasured",
+  "validation": 304,
+  "results": {
+    "adaptive": {
+      "accuracy_pct": {
+        "original": 52.039,
+        "draws": [
+          51.711,
+          48.75,
+          51.776,
+          50.0,
+          51.447
+        ],
+        "mean": 50.737,
+        "sd": 1.185
+      },
+      "prediction_flip_pct": {
+        "original": 0.0,
+        "draws": [
+          33.355,
+          32.237,
+          32.237,
+          31.513,
+          32.961
+        ],
+        "mean": 32.461,
+        "sd": 0.64
+      },
+      "adaptive_minus_condition_pp": {
+        "original": 0.0,
+        "draws": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "sd": 0.0
+      }
+    },
+    "frozen": {
+      "accuracy_pct": {
+        "original": 50.329,
+        "draws": [
+          49.539,
+          49.605,
+          49.605,
+          48.224,
+          50.658
+        ],
+        "mean": 49.526,
+        "sd": 0.773
+      },
+      "prediction_flip_pct": {
+        "original": 0.0,
+        "draws": [
+          30.263,
+          29.539,
+          29.671,
+          29.211,
+          29.013
+        ],
+        "mean": 29.539,
+        "sd": 0.43
+      },
+      "adaptive_minus_condition_pp": {
+        "original": 1.711,
+        "draws": [
+          2.171,
+          -0.855,
+          2.171,
+          1.776,
+          0.789
+        ],
+        "mean": 1.211,
+        "sd": 1.15
+      }
+    },
+    "replay": {
+      "accuracy_pct": {
+        "original": 51.053,
+        "draws": [
+          50.658,
+          51.974,
+          49.934,
+          50.395,
+          49.408
+        ],
+        "mean": 50.474,
+        "sd": 0.862
+      },
+      "prediction_flip_pct": {
+        "original": 0.0,
+        "draws": [
+          37.895,
+          39.211,
+          39.803,
+          37.105,
+          35.855
+        ],
+        "mean": 37.974,
+        "sd": 1.423
+      },
+      "adaptive_minus_condition_pp": {
+        "original": 0.987,
+        "draws": [
+          1.053,
+          -3.224,
+          1.842,
+          -0.395,
+          2.039
+        ],
+        "mean": 0.263,
+        "sd": 1.942
+      }
+    },
+    "mass_replay": {
+      "accuracy_pct": {
+        "original": 50.066,
+        "draws": [
+          50.658,
+          50.592,
+          50.395,
+          50.789,
+          50.724
+        ],
+        "mean": 50.632,
+        "sd": 0.135
+      },
+      "prediction_flip_pct": {
+        "original": 0.0,
+        "draws": [
+          38.75,
+          38.289,
+          39.013,
+          39.276,
+          37.5
+        ],
+        "mean": 38.566,
+        "sd": 0.625
+      },
+      "adaptive_minus_condition_pp": {
+        "original": 1.974,
+        "draws": [
+          1.053,
+          -1.842,
+          1.382,
+          -0.789,
+          0.724
+        ],
+        "mean": 0.105,
+        "sd": 1.225
+      }
+    },
+    "swap": {
+      "accuracy_pct": {
+        "original": 52.039,
+        "draws": [
+          52.5,
+          49.934,
+          50.855,
+          51.053,
+          51.908
+        ],
+        "mean": 51.25,
+        "sd": 0.886
+      },
+      "prediction_flip_pct": {
+        "original": 0.0,
+        "draws": [
+          35.724,
+          34.079,
+          33.421,
+          32.171,
+          34.474
+        ],
+        "mean": 33.974,
+        "sd": 1.173
+      },
+      "adaptive_minus_condition_pp": {
+        "original": 0.0,
+        "draws": [
+          -0.789,
+          -1.184,
+          0.921,
+          -1.053,
+          -0.461
+        ],
+        "mean": -0.513,
+        "sd": 0.759
+      }
+    },
+    "expand": {
+      "accuracy_pct": {
+        "original": 51.053,
+        "draws": [
+          51.316,
+          49.934,
+          50.987,
+          49.342,
+          51.908
+        ],
+        "mean": 50.697,
+        "sd": 0.933
+      },
+      "prediction_flip_pct": {
+        "original": 0.0,
+        "draws": [
+          34.868,
+          33.75,
+          31.645,
+          32.763,
+          34.408
+        ],
+        "mean": 33.487,
+        "sd": 1.161
+      },
+      "adaptive_minus_condition_pp": {
+        "original": 0.987,
+        "draws": [
+          0.395,
+          -1.184,
+          0.789,
+          0.658,
+          -0.461
+        ],
+        "mean": 0.039,
+        "sd": 0.751
+      }
+    }
+  }
+}

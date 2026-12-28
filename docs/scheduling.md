@@ -14,7 +14,7 @@ diff examples/scheduling-manifest.json runs/scheduling/manifest.json
 python -m unittest discover -s tests -v
 ```
 
-The command writes train, validation, test and larger JSONL files plus a JSON manifest. Reusing an output directory replaces those five files. Keep generated rows under the ignored runs directory. Reproduction uses Python 3.12.16. Use separate directories for other seeds and keep all splits from a single generation together.
+The command writes train, validation, test and larger JSONL files plus a JSON manifest. The manifest includes SHA-256 digests of the exact UTF-8 JSONL files with LF endings, including row order and pair IDs. The CI manifest comparison therefore detects changes to individual prompts. Reusing an output directory replaces those five files. Keep generated rows under the ignored runs directory. Reproduction uses Python 3.12.16. Use separate directories for other seeds and keep all splits from a single generation together.
 
 ## Read a prompt by hand
 
@@ -51,7 +51,7 @@ A four-cycle is a square of conflicts. For each pair of opposite vertices choose
 
 A training-majority lookup using **only** this count, predicting no on ties or unseen counts, correctly classified 708/1,016 training rows, 216/304 validation rows (71.05%), 200/304 test rows (65.79%) and 1,560/2,248 larger rows (69.40%). This is a benchmark audit. Model selection still uses training and validation only.
 
-Our primary descriptive score averages accuracy separately for each label within each four-cycle count. Average the two labels equally, then average equally over counts containing both labels. Return null if none qualify. On validation, counts 0 through 3 retain 284 rows. Count 4 has 20 feasible rows and no infeasible rows. Raw accuracy still includes all 304. The lookup scores exactly 50% under this weighting. It removes the advantage of using this count alone. Other shortcuts can remain. Some cells have only two families, so individual errors carry substantial weight.
+The original pilot’s descriptive score averages accuracy separately for each label within each four-cycle count. Average the two labels equally, then average equally over counts containing both labels. Return null if none qualify. On validation, counts 0 through 3 retain 284 rows. Count 4 has 20 feasible rows and no infeasible rows. Raw accuracy still includes all 304. The lookup scores exactly 50% under this weighting. It removes the advantage of using this count alone. Other shortcuts can remain. Some cells have only two families, so individual errors carry substantial weight.
 
 Exact matching on this count left just 26 validation and 26 test families with no disconnected cases in either. We retained the existing split. Reproduce this sensitivity check without changing any dataset files.
 
@@ -69,6 +69,6 @@ with patch.object(s, "features", augmented):
 PY
 ```
 
-Deleting one constraint from 62 of the 76 validation families can produce a training family up to renaming. Another three require two deletions. The remaining 11 have no match within two deletions. The [evaluation code](../evaluation.py) holds vertex count fixed and only deletes from the validation graph. This differs from checking either direction or searching all other splits. Each result includes accuracy by distance and connectivity. Just two validation families are disconnected.
+Deleting one constraint from 62 of the 76 validation families can produce a training family up to renaming. Another three require two deletions. The remaining 11 have no match within two deletions. This historical calculation is directional. The [evaluation code](../evaluation.py) now checks both directions. All 76 validation families are one edge from training. Just two are disconnected. See the [joint benchmark](control-audit.md) for a split without one-edge neighbors and with both local counts controlled.
 
 This benchmark deliberately concentrates on harder examples. It does not estimate how often real schedules are feasible. A family is one graph up to renaming, so count four views as repeated measurements. Keep the test and larger splits out of model selection.

@@ -44,8 +44,8 @@ def topology(mask):
 def prefix_topology(mask):
     """Compute exact diagnostics independently on each nonempty prefix."""
     mask = np.asarray(mask)
-    if mask.ndim != 2 or mask.shape[0] != mask.shape[1]:
-        raise ValueError("Expected square support")
+    if mask.ndim != 2 or not len(mask) or mask.shape[0] != mask.shape[1]:
+        raise ValueError("Expected nonempty square support")
     return [topology(mask[:i, :i]) for i in range(1, len(mask) + 1)]
 
 
@@ -69,7 +69,7 @@ def dependency_set(supports, query=-1):
     if not len(supports):
         raise ValueError("Need at least one pass")
     n = len(supports[0])
-    if not -n <= query < n:
+    if type(query) is not int or not -n <= query < n:
         raise ValueError("Query outside the support")
     reachable = np.zeros(n, dtype=bool)
     reachable[query] = True
@@ -179,14 +179,31 @@ def attention_scores(h, q, k):
     return ((h @ q) @ (h @ k).T) / np.sqrt(h.shape[1])
 
 
+def match_self_mass(scores, support, target):
+    """Spend exactly 1 - target on the replayed keys in recipient score order."""
+    target = np.asarray(target)
+    if (target.shape != (len(scores),) or not np.isfinite(target).all()
+            or target[0] != 1 or (target < 0).any() or (target > 1).any()
+            or not support[1:].any(axis=1).all()):
+        raise ValueError("Invalid per-row self mass or empty replay support")
+    logits = np.where(support[1:], scores[1:], -np.inf)
+    prior = np.exp(logits - logits.max(axis=1, keepdims=True))
+    weights = np.diag(target.astype(float))
+    weights[1:] += prior / prior.sum(axis=1, keepdims=True) * (1 - target[1:, None])
+    return weights
+
+
 def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
-        replay_routes=None, capture=False, diagnostics="full"):
+        replay_routes=None, self_mass=None, capture=False, diagnostics="full"):
     """Return final byte states and per-step diagnostics. All weights are frozen."""
     x, (q, k, v, o, up, down) = initialize(text, cfg)
     if diagnostics not in ("full", "edges"):
         raise ValueError("Expected full or edges diagnostics")
     if replay_routes is not None and (freeze_routes or len(replay_routes) != cfg.steps):
         raise ValueError("Replay requires one mask per step and no freeze")
+    if self_mass is not None and (replay_routes is None or len(self_mass) != cfg.steps):
+        raise ValueError("Self-mass matching requires replay and targets for every pass")
+    previous_stats = None
     previous = None
     trace = []
     for step in range(1, cfg.steps + 1):
@@ -202,6 +219,8 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
                 raise ValueError("Replay must match each query's key budget")
             support = donor
         weights = attention_weights(scores, support)
+        if self_mass is not None:
+            weights = match_self_mass(scores, support, self_mass[step - 1])
         values = h @ v
         message = weights @ values
         extra = {}
@@ -210,7 +229,8 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
             if capture:
                 ordinary = float(np.linalg.norm(message[-1]))
                 magnitude = float(np.linalg.norm(triangle[-1]))
-                extra = dict(support=support.copy(), ordinary_norm=ordinary,
+                extra = dict(support=support.copy(), self_mass=weights.diagonal().copy(),
+                             ordinary_norm=ordinary,
                              triangle_norm=magnitude,
                              triangle_ratio=magnitude / ordinary if ordinary else None)
             if cfg.gain:
@@ -219,9 +239,9 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
         x = x + 0.5 * (np.tanh(normalize(x) @ up) @ down)
         changed = None if previous is None else int(np.count_nonzero(support ^ previous))
         # Only cache the diagnostic. Selection and weighting still run every pass.
-        if changed != 0:
-            stats = topology(support) if diagnostics == "full" else dict(edges=int(support.sum()))
-        trace.append(dict(step=step, changed_edges=changed, **stats, **extra))
+        if previous_stats is None or changed != 0:
+            previous_stats = topology(support) if diagnostics == "full" else dict(edges=int(support.sum()))
+        trace.append(dict(step=step, changed_edges=changed, **previous_stats, **extra))
         previous = support
     return x, trace
 

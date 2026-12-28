@@ -16,7 +16,7 @@
 
 ### 1. Build a benchmark with reliable labels
 
-**Complete for the reference run.** The [benchmark](scheduling.md) includes a generator, independent solvers, a fixed pair of prompts and a manifest. The solvers agreed on all 1,100 labeled graphs through five vertices including the empty graph. All four splits have disjoint families. Both original baselines scored 50%, but a four-cycle lookup scored 71.05% on validation. Keep raw accuracy alongside the [balanced score](scheduling.md#four-cycle-shortcut). The [frozen-model pilot](routing-pilot.md) found no clear benefit from changing routes even with a replay control matched on average access.
+**Complete for the reference run.** The [benchmark](scheduling.md) includes a generator, independent solvers, a fixed pair of prompts and a manifest. The solvers agreed on all 1,100 labeled graphs through five vertices including the empty graph. All four splits have disjoint families. Both original baselines scored 50%, but a four-cycle lookup scored 71.05% on validation. Adding a three-edge path count raised the local classifier to 84.21%. Use the [joint benchmark](control-audit.md) for new experiments. Keep the original data to reproduce the historical pilot. Replay matches average selected-path coverage but changes sensitivity to input edits.
 
 **Exit test.** Solvers agree on all small instances, no graph family crosses splits, and the simple baselines in the protocol have been measured.
 
@@ -32,7 +32,7 @@ The [first triangle comparison](triangle-routing.md) reproduced the missing tria
 
 Run the eight comparison cells in the protocol. Save per-seed results and report the time spent measuring topology separately. Compare adaptive routing with frozen and replayed routes using the [energy protocol](experiments.md#energy-and-configurational-efficiency). Add a second task involving variable binding or multi-step retrieval to check transfer.
 
-**Exit test.** A clean checkout can regenerate the results table and show every comparison, including outcomes that favor the simpler model. Require path coverage and visible odd-cycle counts in each cell, plus at least one comparison matched on coverage.
+**Exit test.** A clean checkout can regenerate the results table and show every comparison, including outcomes that favor the simpler model. Require selected-path coverage, edit sensitivity, attention to self and visible odd-cycle counts in each cell. Include a comparison matched on selected-path coverage.
 
 ### 4. Intervene before adding feedback
 

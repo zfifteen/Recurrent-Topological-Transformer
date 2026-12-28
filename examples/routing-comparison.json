@@ -12,26 +12,55 @@
     "raw_pct": 71.053,
     "cycle4_balanced_pct": 50.0,
     "included_rows_per_seed": 284,
+    "joint_balanced_pct": 50.0,
+    "joint_rows_per_seed": 60,
     "strata": {
-      "deletions_1": {
-        "families": 62,
-        "raw_pct": 75.806
-      },
-      "deletions_2": {
-        "families": 3,
-        "raw_pct": 66.667
-      },
-      "deletions_no_match_within_two": {
-        "families": 11,
-        "raw_pct": 45.455
+      "one_edit": {
+        "families": 76,
+        "infeasible_families": 38,
+        "feasible_families": 38,
+        "raw_pct": 71.053,
+        "class_balanced_pct": 71.053
       },
       "connected": {
         "families": 74,
-        "raw_pct": 71.622
+        "infeasible_families": 37,
+        "feasible_families": 37,
+        "raw_pct": 71.622,
+        "class_balanced_pct": 71.622
       },
       "disconnected": {
         "families": 2,
-        "raw_pct": 50.0
+        "infeasible_families": 1,
+        "feasible_families": 1
+      }
+    }
+  },
+  "local_ridge": {
+    "raw_pct": 84.211,
+    "cycle4_balanced_pct": 68.542,
+    "included_rows_per_seed": 284,
+    "joint_balanced_pct": 50.0,
+    "joint_rows_per_seed": 60,
+    "strata": {
+      "one_edit": {
+        "families": 76,
+        "infeasible_families": 38,
+        "feasible_families": 38,
+        "raw_pct": 84.211,
+        "class_balanced_pct": 84.211
+      },
+      "connected": {
+        "families": 74,
+        "infeasible_families": 37,
+        "feasible_families": 37,
+        "raw_pct": 83.784,
+        "class_balanced_pct": 83.784
+      },
+      "disconnected": {
+        "families": 2,
+        "infeasible_families": 1,
+        "feasible_families": 1
       }
     }
   },
@@ -60,26 +89,27 @@
         "raw_pct": 51.645,
         "cycle4_balanced_pct": 50.479,
         "included_rows_per_seed": 284,
+        "joint_balanced_pct": 49.083,
+        "joint_rows_per_seed": 60,
         "strata": {
-          "deletions_1": {
-            "families": 62,
-            "raw_pct": 51.613
-          },
-          "deletions_2": {
-            "families": 3,
-            "raw_pct": 63.333
-          },
-          "deletions_no_match_within_two": {
-            "families": 11,
-            "raw_pct": 48.636
+          "one_edit": {
+            "families": 76,
+            "infeasible_families": 38,
+            "feasible_families": 38,
+            "raw_pct": 51.645,
+            "class_balanced_pct": 51.645
           },
           "connected": {
             "families": 74,
-            "raw_pct": 51.892
+            "infeasible_families": 37,
+            "feasible_families": 37,
+            "raw_pct": 51.892,
+            "class_balanced_pct": 51.892
           },
           "disconnected": {
             "families": 2,
-            "raw_pct": 42.5
+            "infeasible_families": 1,
+            "feasible_families": 1
           }
         },
         "cycle4_probe_mse": 0.778048,
@@ -94,6 +124,18 @@
           0.161582,
           0.151523
         ],
+        "self_final": [
+          0.071398,
+          0.101941,
+          0.137314,
+          0.15648
+        ],
+        "self_except_first": [
+          0.17984,
+          0.184605,
+          0.190572,
+          0.194044
+        ],
         "permutation_null": {
           "draws": 256,
           "raw_pct": [
@@ -103,6 +145,10 @@
           "cycle4_balanced_pct": [
             46.737,
             53.483
+          ],
+          "joint_balanced_pct": [
+            44.25,
+            55.271
           ]
         }
       },
@@ -125,26 +171,27 @@
         "raw_pct": 51.711,
         "cycle4_balanced_pct": 51.556,
         "included_rows_per_seed": 284,
+        "joint_balanced_pct": 50.333,
+        "joint_rows_per_seed": 60,
         "strata": {
-          "deletions_1": {
-            "families": 62,
-            "raw_pct": 51.29
-          },
-          "deletions_2": {
-            "families": 3,
-            "raw_pct": 58.333
-          },
-          "deletions_no_match_within_two": {
-            "families": 11,
-            "raw_pct": 52.273
+          "one_edit": {
+            "families": 76,
+            "infeasible_families": 38,
+            "feasible_families": 38,
+            "raw_pct": 51.711,
+            "class_balanced_pct": 51.711
           },
           "connected": {
             "families": 74,
-            "raw_pct": 51.622
+            "infeasible_families": 37,
+            "feasible_families": 37,
+            "raw_pct": 51.622,
+            "class_balanced_pct": 51.622
           },
           "disconnected": {
             "families": 2,
-            "raw_pct": 55.0
+            "infeasible_families": 1,
+            "feasible_families": 1
           }
         },
         "cycle4_probe_mse": 0.772532,
@@ -159,6 +206,18 @@
           0.192086,
           0.182401
         ],
+        "self_final": [
+          0.07183,
+          0.103904,
+          0.141037,
+          0.161889
+        ],
+        "self_except_first": [
+          0.180633,
+          0.185552,
+          0.191681,
+          0.19532
+        ],
         "permutation_null": {
           "draws": 256,
           "raw_pct": [
@@ -168,6 +227,10 @@
           "cycle4_balanced_pct": [
             46.893,
             53.438
+          ],
+          "joint_balanced_pct": [
+            44.833,
+            55.5
           ]
         },
         "minus_score": {
@@ -262,26 +325,27 @@
         "raw_pct": 52.697,
         "cycle4_balanced_pct": 52.087,
         "included_rows_per_seed": 284,
+        "joint_balanced_pct": 50.083,
+        "joint_rows_per_seed": 60,
         "strata": {
-          "deletions_1": {
-            "families": 62,
-            "raw_pct": 52.5
-          },
-          "deletions_2": {
-            "families": 3,
-            "raw_pct": 61.667
-          },
-          "deletions_no_match_within_two": {
-            "families": 11,
-            "raw_pct": 51.364
+          "one_edit": {
+            "families": 76,
+            "infeasible_families": 38,
+            "feasible_families": 38,
+            "raw_pct": 52.697,
+            "class_balanced_pct": 52.697
           },
           "connected": {
             "families": 74,
-            "raw_pct": 52.77
+            "infeasible_families": 37,
+            "feasible_families": 37,
+            "raw_pct": 52.77,
+            "class_balanced_pct": 52.77
           },
           "disconnected": {
             "families": 2,
-            "raw_pct": 50.0
+            "infeasible_families": 1,
+            "feasible_families": 1
           }
         },
         "cycle4_probe_mse": 0.774138,
@@ -296,6 +360,18 @@
           0.187671,
           0.179411
         ],
+        "self_final": [
+          0.070201,
+          0.098191,
+          0.134451,
+          0.152308
+        ],
+        "self_except_first": [
+          0.178138,
+          0.183,
+          0.189313,
+          0.192818
+        ],
         "permutation_null": {
           "draws": 256,
           "raw_pct": [
@@ -305,6 +381,10 @@
           "cycle4_balanced_pct": [
             46.893,
             53.22
+          ],
+          "joint_balanced_pct": [
+            44.813,
+            55.292
           ]
         },
         "minus_score": {
@@ -404,26 +484,27 @@
         "raw_pct": 52.039,
         "cycle4_balanced_pct": 53.095,
         "included_rows_per_seed": 284,
+        "joint_balanced_pct": 52.083,
+        "joint_rows_per_seed": 60,
         "strata": {
-          "deletions_1": {
-            "families": 62,
-            "raw_pct": 52.016
-          },
-          "deletions_2": {
-            "families": 3,
-            "raw_pct": 55.0
-          },
-          "deletions_no_match_within_two": {
-            "families": 11,
-            "raw_pct": 51.364
+          "one_edit": {
+            "families": 76,
+            "infeasible_families": 38,
+            "feasible_families": 38,
+            "raw_pct": 52.039,
+            "class_balanced_pct": 52.039
           },
           "connected": {
             "families": 74,
-            "raw_pct": 52.23
+            "infeasible_families": 37,
+            "feasible_families": 37,
+            "raw_pct": 52.23,
+            "class_balanced_pct": 52.23
           },
           "disconnected": {
             "families": 2,
-            "raw_pct": 45.0
+            "infeasible_families": 1,
+            "feasible_families": 1
           }
         },
         "cycle4_probe_mse": 0.808565,
@@ -438,6 +519,18 @@
           0.163425,
           0.150324
         ],
+        "self_final": [
+          0.071398,
+          0.101265,
+          0.135289,
+          0.15139
+        ],
+        "self_except_first": [
+          0.17984,
+          0.184209,
+          0.190509,
+          0.194672
+        ],
         "permutation_null": {
           "draws": 256,
           "raw_pct": [
@@ -447,6 +540,10 @@
           "cycle4_balanced_pct": [
             46.434,
             54.013
+          ],
+          "joint_balanced_pct": [
+            44.031,
+            55.552
           ]
         }
       },
@@ -469,26 +566,27 @@
         "raw_pct": 52.039,
         "cycle4_balanced_pct": 53.71,
         "included_rows_per_seed": 284,
+        "joint_balanced_pct": 52.083,
+        "joint_rows_per_seed": 60,
         "strata": {
-          "deletions_1": {
-            "families": 62,
-            "raw_pct": 52.581
-          },
-          "deletions_2": {
-            "families": 3,
-            "raw_pct": 56.667
-          },
-          "deletions_no_match_within_two": {
-            "families": 11,
-            "raw_pct": 47.727
+          "one_edit": {
+            "families": 76,
+            "infeasible_families": 38,
+            "feasible_families": 38,
+            "raw_pct": 52.039,
+            "class_balanced_pct": 52.039
           },
           "connected": {
             "families": 74,
-            "raw_pct": 52.297
+            "infeasible_families": 37,
+            "feasible_families": 37,
+            "raw_pct": 52.297,
+            "class_balanced_pct": 52.297
           },
           "disconnected": {
             "families": 2,
-            "raw_pct": 42.5
+            "infeasible_families": 1,
+            "feasible_families": 1
           }
         },
         "cycle4_probe_mse": 0.796702,
@@ -503,6 +601,18 @@
           0.193694,
           0.182954
         ],
+        "self_final": [
+          0.07183,
+          0.103408,
+          0.140185,
+          0.157222
+        ],
+        "self_except_first": [
+          0.180633,
+          0.185032,
+          0.191602,
+          0.1959
+        ],
         "permutation_null": {
           "draws": 256,
           "raw_pct": [
@@ -512,6 +622,10 @@
           "cycle4_balanced_pct": [
             46.699,
             53.398
+          ],
+          "joint_balanced_pct": [
+            44.448,
+            55.854
           ]
         },
         "minus_score": {
@@ -607,26 +721,27 @@
         "raw_pct": 51.053,
         "cycle4_balanced_pct": 51.776,
         "included_rows_per_seed": 284,
+        "joint_balanced_pct": 50.083,
+        "joint_rows_per_seed": 60,
         "strata": {
-          "deletions_1": {
-            "families": 62,
-            "raw_pct": 51.855
-          },
-          "deletions_2": {
-            "families": 3,
-            "raw_pct": 53.333
-          },
-          "deletions_no_match_within_two": {
-            "families": 11,
-            "raw_pct": 45.909
+          "one_edit": {
+            "families": 76,
+            "infeasible_families": 38,
+            "feasible_families": 38,
+            "raw_pct": 51.053,
+            "class_balanced_pct": 51.053
           },
           "connected": {
             "families": 74,
-            "raw_pct": 51.284
+            "infeasible_families": 37,
+            "feasible_families": 37,
+            "raw_pct": 51.284,
+            "class_balanced_pct": 51.284
           },
           "disconnected": {
             "families": 2,
-            "raw_pct": 42.5
+            "infeasible_families": 1,
+            "feasible_families": 1
           }
         },
         "cycle4_probe_mse": 0.798565,
@@ -641,6 +756,18 @@
           0.189844,
           0.177655
         ],
+        "self_final": [
+          0.070201,
+          0.097302,
+          0.133446,
+          0.148067
+        ],
+        "self_except_first": [
+          0.178138,
+          0.182536,
+          0.189233,
+          0.193554
+        ],
         "permutation_null": {
           "draws": 256,
           "raw_pct": [
@@ -650,6 +777,10 @@
           "cycle4_balanced_pct": [
             46.589,
             53.559
+          ],
+          "joint_balanced_pct": [
+            43.594,
+            54.927
           ]
         },
         "minus_score": {

@@ -1,5 +1,6 @@
 """Small, family-disjoint two-slot scheduling benchmark. Standard library only."""
 import argparse
+from hashlib import sha256
 from collections import Counter, defaultdict, deque
 from itertools import combinations, product
 import json
@@ -9,6 +10,7 @@ import random
 from reporting import ENERGY
 
 SIZES = (8, 9, 10)
+JOINT_SIZES = (11, 12, 13)
 DRAWS = 12_000
 SPLITS = ("train", "validation", "test", "larger")
 
@@ -106,6 +108,13 @@ def features(n, edges):
     return 3 + 2 * len(edges), len(edges), tuple(sorted(map(len, adj))), triangles
 
 
+def paths3(n, edges):
+    """Simple three-edge paths, each counted once by its middle edge."""
+    adj = adjacency(n, edges)
+    return sum((len(adj[u]) - 1) * (len(adj[v]) - 1) - len(adj[u] & adj[v])
+               for u, v in edges)
+
+
 def cycle4(n, edges):
     """Each square has two opposite vertex pairs, even when it has chords."""
     adj = adjacency(n, edges)
@@ -130,13 +139,13 @@ def components(n, edges):
     return tuple(sorted(sizes))
 
 
-def sample_pairs(n, rng):
+def sample_pairs(n, rng, *, joint=False):
     """Select discordant pairs within identical observable feature strata."""
     possible = list(combinations(range(n), 2))
     groups = defaultdict(lambda: ([], []))
     seen = set()
     for _ in range(DRAWS):
-        edges = rng.sample(possible, rng.randint(n - 1, n + 2))
+        edges = rng.sample(possible, n if joint else rng.randint(n - 1, n + 2))
         key = features(n, edges)
         if key[3] or 0 in key[2]:
             continue
@@ -145,6 +154,8 @@ def sample_pairs(n, rng):
             continue
         seen.add(fid)
         answer = feasible(n, edges)
+        if joint:
+            key += (cycle4(n, edges), paths3(n, edges))
         groups[key, components(n, edges)][answer].append((fid, answer, edges))
 
     pairs = []
@@ -157,7 +168,7 @@ def sample_pairs(n, rng):
 
 
 def render(n, edges, rng):
-    names = list("ABCDEFGHIJ"[:n])
+    names = list("ABCDEFGHIJKLM"[:n])
     rng.shuffle(names)
     constraints = [names[a] + names[b] for a, b in edges]
     constraints = [pair if rng.getrandbits(1) else pair[::-1] for pair in constraints]
@@ -175,14 +186,15 @@ def parse(text):
     return n, edges
 
 
-def generate(seed=17, views=4):
+def generate(seed=17, views=4, *, joint=False):
     if views < 1:
         raise ValueError("Need at least one view")
     rng = random.Random(seed)
     planned = {split: [] for split in SPLITS}
-    for n in SIZES:
-        pairs = sample_pairs(n, rng)
-        if n == max(SIZES):
+    sizes = JOINT_SIZES if joint else SIZES
+    for n in sizes:
+        pairs = sample_pairs(n, rng, joint=joint)
+        if n == max(sizes):
             planned["larger"].extend((n, pair) for pair in pairs)
             continue
         # Split connected and disconnected pairs separately so both are represented.
@@ -209,8 +221,9 @@ def generate(seed=17, views=4):
     return data
 
 
-def audit(data, views):
+def audit(data, views, *, joint=False):
     """Rebuild labels, identities and shortcut features from the exported text."""
+    allowed = JOINT_SIZES if joint else SIZES
     owners = {}
     summary = {}
     lookup = defaultdict(Counter)
@@ -226,7 +239,7 @@ def audit(data, views):
         graphs = {}
         for row in rows:
             n, edges = parse(row["text"])
-            if (n not in SIZES or (n == max(SIZES)) != (split == "larger")
+            if (n not in allowed or (n == max(allowed)) != (split == "larger")
                     or len(row["text"].encode()) > 64):
                 raise ValueError("Unexpected size or split")
             fid = family(n, edges)
@@ -242,15 +255,19 @@ def audit(data, views):
             sizes = components(n, edges)
             disconnected += len(sizes) > 1
             key = features(n, edges)
+            squares = cycle4(n, edges)
+            if joint:
+                if len(edges) != n or key[3] or 0 in key[2]:
+                    raise ValueError("Joint benchmark requires n edges, no triangles or isolates")
+                key += (squares, paths3(n, edges))
             strata[key, sizes][label] += 1
             pair = row.get("pair")
             if not isinstance(pair, str) or not pair or pair_of.setdefault(fid, pair) != pair:
                 raise ValueError("Missing or inconsistent pair identity")
             pairs[pair][fid] = (split, key, sizes, label)
-            squares = cycle4(n, edges)
-            shortcuts.append((key, squares, label))
+            shortcuts.append((key[:4], squares, label))
             if split == "train":
-                lookup[key][label] += 1
+                lookup[key[:4]][label] += 1
                 cycle_lookup[squares][label] += 1
         if not counts or set(counts.values()) != {views}:
             raise ValueError("Unexpected family multiplicities")
@@ -285,17 +302,20 @@ def audit(data, views):
     return summary
 
 
-def export(output, seed=17, views=4):
-    data = generate(seed, views)
-    report = dict(seed=seed, views_per_family=views, sizes=SIZES, draws_per_size=DRAWS,
-                  edges="n-1 through n+2", triangles=0, isolates=False,
-                  cross_check=cross_check(), splits=audit(data, views),
+def export(output, seed=17, views=4, *, joint=False):
+    data = generate(seed, views, joint=joint)
+    report = dict(seed=seed, views_per_family=views, sizes=JOINT_SIZES if joint else SIZES,
+                  draws_per_size=DRAWS,
+                  edges="n" if joint else "n-1 through n+2", triangles=0, isolates=False,
+                  cross_check=cross_check(), splits=audit(data, views, joint=joint),
                   energy=ENERGY)
     output.mkdir(parents=True, exist_ok=True)
     for split, rows in data.items():
-        with (output / f"{split}.jsonl").open("w", encoding="utf-8") as stream:
+        path = output / f"{split}.jsonl"
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
             for row in rows:
                 print(json.dumps(row, sort_keys=True), file=stream)
+        report.setdefault("jsonl_sha256", {})[split] = sha256(path.read_bytes()).hexdigest()
     manifest = json.dumps(report, sort_keys=True, indent=2)
     (output / "manifest.json").write_text(manifest + "\n", encoding="utf-8")
     print(manifest)
@@ -305,6 +325,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--views", type=int, default=4)
-    parser.add_argument("--output", type=Path, default=Path("runs/scheduling"))
+    parser.add_argument("--joint", action="store_true", help="Match four-cycles and three-edge paths")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    export(args.output, args.seed, args.views)
+    default = Path("runs/joint" if args.joint else "runs/scheduling")
+    export(args.output or default, args.seed, args.views, joint=args.joint)
