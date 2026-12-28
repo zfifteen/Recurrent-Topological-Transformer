@@ -46,6 +46,8 @@ The gain g defaults to one. Setting it to zero skips the triangle operation. The
 
 Each trace entry describes the support used to produce that step's output. A change in gain cannot affect the first routing decision for a fixed input and seed. It can affect the first output and every later decision. This timing distinction is useful when investigating unexpected traces.
 
+For the offline diagnostics in `evaluation.access(text, trace)`, call `run(text, capture=True)` to record the support and both message norms on each pass. The default trace reports graph statistics but does not contain those fields.
+
 ## Code map
 
 | Function in [rtt.py](../rtt.py) | Responsibility |

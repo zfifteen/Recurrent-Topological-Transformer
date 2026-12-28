@@ -27,7 +27,11 @@ def donors(rows):
 
 
 def access(text, trace):
-    """Inspect complete constraint pairs along actual paths, including residuals."""
+    """Inspect complete constraint pairs and residuals from a capture=True trace."""
+    required = ("support", "ordinary_norm", "triangle_norm")
+    for step in trace:
+        if any(field not in step for field in required):
+            raise ValueError("access() needs a capture=True trace (support and norms per step)")
     n, edges = parse(text)
     seen = dependency_set([t["support"] for t in trace])
     complete = seen[2:-1].reshape(-1, 2).all(axis=1)
