@@ -12,6 +12,8 @@ On the new split the random block with a trained readout scored 49.53% adaptive 
 
 For #5 we reproduced invalid query handling, missing trace fields, iterator exhaustion and inconsistent pair checks. We added validation, direct arithmetic tests, command-line smoke tests and split file hashes. The original counts reproduced. [Commands, seeds and limitations](docs/control-audit.md#reproduce-the-experiments) are recorded with the audit.
 
+A second original pilot reproduced all values, but a set changed the order of neighbor IDs in the JSON. We now sort the family IDs in both reports and check their order in tests (#8).
+
 Next, verify padded trainable states against NumPy before training. Record the gradient rule and compare edit sensitivity before and after learning. The trained comparison and power calculation in #1 remain open.
 
 ## 2026-12-27

@@ -166,6 +166,7 @@ class ExperimentTests(unittest.TestCase):
                 self.assertEqual(control["raw_pct"], 50)
                 self.assertEqual(control["joint_balanced_pct"], 50)
                 self.assertEqual(control["joint_rows_per_seed"], len(rows))
+                self.assertEqual(list(metrics.neighbors), sorted(metrics.neighbors))
                 self.assertFalse(any(metrics.neighbors.values()))
                 self.assertGreaterEqual(len(metrics.neighbors), 60)
 
@@ -189,6 +190,8 @@ class ReportTests(unittest.TestCase):
 
         for prefix, pilot in [("", "routing-pilot"), ("joint-", "joint-pilot")]:
             report = load(pilot)
+            labels = report["one_edit_training_labels"]
+            self.assertEqual(list(labels), sorted(labels))
             edits = load(prefix + "influence")
             self.assertEqual(edits["validation"], report["validation"])
             self.assertEqual(edits["seeds"], sorted({r["seed"] for r in report["correct"]}))

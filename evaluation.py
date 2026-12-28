@@ -95,7 +95,7 @@ def one_edit_labels(train, validation):
     """Labels of all nearest training families at distance one, in either direction."""
     train_labels = {r["family"]: r["label"] for r in train}
     valid_ids = {r["family"] for r in validation}
-    matches = {fid: set() for fid in valid_ids}
+    matches = {fid: set() for fid in sorted(valid_ids)}
     graphs = {r["family"]: r["text"] for r in train + validation}
     for fid, text in graphs.items():
         n, edges = parse(text)
