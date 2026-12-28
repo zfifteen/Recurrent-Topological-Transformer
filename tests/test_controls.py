@@ -33,6 +33,32 @@ class PathTests(unittest.TestCase):
         self.assertFalse(access(text, trace)["odd"])
         self.assertEqual(access(text, trace)["coverage"], 2 / 3)
 
+    def test_access_requires_captured_trace(self):
+        text = "03ABBCCA?"
+        _, trace = rtt.run(text)
+        with self.assertRaisesRegex(ValueError, "capture=True"):
+            access(text, trace)
+
+    def test_access_accepts_captured_trace(self):
+        text = "03ABBCCA?"
+        _, trace = rtt.run(text, rtt.Config(k=0), capture=True)
+        result = access(text, trace)
+        self.assertEqual(result["reachable_bytes"], len(text))
+        self.assertEqual(result["coverage"], 1.0)
+        self.assertTrue(result["odd"])
+        self.assertEqual(result["norms"],
+                         [(t["ordinary_norm"], t["triangle_norm"]) for t in trace])
+
+    def test_access_rejects_missing_fields_in_later_step(self):
+        text = "03ABBCCA?"
+        _, trace = rtt.run(text, capture=True)
+        for field in ("support", "ordinary_norm", "triangle_norm"):
+            with self.subTest(field=field):
+                incomplete = [dict(step) for step in trace]
+                del incomplete[-1][field]
+                with self.assertRaisesRegex(ValueError, "capture=True"):
+                    access(text, incomplete)
+
     def test_replay_reweights_and_preserves_recipient_states_on_own_routes(self):
         x, trace = rtt.run("abcdefghi", capture=True)
         masks = [t["support"] for t in trace]
