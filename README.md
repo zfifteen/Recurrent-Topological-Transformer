@@ -1,35 +1,54 @@
-# Recurrent Topological Transformer
+# ![Recurrent Topological Transformer. Fixed parameters. Dynamic computation.](docs/assets/rtt-banner.webp)
 
-**Can a language model use the changing shape of its attention network to decide how to reason?**
+[![CPU reference tests](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/workflows/reference.yml/badge.svg?branch=main)](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/workflows/reference.yml)
+[![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-147d96)](docs/lab-guide.md)
+[![License MIT](https://img.shields.io/badge/License-MIT-45536b)](LICENSE)
+[![Research prototype](https://img.shields.io/badge/Research-prototype-7854bc)](docs/roadmap.md)
 
-[Dionisio Alberto Lopez III (zfifteen)](https://github.com/zfifteen) started with a question about the human brain. How does it support so many kinds of reasoning within such tight limits on space and energy, compared with the hardware used to run frontier language models?
+**Can a model reason better by learning more ways to use the same weights?**
 
-His [founding hypothesis](docs/background.md#the-founding-hypothesis) is that a model can expand what it can do by learning more ways to use the same parameters. RTT investigates whether changing which connections are active during reasoning can improve accuracy within a fixed energy budget.
+The Recurrent Topological Transformer (RTT) processes an input several times with the same weights. After each pass, the model uses its updated state to decide which parts of the input should exchange information next.
 
-## Three project tracks
+The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-- **Track A** uses the [CPU reference](rtt.py) to isolate recurrence, key selection and triangle messages. The next milestone is training the block itself.
-- **Track B** will retrofit [SmolLM2 and Qwen on Apple silicon](docs/pretrained.md). A [layer scheduler](retrofit.py) preserves the original layer order in one pass. Pretrained logit checks and MLX training remain open.
-- **Track C** will [publish a modified RTT language model on Hugging Face](docs/hugging-face.md). The release will include runnable inference code and a check that the downloaded model actually uses RTT. No checkpoint has been released yet.
+**Current status.** The CPU prototype changes routes and measures their structure. So far, only the final classifier has been trained. The [latest controlled comparison](docs/control-audit.md#joint-benchmark-pilot) found no clear accuracy advantage from adaptive routing. Energy remains unmeasured.
 
-The [triangle experiment](docs/triangle-routing.md) found that three individually strong keys sometimes leave no linked pair for the triangle message. One replacement eliminated those cases at the same link budget. With triangle messages on, both the original and replacement rules scored 52.04% on validation with frozen random weights.
+[Quick start](#quick-start) · [Research highlights](#research-highlights) · [Roadmap](docs/roadmap.md) · [Research log](CHANGELOG.md)
 
-## A first test of the mathematics
+## What makes RTT distinctive
 
-We can answer one narrower question exactly. If two causal attention patterns have the same number of connections at every position, and the same number of triangles, can their loops still differ?
+RTT combines recurrent attention, sparse routing and graph topology in one experiment. The central question is which changes in the graph actually help the model solve a problem.
 
-**Yes.** The [seven-position example](docs/matched-example.md) gives two such networks. The open question is whether that difference matters for prediction.
+![Bytes and positions enter a shared block. Each pass selects routes, combines attention and triangle messages, and updates the hidden states. A classifier reads the final state. A separate trace records the graph.](docs/assets/architecture.svg)
 
-| Property | Network A | Network B |
-| --- | ---: | ---: |
-| Positions | 7 | 7 |
-| Connections | 15 | 15 |
-| Triangles | 10 | 10 |
-| Independent unfilled loops | 2 | 1 |
+In the [scheduling experiment](docs/scheduling.md), the model decides whether a set of meetings can fit into two time slots without conflicts. The classifier reads the state of the final question mark. The graph of meeting conflicts defines the problem. The graph of attention links records which positions exchanged messages.
 
-## Try it locally
+| Mechanism | What it lets us test |
+| --- | --- |
+| [Recurrent weight sharing](docs/architecture.md) | Run the same block more times to vary depth while keeping the parameter count fixed. Each extra pass costs compute. |
+| [Adaptive sparse routing](rtt.py) | On each pass, each position selects up to three earlier positions by default and attends to itself. The selected links can change as the states evolve. |
+| [Triangle messages](docs/architecture.md#3-combine-two-sources-of-information) | When two selected positions also link to each other, multiply their values component by component. A gain control isolates this extra interaction. |
+| [Topology-aware selection](docs/triangle-routing.md) | If no selected pair is linked, swap one key at the same link budget or add a key. Comparing the two rules exposes the cost of creating more triangles. |
+| [Topology measurements](docs/topology.md) | Count connected components (β₀) and independent unfilled loops (β₁) after each routing decision. These measurements stay outside the model, so later positions cannot leak into earlier ones through the trace. |
+| [Routing interventions](docs/control-audit.md) | Freeze the first routes, replay another input’s routes or match the attention each position gives itself. These controls test how much information the routing decisions carry. |
 
-Use Python 3.12 and a CPU. The programs need no model files, account or dataset. After NumPy is installed, everything runs offline.
+## Research highlights
+
+**The same local counts can hide different global structures.** Two [seven-position networks](docs/matched-example.md) have identical incoming and outgoing link counts at every position. Both have 15 links and 10 triangles. One has two independent unfilled loops. The other has one.
+
+**A position can matter even when no selected path reaches it.** In the [original input audit](docs/control-audit.md#selected-paths-and-input-edits-measure-different-things), 4,834 of 10,652 off-path letter edits changed the final hidden state under adaptive routing. Holding replayed routes fixed reduced that count to zero. A letter can influence which links win selection even when its value never travels along them. Matching attention to self introduced [another way for information to travel](docs/control-audit.md#matching-attention-to-self-creates-a-second-information-channel).
+
+**Changing one link to form a triangle left accuracy unchanged.** A [swap at the same link count](docs/triangle-routing.md) gave the final position a linked pair whenever it lacked one. With triangle messages enabled, both the original and replacement rules scored 52.04% on the original validation split.
+
+**The benchmark exposed shortcuts.** A classifier that counted squares and three-edge paths scored 84.21% on the original validation split. It scored 50% on a [new benchmark that balances both counts](docs/control-audit.md). In a [separate test](docs/control-audit.md#meaning-preserving-endpoint-changes), reversing the order of names within conflicts preserved the scheduling problem but flipped 32.46% of adaptive predictions on the original benchmark.
+
+**Adaptive routing has yet to show a reliable gain.** On the [new benchmark](docs/control-audit.md#joint-benchmark-pilot), five random initializations and 424 validation prompts gave **49.53%** accuracy for adaptive routing and **49.67%** for replay with triangle messages enabled. The estimated difference was -0.14 percentage points, with a 95% interval from -4.95 to +4.48. The recurrent weights were random and frozen.
+
+The [evaluation protocol](docs/experiments.md) calls for separate tests of recurrence, sparsity, triangle interactions and topology. The reference implementation still computes dense attention scores. Fewer selected links alone cannot establish a saving in [energy per correct answer](docs/experiments.md#energy-and-configurational-efficiency).
+
+## Quick start
+
+From the repository root, use Python 3.12 or 3.13 on a CPU. After installing NumPy, these examples run offline without a dataset or model download.
 
 ```sh
 python3.12 -m venv .venv
@@ -37,61 +56,31 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python matched.py
 python rtt.py
+```
+
+Look for `beta1` in the output. The matched example prints **2** and **1**. In the [default trace](examples/README.md), seed 17 keeps **78 links** on every pass while the loop counts are **19, 22, 12 and 7**.
+
+Change one setting at a time and compare the traces.
+
+```sh
+python rtt.py --k 0       # Allow all earlier positions
+python rtt.py --gain 0    # Disable triangle messages
+python rtt.py --steps 6   # Reuse the block for two more passes
 python -m unittest discover -s tests -v
 ```
 
-Run the same input with all previous positions available, then disable the extra triangle operation on the sparse model.
+The [lab guide](docs/lab-guide.md) explains the trace fields. To reproduce the scheduling results, follow the [benchmark and audit commands](docs/control-audit.md#reproduce-the-experiments).
 
-```sh
-python rtt.py --k 0
-python rtt.py --gain 0
-python rtt.py --text "A precedes B. B precedes C." --steps 6 --k 3
-```
+## Research tracks
 
-See the [lab guide](docs/lab-guide.md) for setup, trace fields, troubleshooting and a short investigation.
+| Track | Available now | Next milestone |
+| --- | --- | --- |
+| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, independently verified scheduling labels, disjoint graph families and trained linear classifiers | Build a trainable block, match the reference states and routes, then overfit a tiny dataset on CPU. |
+| **B · [Pretrained models](docs/pretrained.md)** | A [layer scheduler](retrofit.py) that preserves the original layer order for one pass | Verify unchanged outputs on SmolLM2-135M before adding recurrent passes, sparse routing and triangles. Extend the MLX experiments to Qwen2.5 on Apple silicon. |
+| **C · [Hugging Face release](docs/hugging-face.md)** | Release plan and verification criteria. No trained RTT checkpoint has been published. | Publish a modified model with inference code and a test that verifies RTT is active after download. |
 
-## What runs today
+## Further reading
 
-The [single-file prototype](rtt.py) embeds bytes, repeatedly applies one shared causal attention block, and sends an extra message when three selected positions form a triangle. It measures the number of connected components and independent loops after each routing decision. [Three saved traces](examples/README.md) show what to expect.
-
-The RTT block uses frozen random weights. The [two-slot scheduling benchmark](docs/scheduling.md) supplies 3,872 labeled prompts from 968 graph families. A [five-seed pilot](docs/routing-pilot.md) trained linear classifiers on the frozen model. At equal average coverage along selected paths, adaptive routing scored 52.04% and replay scored 51.05% with triangle messages on. The difference remains unresolved. Editing individual letters showed that adaptive routing can use information outside the selected paths. A two-feature classifier also scored 84.21% on the original validation split. The [new benchmark and routing audit](docs/control-audit.md) address these two problems separately. Training the block itself is the next milestone.
-
-```sh
-python scheduling.py --seed 17 --views 4
-OPENBLAS_NUM_THREADS=1 python probe.py
-python triangle_audit.py
-OPENBLAS_NUM_THREADS=1 python routing_comparison.py
-```
-
-## How the experiment works
-
-```mermaid
-flowchart TD
-  A["UTF-8 bytes and positions"] --> B["Shared attention block"]
-  B --> C["Select earlier positions"]
-  C --> D["Measure components and loops"]
-  C --> E["Weighted values and triangle products"]
-  E --> F["Update hidden states"]
-  F -->|"More steps"| B
-  F -->|"Last step"| G["Return states"]
-  D --> H["Record trace"]
-```
-
-The trace is read-only. Feeding a whole sequence's loop count back into earlier positions would leak information about later tokens. A future controller must compute its statistics separately for each available prefix.
-
-## Reading paths
-
-| If you want to | Start here |
-| --- | --- |
-| Understand the neuroscience and where the analogy ends | [Research background and sources](docs/background.md) |
-| Follow one pass through the model | [Architecture and implementation](docs/architecture.md) |
-| Check the mathematics | [Topology and invariants](docs/topology.md) |
-| Verify the seven-position result by hand | [Matched example](docs/matched-example.md) |
-| Run and interpret an experiment | [Lab guide](docs/lab-guide.md) and [reference traces](examples/README.md) |
-| Test a claim about reasoning | [Evaluation protocol](docs/experiments.md) |
-| Build the next version | [Roadmap](docs/roadmap.md) and [contributing guide](CONTRIBUTING.md) |
-| Follow decisions and reproduce work | [Log](CHANGELOG.md) and [run template](docs/run-template.md) |
-
-## The standard for evidence
-
-A changing loop count can appear in a randomly initialized model. To argue that topology helps reasoning, a trained model must beat comparable controls on unseen problems, and interventions must distinguish the effect from extra compute, sparsity and the identities of the selected tokens. A negative result is worth recording.
+- **Theory** · [Research background](docs/background.md) · [Architecture and equations](docs/architecture.md) · [Topology](docs/topology.md)
+- **Experiments** · [Original routing pilot](docs/routing-pilot.md) · [Triangle comparison](docs/triangle-routing.md) · [Control audit](docs/control-audit.md)
+- **Contribute** · [Contributing guide](CONTRIBUTING.md) · [Run template](docs/run-template.md) · [Tests](tests/) · [MIT license](LICENSE)
