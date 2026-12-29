@@ -1,5 +1,6 @@
 """Offline scheduling diagnostics. Only train and validation are needed."""
 from collections import Counter, defaultdict
+from fractions import Fraction
 
 import numpy as np
 
@@ -69,15 +70,20 @@ def common_witness(left, right, metrics):
                 right_correct=int(right["correct"][mask].sum()))
 
 
-def balanced_weights(counts, labels):
-    """Equal weight per mixed square count, then equal weight per class."""
-    weights = np.zeros(len(counts))
+def balanced_cells(counts, labels):
+    """One cell per class within each stratum containing both answers."""
     for k in np.unique(counts):
         group = counts == k
         if len(np.unique(labels[group])) == 2:
             for y in (0, 1):
-                mask = group & (labels == y)
-                weights[mask] = 0.5 / mask.sum()
+                yield group & (labels == y)
+
+
+def balanced_weights(counts, labels):
+    """Equal weight per mixed square count, then equal weight per class."""
+    weights = np.zeros(len(counts))
+    for mask in balanced_cells(counts, labels):
+        weights[mask] = 0.5 / mask.sum()
     return weights / weights.sum() if weights.sum() else weights
 
 
@@ -122,8 +128,8 @@ class Evaluation:
                            connected=~multi, disconnected=multi)
         self.squares = self.validation_local[:, 1]
         self.weights = balanced_weights(self.squares, self.y)
-        _, joint = np.unique(self.validation_local, axis=0, return_inverse=True)
-        self.joint_weights = balanced_weights(joint, self.y)
+        _, self.joint = np.unique(self.validation_local, axis=0, return_inverse=True)
+        self.joint_weights = balanced_weights(self.joint, self.y)
         predicted = np.array([counts[k, 1] > counts[k, 0] for k in self.squares])
         self.shortcut = self.score(predicted == self.y)
 
@@ -139,13 +145,18 @@ class Evaluation:
     def score(self, correct):
         correct = np.atleast_2d(correct)
 
-        def weighted(w):
-            return round(float((correct @ w).mean()) * 100, 3) if w.any() else None
+        def weighted(counts):
+            # Preserve half-way cases such as 50.3125% across BLAS implementations.
+            rates = []
+            for mask in balanced_cells(counts, self.y):
+                hits = correct[:, mask]
+                rates.append(Fraction(hits.sum().item()) / hits.size)
+            return float(round(100 * sum(rates) / len(rates), 3)) if rates else None
 
         return dict(raw_pct=round(float(correct.mean()) * 100, 3),
-                    cycle4_balanced_pct=weighted(self.weights),
+                    cycle4_balanced_pct=weighted(self.squares),
                     included_rows_per_seed=int((self.weights > 0).sum()),
-                    joint_balanced_pct=weighted(self.joint_weights),
+                    joint_balanced_pct=weighted(self.joint),
                     joint_rows_per_seed=int((self.joint_weights > 0).sum()),
                     strata={key: self.stratum(correct, mask)
                             for key, mask in self.groups.items() if mask.any()})

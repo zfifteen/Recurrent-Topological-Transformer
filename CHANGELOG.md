@@ -12,6 +12,8 @@ For #11 the [pilot simulation](docs/experiments.md#probability-of-advancing-unde
 
 We started at e6557ea in an isolated worktree on an Apple M1 Max with 32 GiB, macOS 27.2.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. After `python scheduling.py --joint --seed 17 --views 4`, run `python power.py` (a176707) and `python -m rtt_train.paired` (119cad3). Use the original validation checkpoints from `python -m rtt_train.validation` for `python -m rtt_train.replay` (bd17ab4). All 82 tests passed. Metal matched all CPU route masks and 4,240 replay answers on seeds 37 through 46. Energy was unmeasured.
 
+The first [Linux CI run](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52528103855) caught a rounding difference in the sparse square-balanced score (#11). With equal weights on 1,240/2,480 and 81/160 the result is exactly 50.3125%. The Mac printed 50.312 and Linux 50.313. The evaluator now averages class and stratum rates as fractions before rounding to nearest even. The saved scores and scientific decisions are unchanged.
+
 ## 2026-12-28
 
 ### The first trained routing comparison changed three answers in 4,240

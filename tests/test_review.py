@@ -211,6 +211,11 @@ class ExperimentTests(unittest.TestCase):
                 self.check_label_contrasts(check, inner, report["scores"],
                                            {"shuffled": report["true_minus_shuffled"]}, "true")
 
+            # Equal weight on 1240/2480 and 81/160 gives exactly 50.3125%.
+            # Rounding to nearest even must not depend on BLAS.
+            sparse = labels["transfer"]["scores"]["true"]
+            self.assertEqual(sparse["cycle4_balanced_pct"], 50.312)
+
             for split in ("validation", "test", "larger"):
                 rows = list(map(json.loads, (data / (split + ".jsonl")).read_text().splitlines()))
                 metrics = Evaluation(train, rows)
