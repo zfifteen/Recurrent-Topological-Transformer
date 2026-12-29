@@ -26,16 +26,20 @@ def balanced_draws(delta, groups, seeds, pairs):
     return scores, counts.shape[1] - present
 
 
-def pilot():
+def joint_data():
     manifest = json.loads(Path("examples/joint-manifest.json").read_text())
-    saved = json.loads(Path("examples/joint-pilot.json").read_text())
     data = []
     for split in ("train", "validation"):
         raw = Path(f"runs/joint/{split}.jsonl").read_bytes()
         if sha256(raw).hexdigest() != manifest["jsonl_sha256"][split]:
             raise ValueError(f"Expected pinned joint {split} file")
         data.append(list(map(json.loads, raw.splitlines())))
-    train, validation = data
+    return data
+
+
+def pilot():
+    saved = json.loads(Path("examples/joint-pilot.json").read_text())
+    train, validation = joint_data()
     metrics = Evaluation(train, validation)
     expected = [r for r in saved["correct"] if r["gain"] == 1]
     outcomes = {}
@@ -46,7 +50,11 @@ def pilot():
         if metrics.score(correct)["joint_balanced_pct"] != saved["by_gain"]["1"][mode]["joint_balanced_pct"]:
             raise AssertionError("Joint pilot score changed")
         outcomes[mode] = correct
-    delta = 100 * (outcomes["adaptive"] - outcomes["frozen"])
+    return outcomes["adaptive"] - outcomes["frozen"], validation, metrics
+
+
+def pair_deltas(difference, validation, metrics):
+    delta = 100 * difference
     # The pinned joint pairs contain four views of each class in one joint stratum.
     ids = np.argsort([r["pair"] for r in validation]).reshape(53, 8)
     features = metrics.validation_local[ids]
@@ -56,8 +64,7 @@ def pilot():
     return delta[:, ids].mean(2), groups
 
 
-def main():
-    delta, groups = pilot()
+def intervals(delta, groups):
     n, m = delta.shape
     seeds, pairs = np.arange(n)[None, :], np.arange(m)[None, :]
     estimate = balanced_draws(delta, groups, seeds, pairs)[0].item()
@@ -65,9 +72,22 @@ def main():
     s = rng.integers(n, size=(DRAWS, n))
     p = rng.integers(m, size=(DRAWS, m))
 
-    def interval(rows, cols):
-        scores, _ = balanced_draws(delta, groups, rows, cols)
+    def bounds(scores):
         return np.quantile(scores, [0.025, 0.975]).round(3).tolist()
+
+    crossed, missing = balanced_draws(delta, groups, s, p)
+    return dict(by_seed_pp=balanced_draws(delta, groups, seeds.T, pairs)[0].round(3).tolist(),
+                mean_pp=round(estimate, 3), seed_ci95_pp=bounds(balanced_draws(delta, groups, s, pairs)[0]),
+                pair_ci95_pp=bounds(balanced_draws(delta, groups, seeds, p)[0]),
+                crossed_ci95_pp=bounds(crossed), missing_draws=int((missing > 0).sum()),
+                mean_missing=round(missing.mean(), 3))
+
+
+def main():
+    delta, groups = pair_deltas(*pilot())
+    n, m = delta.shape
+    stats = intervals(delta, groups)
+    estimate = balanced_draws(delta, groups, np.arange(n)[None, :], np.arange(m)[None, :])[0].item()
 
     def simulate(seed):
         rng = np.random.default_rng(seed)
@@ -82,9 +102,7 @@ def main():
     mde = next(i / 10 for i in range(1, 1001) if (noise + i / 10 > cutoff).mean() >= 0.8)
     print(json.dumps(dict(
         energy=ENERGY, draws=DRAWS, pairs=m, pairs_per_stratum=np.bincount(groups).tolist(),
-        pilot_by_seed_pp=balanced_draws(delta, groups, seeds.T, pairs)[0].round(3).tolist(),
-        pilot_pp=round(estimate, 3), seed_ci95_pp=interval(s, pairs),
-        pair_ci95_pp=interval(seeds, p), crossed_ci95_pp=interval(s, p),
+        pilot_by_seed_pp=stats.pop("by_seed_pp"), pilot_pp=stats.pop("mean_pp"), **stats,
         planned_seeds=10, missing_strata_mean=round(missing.mean(), 3),
         draws_missing_any=int((missing > 0).sum()), cutoff_pp=round(cutoff, 3),
         null_rejection=float((abs(noise) > cutoff).mean()), target_pp=5, power=float(power),
