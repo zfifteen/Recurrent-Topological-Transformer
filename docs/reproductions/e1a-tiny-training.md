@@ -73,9 +73,9 @@ No cross-platform floating-point tolerance is documented in `docs/tiny-training.
 | --- | --- | --- | --- |
 | 1 | Unit tests (all non-Metal tests pass) | 83 ran, 82 passed, 1 skipped (`test_metal_reference`), 0 failed (28.362 s) | **PASS** |
 | 2 | Exact discrete inputs & protocol settings | `runs/joint/manifest.json` byte-identical to `examples/joint-manifest.json` (`train.jsonl` SHA-256 `132a1439c691e97942b974a90da12847c646ea27825d9cf0f1d1b9f8743e6da0`); `pairs`, `donors`, `rows`, `energy`, seeds `17..26` and `27..36`, and batch order all exact | **PASS** |
-| 3 | Built-in exact invariants | All 640 pre-update `verify()` checks, all 40 checkpoint reload `torch.equal` checks, and all replay invariants passed | **PASS** |
+| 3 | Built-in exact invariants | Each batch passed 640 pre-update comparisons (16 prompts × 4 depths × 10 seeds), giving 1,280 in total. All 40 checkpoint reloads and all replay invariants passed. | **PASS** |
 | 4 | Same-host repeatability | Run 1 (148.30 s, peak RSS 378,244 KiB) and Run 2 (147.34 s, peak RSS 374,392 KiB) byte-identical (`cmp` exit 0, SHA-256 `45fb51054248b8cbc530e5d19a4d6f8f64429b0f75563ba486fc790c3d1e0cd0`) | **PASS** |
-| 5 | Cross-platform discrete outcomes | **0 differences out of 1,853 discrete fields**; `passed=false`, `taper_passed=true`, `repeat.passed=true`, `repeat.taper_passed=true`, and every per-seed count, ID list, `odd_ids`, `off_path_changes`, and `late`/`head_late`/`taper.late` field matched identically | **PASS** |
+| 5 | Cross-platform discrete outcomes | **All 1,913 non-float values matched.** The first batch failed the constant-rate target and passed the tapered target. The repeat passed both. | **PASS** |
 | 6a | Pre-update (`before`) floats (`<= 1e-6`) | **0 differences** (`max_abs_diff = 0`) | **PASS** |
 | 6b | Post-update route/attention floats (`<= 1e-3`) | **26 differences** (all in `self_final` / `self_except_first`), `max_abs_diff = 5e-6` | **PASS** |
 | 6c | Post-update cross-entropy losses (`<= 1e-3`) | **2 differences** (`repeat` seed 34 `taper.loss` `+1.29e-4`; `batch0` seed 20 `full_loss` `-1e-6`), `max_abs_diff = 1.29e-4` | **PASS** |
@@ -87,7 +87,9 @@ No cross-platform floating-point tolerance is documented in `docs/tiny-training.
 - `runs/tiny-repeat.json` (Linux CPU run 2): SHA-256 `45fb51054248b8cbc530e5d19a4d6f8f64429b0f75563ba486fc790c3d1e0cd0`, wall time `147.34 s`, peak RSS `374,392 KiB` (~365.6 MiB)
 - Local artifacts are kept under `runs/` (gitignored) in the examiner workspace; 40 checkpoints were written and verified under `runs/tiny/`.
 
-### Preserved floating-point discrepancies (all 28 of 1,580 float fields)
+### Preserved floating-point discrepancies (28 of 1,520 float values)
+
+The totals count scalar values in the decoded JSON, including individual list entries. With Python’s default `json.loads`, both files contain 1,520 floats, 1,834 integers, 52 booleans, 21 nulls and 6 strings. The last four groups account for the 1,913 non-float values. The 640 comparisons specified in Section 4 cover one batch. The combined command runs the same check on both batches.
 
 Sixteen of the twenty seeds (`17–19`, `21–24`, `26–33`, `35`) matched `examples/tiny-training.json` identically on every field. All 28 differences occurred on four seeds (`batch0` seeds `20` and `25`; `repeat` seeds `34` and `36`):
 
@@ -122,8 +124,9 @@ Sixteen of the twenty seeds (`17–19`, `21–24`, `26–33`, `35`) matched `exa
 | batch0 | 25 | `after.frozen.self_except_first[1]` | post_route_float | 0.070718 | 0.070719 | +0.000001 | 0.000001 |
 | batch0 | 25 | `after.frozen.self_except_first[2]` | post_route_float | 0.067962 | 0.067961 | -0.000001 | 0.000001 |
 
-### Interpretation and next action
+### Interpretation and independent review
 
-- **Environment verified for E1a:** Linux x86_64 CPU with `torch==2.10.0+cpu` and `numpy==2.3.5` satisfies all prespecified acceptance criteria: exact discrete input/protocol agreement, 0/1,853 discrete outcome differences across all 20 seeds and both batches, exact same-host byte repeatability, 0 pre-update float differences, and post-update float differences bounded by `5e-6` on attention masses and `1.29e-4` on cross-entropy loss (both well below the prior `1e-3` criterion).
-- **Cross-platform drift characterization:** The 28 float differences on `torch==2.10.0+cpu` match the earlier Linux CPU observation in #11 (which used `2.10.0+cu128` on CPU), indicating deterministic x86_64 vs arm64 floating-point accumulation across 120 Adam updates rather than a wheel-build discrepancy. No discrete routing support, prediction, or batch pass/fail outcome changed.
-- **Next action:** Codex reviews and decides whether to merge this PR, records any accepted conclusion in the shared research record (`docs/tiny-training.md`, `CHANGELOG.md`, #11), and posts `EXAMINER OUTCOME: E1a done` on #10 before assigning E1b.
+- **E1a passed on Linux CPU.** All 20 seeds agreed with the Mac on recorded correct-answer counts, correct row IDs and batch decisions. The first constant-rate batch still missed the all-correct target on seeds 19 and 20. The tapered schedule reached 16/16 on every seed in both batches. This measures memorization on the training rows.
+- **Numerical agreement.** The two Linux runs produced identical files. Against the Mac, all pre-update fields matched. After training, the largest absolute differences were `0.000005` for attention and `0.000129` nats for loss. Both met the prespecified absolute limit of `0.001`.
+- **Limits of the comparison.** The difference count and largest reported loss difference agree with the earlier Linux CPU run in [#11](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/11). These runs do not isolate the cause of the differences. The pre-update support checks compare PyTorch with NumPy on the same host. The saved reports omit the full trained routing masks and individual wrong answer bytes, so they cannot establish equality of those quantities across hosts.
+- **Independent review.** During [PR #13](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/13), a separate Linux CPU run at `2c6ce4e` reproduced the examiner’s JSON byte for byte. Applying the 28 changes listed above to the Mac reference also reproduced the Linux file’s SHA-256 digest. The review corrected the reported counts in Section 5. The original criteria and all 28 table entries remain unchanged.
