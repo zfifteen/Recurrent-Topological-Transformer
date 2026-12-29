@@ -1,4 +1,4 @@
-"""Fixed CPU memorization check on two complete joint training pairs."""
+"""Fixed CPU memorization check on two batches of joint training pairs."""
 from dataclasses import asdict, replace
 from hashlib import sha256
 import json
@@ -16,13 +16,13 @@ from rtt_train import Decoder
 from scheduling import feasible, parse
 
 
-def tiny_batch():
+def tiny_batch(index=0):
     raw = Path("runs/joint/train.jsonl").read_bytes()
     manifest = json.loads(Path("examples/joint-manifest.json").read_text())
     if sha256(raw).hexdigest() != manifest["jsonl_sha256"]["train"]:
         raise ValueError("Expected the seed-17 four-view joint training file")
     rows = [json.loads(line) for line in raw.splitlines()]
-    pairs = {min(r["pair"] for r in rows if len(r["text"]) == n) for n in (25, 27)}
+    pairs = {sorted({r["pair"] for r in rows if len(r["text"]) == n})[index] for n in (25, 27)}
     return [r for r in rows if r["pair"] in pairs]
 
 
@@ -176,21 +176,28 @@ def experiment(cfg, texts, targets, ids, checkpoint):
                 full_loss=round(cross_entropy(logits, targets).item(), 6))
 
 
-def main():
-    torch.set_num_threads(1)
-    rows = tiny_batch()
+def batch_report(rows, seeds):
     texts = [r["text"] for r in rows]
     targets = torch.tensor([ord(str(r["label"])) for r in rows])
     ids = donors(rows)
     output = Path("runs/tiny")
     output.mkdir(parents=True, exist_ok=True)
     results = [experiment(Config(seed=seed), texts, targets, ids, output / f"{seed}.pt")
-               for seed in range(17, 27)]
+               for seed in seeds]
     passed = all(r["after"]["adaptive"]["correct"] == len(rows) for r in results)
     taper_passed = all(len(r["taper"]["correct_ids"]) == len(rows) for r in results)
-    print(json.dumps(dict(pairs=sorted({r["pair"] for r in rows}), donors=ids, rows=len(rows),
-                          energy=ENERGY, passed=passed, taper_passed=taper_passed,
-                          results=results), indent=2))
+    return dict(pairs=sorted({r["pair"] for r in rows}), donors=ids, rows=len(rows),
+                energy=ENERGY, passed=passed, taper_passed=taper_passed, results=results)
+
+
+def main():
+    torch.set_num_threads(1)
+    first, second = tiny_batch(), tiny_batch(1)
+    if {r["family"] for r in first} & {r["family"] for r in second}:
+        raise AssertionError("Repeated training batch contains an original family")
+    report = batch_report(first, range(17, 27))
+    report["repeat"] = batch_report(second, range(27, 37))
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
