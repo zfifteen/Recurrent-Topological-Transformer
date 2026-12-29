@@ -86,3 +86,22 @@ The two-row regression fixture also lost a previously perfect fit on seed 17, en
 Starting from d93aace, repeat the entire fixed CPU check above. For each regression that also occurs with the old masks, test whether updating everything **except** the output projection suffices to lose the answer. The block here includes the byte and position tables. Cross the old and new final states with the old and new projections, holding every mask at its pre-update value. The old state with the old projection must be correct by construction. The new state with the new projection must be wrong.
 
 Predict that in more than half of these events, changing the block alone loses the answer and changing the projection alone preserves it. Record both single changes for every qualifying row and update, including cases where either change suffices or both are necessary. In projection-only training, only the projection change should cause any losses. Require all previous scores and checkpoint tensors to reproduce. Do not change optimization. Preserve the same ten seeds, updates 101 through 120, 15 CPU minutes and 4 GiB. Report seed counts and variation across seeds. Repeated losses on one prompt are dependent. No held-out scores or search.
+
+## Seven of 23 persistent losses required the block change alone
+
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/2079d4c796af002a54ca102236d860c5e44c59e7) predicted a majority. It failed. With pre-update masks fixed throughout, these are the effects of applying the two parts of the actual Adam update separately. Each counted answer was correct before, wrong after and also wrong after normal reselection.
+
+| Seed | Block alone loses, projection alone correct | Projection alone loses, block alone correct | Either alone loses | Both needed to lose |
+| ---: | ---: | ---: | ---: | ---: |
+| 19 | 2 | 0 | 0 | 0 |
+| 20 | 5 | 2 | 8 | 6 |
+| Other eight combined | 0 | 0 | 0 | 0 |
+| Total | 7 | 2 | 8 | 6 |
+
+Seed 20 contributed 21 events across 11 prompts. Persistent losses averaged 2.3 per seed (sample SD 6.60). Do not count them as independent observations. The one persistent projection-only loss followed the projection change as expected. The [run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/c7747837878bfc085df7d713903ad5b7cd01deb9) took 36.30 seconds and 337 MiB. The command above now adds the two single-change outcomes under `persistent` with one-based updates and zero-based row IDs. Every previous report field and all ten checkpoint parameter sets reproduced exactly. Each intervention tests an immediate prediction change, without retraining after the intervention.
+
+## One matched change to the update size
+
+Because both parts of the update contributed to losses, test a smaller step for **both** late in training. Keep Adam at 0.005 through update 60. For updates 61 through 120 multiply that rate by the number of updates remaining including the current one, divided by 60 (so update 61 is also at full rate). No search. Compare with constant 0.005 on the same 16 training rows, batch order, initializations 17 through 26, width, precision, routing policy, optimizer state through step 60 and 120-update budget. Use the same reference and checkpoint checks. Budget 15 CPU minutes and 4 GiB. Energy remains unmeasured.
+
+Prediction and primary decision for #1. Require all ten final unrestricted training scores to be 16/16. Also report late regressions, first perfect step and paired differences with sample SD. Keep a failure even if an earlier checkpoint passed. This is a training diagnostic with no generalization inference. If successful, repeat the frozen comparison on seeds 27 through 36 and the second pair by ID at each training length, using the same criterion. No validation or test input enters either batch.
