@@ -80,3 +80,9 @@ All 640 pre-update prompt, depth and seed comparisons matched NumPy's supports. 
 The two-row regression fixture also lost a previously perfect fit on seed 17, ending at 1/2. Its test verifies the final score against the reloaded checkpoint and checks every parameter group for updates. The 16-row criterion remains unchanged.
 
 **Next test.** For the same late updates and fixed pre-update masks, cross the old and new recurrent weights with the old and new projection. Count how often changing each alone loses an answer and how often both changes are necessary. This separates two candidate causes for the 23 regressions that preserving the masks left unresolved. Keep the data split untouched for the powered comparison in #1.
+
+## Plan for separating late errors in #1
+
+Starting from d93aace, repeat the entire fixed CPU check above. For each regression that also occurs with the old masks, test whether updating everything **except** the output projection suffices to lose the answer. The block here includes the byte and position tables. Cross the old and new final states with the old and new projections, holding every mask at its pre-update value. The old state with the old projection must be correct by construction. The new state with the new projection must be wrong.
+
+Predict that in more than half of these events, changing the block alone loses the answer and changing the projection alone preserves it. Record both single changes for every qualifying row and update, including cases where either change suffices or both are necessary. In projection-only training, only the projection change should cause any losses. Require all previous scores and checkpoint tensors to reproduce. Do not change optimization. Preserve the same ten seeds, updates 101 through 120, 15 CPU minutes and 4 GiB. Report seed counts and variation across seeds. Repeated losses on one prompt are dependent. No held-out scores or search.
