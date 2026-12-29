@@ -14,7 +14,7 @@ class Decoder(nn.Module):
          self.up, self.down) = (nn.Parameter(torch.tensor(a)) for a in parameters)
         self.head = nn.Parameter(self.embedding.new_zeros(cfg.width, 256))
 
-    def forward(self, texts, *, freeze=False, replay=None):
+    def forward(self, texts, *, freeze=False, replay=None, self_mass=None):
         """Right-pad UTF-8 bytes. Return last-real-byte logits and per-pass traces."""
         data = [t.encode() for t in texts]
         if not data or any(not 1 <= len(t) <= 64 for t in data):
@@ -22,6 +22,8 @@ class Decoder(nn.Module):
         cfg = self.cfg
         if replay is not None and (freeze or len(replay) != cfg.steps):
             raise ValueError("Replay requires one mask per pass and no freeze")
+        if self_mass is not None and (replay is None or len(self_mass) != cfg.steps):
+            raise ValueError("Self-mass matching requires replay and targets for every pass")
         device = self.embedding.device
         size = max(map(len, data))
         ids = torch.tensor([list(t.ljust(size, b"\0")) for t in data], device=device)
@@ -50,9 +52,19 @@ class Decoder(nn.Module):
                         or not torch.equal(donor.sum(-1), support.sum(-1))):
                     raise ValueError("Replay must preserve causality, padding and key budgets")
                 support = donor
-            # Include self before softmax so that even padded rows have finite output.
-            logits = scores.masked_fill(~(support | diagonal), -torch.inf)
-            weights = logits.softmax(-1) * valid[:, :, None]
+            if self_mass is None:
+                logits = scores.masked_fill(~(support | diagonal), -torch.inf)
+                weights = logits.softmax(-1) * valid[:, :, None]
+            else:
+                target = self_mass[step]
+                if (target.shape != valid.shape or target.dtype != scores.dtype
+                        or not target.isfinite().all() or (target[:, 0] != 1).any()
+                        or (target[~valid] != 0).any() or (target < 0).any() or (target > 1).any()):
+                    raise ValueError("Invalid self mass for recipient or padding")
+                # First and padded rows need a finite softmax, then zero prior mass.
+                allowed = support | (diagonal & ~support.any(-1, keepdim=True))
+                prior = scores.masked_fill(~allowed, -torch.inf).softmax(-1) * support
+                weights = torch.diag_embed(target) + prior * (1 - target[:, :, None])
             values = h @ self.v
             message = weights @ values
             if cfg.gain:

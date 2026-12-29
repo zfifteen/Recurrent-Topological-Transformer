@@ -98,43 +98,52 @@ def edits(texts, pos):
 
 
 @torch.no_grad()
-def audit(model, texts, targets, ids):
+def diagnostics(model, texts, targets, logits, steps, **options):
     batch = torch.arange(len(texts))
     end = torch.tensor([len(t)-1 for t in texts])
+    routes = torch.stack([s["support"] for s in steps])
+    mass = torch.stack([s["self_mass"] for s in steps])
+    base = steps[-1]["states"][batch, end]
+    changed = []
+    for pos in range(2, max(map(len, texts))-1):
+        prompts = list(edits(texts, pos))
+        if "self_mass" in options:
+            # Donor keys stay fixed. The adaptive recipient sees the edit.
+            options["self_mass"] = [t["self_mass"] for t in model(prompts)[1]]
+        _, edited = model(prompts, **options)
+        state = edited[-1]["states"][batch, end]
+        changed.append((state != base).any(-1))
+    changed = torch.stack(changed, dim=1).numpy()
+    observations, odd = [], []
+    for i, text in enumerate(texts):
+        n, edges = parse(text)
+        size = len(text)
+        path = dependency_set(routes[:, i, :size, :size].numpy())[2:-1]
+        affected = changed[i, :len(path)]
+        complete = path.reshape(-1, 2).all(1)
+        visible = [e for e, keep in zip(edges, complete) if keep]
+        if not feasible(n, visible):
+            odd.append(i)
+        observations.append([complete.mean(), affected.reshape(-1, 2).all(1).mean(),
+                             (~path).sum(), (~path & affected).sum()])
+    replaced = (routes[:-1] & ~routes[1:]).sum().item()
+    correct = (logits.argmax(1) == targets).nonzero().flatten().tolist()
+    return dict(
+        **summary(np.array(observations)), correct=len(correct), correct_ids=correct,
+        odd_ids=odd, turnover=round(replaced / routes[:-1].sum().item(), 6),
+        self_final=mass[:, batch, end].mean(1).numpy().round(6).tolist(),
+        self_except_first=(mass[:, :, 1:].sum((1, 2)) / end.sum()).numpy().round(6).tolist())
+
+
+@torch.no_grad()
+def audit(model, texts, targets, ids):
     report = {}
     adaptive, trace = model(texts)
     masks = torch.stack([t["support"] for t in trace])
     for mode, options in (("adaptive", {}), ("frozen", dict(freeze=True)),
                           ("replay", dict(replay=masks[:, ids]))):
         logits, steps = (adaptive, trace) if mode == "adaptive" else model(texts, **options)
-        routes = torch.stack([s["support"] for s in steps])
-        mass = torch.stack([s["self_mass"] for s in steps])
-        base = steps[-1]["states"][batch, end]
-        changed = []
-        for pos in range(2, max(map(len, texts))-1):
-            _, edited = model(list(edits(texts, pos)), **options)
-            state = edited[-1]["states"][batch, end]
-            changed.append((state != base).any(-1))
-        changed = torch.stack(changed, dim=1).numpy()
-        observations, odd = [], []
-        for i, text in enumerate(texts):
-            n, edges = parse(text)
-            size = len(text)
-            path = dependency_set(routes[:, i, :size, :size].numpy())[2:-1]
-            affected = changed[i, :len(path)]
-            complete = path.reshape(-1, 2).all(1)
-            visible = [e for e, keep in zip(edges, complete) if keep]
-            if not feasible(n, visible):
-                odd.append(i)
-            observations.append([complete.mean(), affected.reshape(-1, 2).all(1).mean(),
-                                 (~path).sum(), (~path & affected).sum()])
-        replaced = (routes[:-1] & ~routes[1:]).sum().item()
-        correct = (logits.argmax(1) == targets).nonzero().flatten().tolist()
-        report[mode] = dict(
-            **summary(np.array(observations)), correct=len(correct), correct_ids=correct,
-            odd_ids=odd, turnover=round(replaced / routes[:-1].sum().item(), 6),
-            self_final=mass[:, batch, end].mean(1).numpy().round(6).tolist(),
-            self_except_first=(mass[:, :, 1:].sum((1, 2)) / end.sum()).numpy().round(6).tolist())
+        report[mode] = diagnostics(model, texts, targets, logits, steps, **options)
     if (report["replay"]["off_path_changes"] or
             report["replay"]["constraint_coverage"] != report["adaptive"]["constraint_coverage"]):
         raise AssertionError("Replay violated path or edit invariants")

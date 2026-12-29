@@ -16,7 +16,7 @@ import torch
 from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
-from rtt_train.__main__ import crossed_losses, experiment
+from rtt_train.__main__ import crossed_losses, diagnostics, experiment
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
@@ -195,6 +195,57 @@ class DecoderTests(unittest.TestCase):
         for name, initial in Decoder(cfg, initial_parameters(cfg)).named_parameters():
             self.assertTrue(trained[name].isfinite().all())
             self.assertFalse(torch.equal(initial, trained[name]), name)
+
+    @torch.no_grad()
+    def test_mass_replay_matches_numpy_and_recomputes_edited_diagonals(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg))
+        texts = ["A", "abcdefg", "abcdefghi"]
+        _, trace = model(texts)
+        mass = [t["self_mass"] for t in trace]
+        own = [t["support"] for t in trace]
+        _, same = model(texts, replay=own, self_mass=mass)
+        torch.testing.assert_close(same[-1]["states"], trace[-1]["states"], rtol=0, atol=1e-10)
+        _, other = model(["B", "7654321", "765432198"])
+        donor = [t["support"] for t in other]
+        _, matched = model(texts, replay=donor, self_mass=mass)
+        for step, target in zip(matched, mass):
+            self.assertTrue(torch.equal(step["self_mass"], target))
+            torch.testing.assert_close(step["states"][1, :7], step["states"][2, :7],
+                                       rtol=0, atol=1e-10)
+        for i, text in enumerate(texts):
+            n = len(text)
+            ref, _ = run(text, cfg, replay_routes=[m[i, :n, :n].numpy() for m in donor],
+                         self_mass=[m[i, :n].numpy() for m in mass])
+            np.testing.assert_allclose(matched[-1]["states"][i, :n], ref, rtol=0, atol=1e-10)
+            self.assertFalse(matched[-1]["states"][i, n:].any())
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"]
+        _, trace = model(texts)
+        donor = [t["support"].flip(0) for t in trace]
+        mass = [t["self_mass"] for t in trace]
+        logits, steps = model(texts, replay=donor, self_mass=mass)
+        audit = diagnostics(model, texts, torch.tensor([49, 48]), logits, steps,
+                            replay=donor, self_mass=mass)
+        obs = [measure(text, cfg, [d[i].numpy() for d in donor], policies=False)["mass_replay"]
+               for i, text in enumerate(texts)]
+        for key, value in summary(np.array(obs)).items():
+            self.assertEqual(audit[key], value)
+
+    @torch.no_grad()
+    def test_mass_replay_rejects_invalid_targets(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg))
+        _, trace = model(TEXTS)
+        masks = [t["support"] for t in trace]
+        mass = torch.stack([t["self_mass"] for t in trace])
+        for donor, targets in ((None, mass), (masks, mass[:-1]), (masks, mass[:, :, :1])):
+            with self.assertRaises(ValueError):
+                model(TEXTS, replay=donor, self_mass=targets)
+        for row, col, value in ((0, 0, 0.5), (0, 1, 0.1), (1, 2, -1), (1, 2, 2), (1, 2, np.nan)):
+            bad = mass.clone()
+            bad[0, row, col] = value
+            with self.assertRaises(ValueError):
+                model(TEXTS, replay=masks, self_mass=bad)
 
     @torch.no_grad()
     def test_route_interventions(self):
