@@ -41,7 +41,8 @@ def main():
     prompts = [r["text"] for r in check]
     answers = torch.tensor(metrics.y + ord("0"))
     runs = []
-    hits = {"true": [], "shuffled": []}
+    sparse = {"true": [], "shuffled": []}
+    dense = {"true": [], "shuffled": []}
     for col, seed in enumerate(seeds, 1):
         cfg = Config(seed=seed)
         record = dict(seed=seed)
@@ -49,10 +50,12 @@ def main():
             model = Decoder(cfg, initial_parameters(cfg))
             record[arm] = train(model, texts, y)
             # No parameters or optimizer state from the full fit enter this fit.
-            fresh = Decoder(cfg, initial_parameters(cfg))
-            record[arm + "_subset"] = train(fresh, train_texts, y[~held])
-            with torch.no_grad():
-                hits[arm].append((fresh(prompts)[0].argmax(1) == answers).int().numpy())
+            for name, k, hits in (("subset", 3, sparse), ("dense", 0, dense)):
+                config = Config(seed=seed, k=k)
+                fresh = Decoder(config, initial_parameters(config))
+                record[arm + "_" + name] = train(fresh, train_texts, y[~held])
+                with torch.no_grad():
+                    hits[arm].append((fresh(prompts)[0].argmax(1) == answers).int().numpy())
         runs.append(record)
 
     gains = np.array([r["true"] - r["shuffled"] for r in runs]) * 100 / len(rows)
@@ -61,14 +64,19 @@ def main():
     training = dict(rows=len(rows), by_seed_pp=gains.round(3).tolist(),
                     mean_pp=round(gains.mean(), 3), sd_pp=round(sd, 3),
                     seed_ci95_pp=np.round([gains.mean()-half, gains.mean()+half], 3).tolist())
+    print(json.dumps(dict(energy=ENERGY, runs=runs, training=training,
+                          transfer=transfer(sparse, fit, check, metrics),
+                          dense_transfer=transfer(dense, fit, check, metrics)), indent=2))
+
+
+def transfer(hits, fit, check, metrics):
     scores = {}
     for arm, correct in hits.items():
         scores[arm] = dict(**metrics.score(correct),
                            correct_bits=["".join(map(str, row)) for row in correct])
     diff = np.subtract(hits["true"], hits["shuffled"])
-    transfer = dict(fit_rows=len(fit), check_rows=len(check), scores=scores,
-                    true_minus_shuffled=intervals(*pair_deltas(diff, check, metrics)))
-    print(json.dumps(dict(energy=ENERGY, runs=runs, training=training, transfer=transfer), indent=2))
+    return dict(fit_rows=len(fit), check_rows=len(check), scores=scores,
+                true_minus_shuffled=intervals(*pair_deltas(diff, check, metrics)))
 
 
 if __name__ == "__main__":
