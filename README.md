@@ -11,7 +11,7 @@ The Recurrent Topological Transformer (RTT) processes an input several times wit
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-**Current status.** The [shared block](docs/tiny-training.md) memorized two small training batches on all 20 seeds. On the [first full training run](docs/trained-routing.md), nine of ten seeds answered “no” on every prompt. Adaptive routing scored 49.96% on jointly balanced validation versus 50.00% frozen. Keeping matched pairs together restored both answers on all ten seeds in a training-only follow-up. Energy is unmeasured.
+**Current status.** The [shared block](docs/tiny-training.md) memorized two small training batches, each on ten different seeds. On the [first full training run](docs/trained-routing.md), nine of ten seeds answered “no” on every prompt. Adaptive routing scored 49.96% on jointly balanced validation versus 50.00% frozen. Keeping matched pairs together restored both answers on all ten seeds in a training-only follow-up. Energy is unmeasured.
 
 [Quick start](#quick-start) · [Research highlights](#research-highlights) · [Roadmap](docs/roadmap.md) · [Research log](CHANGELOG.md)
 

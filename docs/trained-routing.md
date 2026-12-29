@@ -47,7 +47,7 @@ Changing routes reached more constraints than freezing. A complete path requires
 | Fitted | Frozen | 25.10% | 40.20% | 14,905/57,771 | 0% | 12.64% | 2 |
 | Fitted | Replay | 38.62% | 38.62% | 0/44,045 | 27.01% | 19.13% | 38 |
 
-Initially adaptive shared three odd-cycle cases with frozen and five with replay. All initial outputs tied at byte zero. After training adaptive shared none with frozen and six with replay. Adaptive answered all six correctly and replay four. A predictor that always says “no” also gets all six right. Replay matched mean path coverage exactly but differed on edit sensitivity and attention to self.
+Initially adaptive shared three odd-cycle cases with frozen and five with replay. All initial logits tied, so argmax chose byte zero. After training adaptive shared none with frozen and six with replay. Adaptive answered all six correctly and replay four. A predictor that always says “no” also gets all six right. Replay matched mean path coverage exactly but differed on edit sensitivity and attention to self.
 
 ### A training-only follow-up for #1
 
@@ -55,18 +55,18 @@ The last batch contained seven “no” labels and one “yes”. Test whether b
 
 **Balancing the batches restored both answers on all ten seeds.** All ten improved on 668/1,336. The new mean training accuracy was 52.55%, a paired gain of 2.55 percentage points (sample SD 1.55). This misses the five-point criterion. We did not evaluate this ordering on validation. Training scores cannot distinguish learning graph structure from fitting the particular labels.
 
-| Seed | Correct of 1,336 | Predicted no | Predicted yes |
-| ---: | ---: | ---: | ---: |
-| 37 | 706 | 300 | 1,036 |
-| 38 | 729 | 749 | 587 |
-| 39 | 723 | 617 | 719 |
-| 40 | 696 | 786 | 550 |
-| 41 | 720 | 648 | 688 |
-| 42 | 713 | 981 | 355 |
-| 43 | 669 | 373 | 963 |
-| 44 | 671 | 175 | 1,161 |
-| 45 | 703 | 643 | 693 |
-| 46 | 691 | 933 | 403 |
+| Seed | Correct of 1,336 | Predicted no | Predicted yes | Gain in points |
+| ---: | ---: | ---: | ---: | ---: |
+| 37 | 706 | 300 | 1,036 | +2.84 |
+| 38 | 729 | 749 | 587 | +4.57 |
+| 39 | 723 | 617 | 719 | +4.12 |
+| 40 | 696 | 786 | 550 | +2.10 |
+| 41 | 720 | 648 | 688 | +3.89 |
+| 42 | 713 | 981 | 355 | +3.37 |
+| 43 | 669 | 373 | 963 | +0.07 |
+| 44 | 671 | 175 | 1,161 | +0.22 |
+| 45 | 703 | 643 | 693 | +2.62 |
+| 46 | 691 | 933 | 403 | +1.72 |
 
 The [repeat](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/168ea3b9f57b1a9503e33d4098b1dc82930cbacb) used 1,312 padding positions per fit versus 1,952 originally. Shorter padded batches reduce dense work. The ten fits and prediction counts took 31.52 seconds and 393 MiB. No learning rate, seed or checkpoint search.
 
