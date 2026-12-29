@@ -109,3 +109,14 @@ Prediction and primary decision for #1. Require all ten final unrestricted train
 The [first comparison](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/5c6ae8b8e926157ea88f8e1fdde9c3f9b9b395cb) passed. With the decreasing rate the model fit 160/160 instead of 157/160 training answers. The paired mean difference was +1.88 points (sample SD 4.22). Seed 20 first reached a perfect fit at update 87. There was one late regression across all ten seeds. The constant-rate report fields and tensors reproduced exactly. The whole command took 52.61 seconds and 339 MiB. No step size or checkpoint was selected from a search.
 
 Proceed with the [planned repeat](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/f04f3bd942f5988d7feac17c6865e92c0dd2ffb0) unchanged. Use the same full command including the constant-rate route diagnostics and projection control for the second training batch. Changing both seeds and prompts tests repeatability across batches without identifying their separate effects.
+
+## The second batch tied at 160/160
+
+[Both schedules](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/e63e3efbe0e042b713d9e320f54d045c124aba12) reached 16/16 on **every** new seed. The decreasing rate passed the memorization criterion twice. Its advantage over the constant rate did not repeat. Across seeds 27 through 36, the paired difference and sample SD were both zero. The projection control got 119/160. Neither full model lost a correct answer during updates 101 through 120 on the second batch. Nine of ten second-batch seeds had higher final cross entropy with decreasing steps despite the tie in accuracy. The two schedules used the same 17,280 parameters and 49,920 real input bytes per fit. Use the decreasing rate for the first validation experiment because it passed on both batches. No evidence here favors it on unseen graphs.
+
+| Seeds | Pairs | Constant | Decreasing | Late losses, constant | Late losses, decreasing |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 17 through 26 | train-0000, train-0061 | 157/160 | 160/160 | 27 | 1 |
+| 27 through 36 | train-0001, train-0062 | 160/160 | 160/160 | 0 | 0 |
+
+The combined CPU command started from d93aace on the same M1 Max, macOS 27.2.1 arm64, CPython 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. It took 104.95 seconds and 340 MiB peak resident memory. All 40 full-model checkpoint reloads passed. Each arm ran 20 fits, plus 20 projection controls. The second batch used different training families, each with all four views. These are 32 distinct training prompts. No held-out graph was scored here. Energy was unmeasured.

@@ -24,6 +24,7 @@
   "rows": 16,
   "energy": "unmeasured",
   "passed": false,
+  "taper_passed": true,
   "results": [
     {
       "seed": 17,
@@ -227,6 +228,35 @@
         "keep_losses": 0,
         "persistent": [],
         "first_perfect": null
+      },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.000341,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 41
+        }
       },
       "replaced_since_init": 0.533854,
       "head_correct": 14,
@@ -433,6 +463,35 @@
         "keep_losses": 0,
         "persistent": [],
         "first_perfect": null
+      },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.000229,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 23
+        }
       },
       "replaced_since_init": 0.560547,
       "head_correct": 11,
@@ -660,6 +719,35 @@
           }
         ],
         "first_perfect": null
+      },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.000813,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 29
+        }
       },
       "replaced_since_init": 0.559245,
       "head_correct": 11,
@@ -992,6 +1080,35 @@
         "persistent": [],
         "first_perfect": null
       },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.004574,
+        "late": {
+          "regressions": 1,
+          "prevented": 1,
+          "keep_wins": 1,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 87
+        }
+      },
       "replaced_since_init": 0.578776,
       "head_correct": 11,
       "head_loss": 0.610908,
@@ -1193,6 +1310,35 @@
         "keep_losses": 0,
         "persistent": [],
         "first_perfect": null
+      },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.00026,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 22
+        }
       },
       "replaced_since_init": 0.543403,
       "head_correct": 14,
@@ -1402,6 +1548,35 @@
         "persistent": [],
         "first_perfect": null
       },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.000166,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 49
+        }
+      },
       "replaced_since_init": 0.530382,
       "head_correct": 14,
       "head_loss": 0.50172,
@@ -1609,6 +1784,35 @@
         "persistent": [],
         "first_perfect": null
       },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 6.4e-05,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 32
+        }
+      },
       "replaced_since_init": 0.587674,
       "head_correct": 12,
       "head_loss": 0.580969,
@@ -1815,6 +2019,35 @@
         "persistent": [],
         "first_perfect": null
       },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.003151,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 31
+        }
+      },
       "replaced_since_init": 0.465495,
       "head_correct": 13,
       "head_loss": 0.550609,
@@ -2014,6 +2247,35 @@
         "keep_losses": 0,
         "persistent": [],
         "first_perfect": null
+      },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 0.000114,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 36
+        }
       },
       "replaced_since_init": 0.556207,
       "head_correct": 10,
@@ -2225,10 +2487,2421 @@
         "persistent": [],
         "first_perfect": null
       },
+      "taper": {
+        "correct_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "loss": 6e-06,
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 23
+        }
+      },
       "replaced_since_init": 0.472222,
       "head_correct": 13,
       "head_loss": 0.503981,
       "full_loss": 5e-06
     }
-  ]
+  ],
+  "repeat": {
+    "pairs": [
+      "train-0001",
+      "train-0062"
+    ],
+    "donors": [
+      1,
+      0,
+      10,
+      4,
+      3,
+      7,
+      11,
+      5,
+      12,
+      15,
+      2,
+      6,
+      8,
+      14,
+      13,
+      9
+    ],
+    "rows": 16,
+    "energy": "unmeasured",
+    "passed": true,
+    "taper_passed": true,
+    "results": [
+      {
+        "seed": 27,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.549242,
+            "effective_constraint_coverage": 0.680398,
+            "off_path_letters": 123,
+            "off_path_changes": 44,
+            "off_path_rate": 0.357724,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.267072,
+            "self_final": [
+              0.246598,
+              0.317058,
+              0.312796,
+              0.300861
+            ],
+            "self_except_first": [
+              0.171665,
+              0.171888,
+              0.180586,
+              0.185691
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.28267,
+            "effective_constraint_coverage": 0.390152,
+            "off_path_letters": 211,
+            "off_path_changes": 48,
+            "off_path_rate": 0.227488,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.246598,
+              0.350389,
+              0.482659,
+              0.577291
+            ],
+            "self_except_first": [
+              0.171665,
+              0.185991,
+              0.221132,
+              0.246702
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.549242,
+            "effective_constraint_coverage": 0.549242,
+            "off_path_letters": 123,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.267072,
+            "self_final": [
+              0.350767,
+              0.433987,
+              0.455281,
+              0.47843
+            ],
+            "self_except_first": [
+              0.270602,
+              0.262117,
+              0.262022,
+              0.267292
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.483428,
+            "effective_constraint_coverage": 0.669034,
+            "off_path_letters": 137,
+            "off_path_changes": 55,
+            "off_path_rate": 0.40146,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.238426,
+            "self_final": [
+              0.000114,
+              0.000163,
+              0.001121,
+              0.00363
+            ],
+            "self_except_first": [
+              0.095,
+              0.055968,
+              0.053708,
+              0.063464
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.314394,
+            "effective_constraint_coverage": 0.480114,
+            "off_path_letters": 200,
+            "off_path_changes": 60,
+            "off_path_rate": 0.3,
+            "correct": 10,
+            "correct_ids": [
+              0,
+              2,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              13,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.000114,
+              0.000356,
+              0.002469,
+              0.007857
+            ],
+            "self_except_first": [
+              0.095,
+              0.064627,
+              0.072674,
+              0.088745
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.483428,
+            "effective_constraint_coverage": 0.483428,
+            "off_path_letters": 137,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 8,
+            "correct_ids": [
+              0,
+              3,
+              4,
+              7,
+              9,
+              10,
+              11,
+              13
+            ],
+            "odd_ids": [],
+            "turnover": 0.238426,
+            "self_final": [
+              0.02022,
+              0.063657,
+              0.080791,
+              0.103446
+            ],
+            "self_except_first": [
+              0.164553,
+              0.117567,
+              0.121009,
+              0.138361
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 24
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 6.5e-05,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 24
+          }
+        },
+        "replaced_since_init": 0.526693,
+        "head_correct": 14,
+        "head_loss": 0.350945,
+        "full_loss": 2.8e-05
+      },
+      {
+        "seed": 28,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.524148,
+            "effective_constraint_coverage": 0.69839,
+            "off_path_letters": 121,
+            "off_path_changes": 50,
+            "off_path_rate": 0.413223,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.272569,
+            "self_final": [
+              0.107684,
+              0.062614,
+              0.064527,
+              0.083121
+            ],
+            "self_except_first": [
+              0.127083,
+              0.168946,
+              0.187573,
+              0.203446
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.331439,
+            "effective_constraint_coverage": 0.533144,
+            "off_path_letters": 178,
+            "off_path_changes": 60,
+            "off_path_rate": 0.337079,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.107684,
+              0.078922,
+              0.053475,
+              0.043649
+            ],
+            "self_except_first": [
+              0.127083,
+              0.189997,
+              0.234816,
+              0.263677
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.524148,
+            "effective_constraint_coverage": 0.524148,
+            "off_path_letters": 121,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [
+              12
+            ],
+            "turnover": 0.272569,
+            "self_final": [
+              0.28409,
+              0.19446,
+              0.106703,
+              0.117953
+            ],
+            "self_except_first": [
+              0.230992,
+              0.279567,
+              0.3039,
+              0.311715
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.366951,
+            "effective_constraint_coverage": 0.622159,
+            "off_path_letters": 176,
+            "off_path_changes": 81,
+            "off_path_rate": 0.460227,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.273148,
+            "self_final": [
+              2e-05,
+              0.003153,
+              0.024568,
+              0.03406
+            ],
+            "self_except_first": [
+              0.155824,
+              0.157155,
+              0.146622,
+              0.147494
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.276989,
+            "effective_constraint_coverage": 0.428977,
+            "off_path_letters": 210,
+            "off_path_changes": 62,
+            "off_path_rate": 0.295238,
+            "correct": 13,
+            "correct_ids": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7,
+              8,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              2e-05,
+              0.00325,
+              0.032669,
+              0.052844
+            ],
+            "self_except_first": [
+              0.155824,
+              0.201576,
+              0.212402,
+              0.215938
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.366951,
+            "effective_constraint_coverage": 0.366951,
+            "off_path_letters": 176,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 10,
+            "correct_ids": [
+              0,
+              2,
+              5,
+              7,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.273148,
+            "self_final": [
+              0.125873,
+              0.291896,
+              0.238286,
+              0.211443
+            ],
+            "self_except_first": [
+              0.297735,
+              0.311907,
+              0.284012,
+              0.273461
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 45
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 8e-05,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 45
+          }
+        },
+        "replaced_since_init": 0.529948,
+        "head_correct": 13,
+        "head_loss": 0.515871,
+        "full_loss": 9e-06
+      },
+      {
+        "seed": 29,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.552557,
+            "effective_constraint_coverage": 0.814394,
+            "off_path_letters": 100,
+            "off_path_changes": 64,
+            "off_path_rate": 0.64,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.254919,
+            "self_final": [
+              0.129508,
+              0.115508,
+              0.124381,
+              0.152697
+            ],
+            "self_except_first": [
+              0.186238,
+              0.176742,
+              0.160213,
+              0.147772
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.350852,
+            "effective_constraint_coverage": 0.594697,
+            "off_path_letters": 174,
+            "off_path_changes": 75,
+            "off_path_rate": 0.431034,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.129508,
+              0.137029,
+              0.184592,
+              0.239622
+            ],
+            "self_except_first": [
+              0.186238,
+              0.193469,
+              0.201218,
+              0.201879
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.552557,
+            "effective_constraint_coverage": 0.552557,
+            "off_path_letters": 100,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.254919,
+            "self_final": [
+              0.238038,
+              0.279929,
+              0.336021,
+              0.341359
+            ],
+            "self_except_first": [
+              0.289314,
+              0.269267,
+              0.235538,
+              0.209458
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.560606,
+            "effective_constraint_coverage": 0.723485,
+            "off_path_letters": 113,
+            "off_path_changes": 49,
+            "off_path_rate": 0.433628,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.34809,
+            "self_final": [
+              0.0,
+              0.0,
+              1e-06,
+              2.3e-05
+            ],
+            "self_except_first": [
+              0.181104,
+              0.073545,
+              0.080919,
+              0.075328
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.256155,
+            "effective_constraint_coverage": 0.379735,
+            "off_path_letters": 216,
+            "off_path_changes": 47,
+            "off_path_rate": 0.217593,
+            "correct": 10,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              4,
+              6,
+              7,
+              8,
+              9,
+              13,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.0,
+              1e-06,
+              0.000466,
+              0.003556
+            ],
+            "self_except_first": [
+              0.181104,
+              0.106645,
+              0.162416,
+              0.164862
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.560606,
+            "effective_constraint_coverage": 0.560606,
+            "off_path_letters": 113,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 7,
+            "correct_ids": [
+              0,
+              1,
+              4,
+              5,
+              7,
+              9,
+              12
+            ],
+            "odd_ids": [],
+            "turnover": 0.34809,
+            "self_final": [
+              0.000359,
+              0.000425,
+              0.001188,
+              0.054767
+            ],
+            "self_except_first": [
+              0.301267,
+              0.183413,
+              0.150799,
+              0.149106
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 46
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 0.001257,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 46
+          }
+        },
+        "replaced_since_init": 0.580512,
+        "head_correct": 12,
+        "head_loss": 0.544894,
+        "full_loss": 0.000505
+      },
+      {
+        "seed": 30,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.47964,
+            "effective_constraint_coverage": 0.677557,
+            "off_path_letters": 129,
+            "off_path_changes": 57,
+            "off_path_rate": 0.44186,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.189815,
+            "self_final": [
+              0.030713,
+              0.102817,
+              0.170175,
+              0.21614
+            ],
+            "self_except_first": [
+              0.217445,
+              0.232129,
+              0.232417,
+              0.233752
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.279356,
+            "effective_constraint_coverage": 0.446496,
+            "off_path_letters": 195,
+            "off_path_changes": 50,
+            "off_path_rate": 0.25641,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.030713,
+              0.124466,
+              0.239652,
+              0.260881
+            ],
+            "self_except_first": [
+              0.217445,
+              0.245951,
+              0.261791,
+              0.267544
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.47964,
+            "effective_constraint_coverage": 0.47964,
+            "off_path_letters": 129,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.189815,
+            "self_final": [
+              0.082188,
+              0.212798,
+              0.331008,
+              0.322671
+            ],
+            "self_except_first": [
+              0.368445,
+              0.366434,
+              0.347836,
+              0.330523
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.483902,
+            "effective_constraint_coverage": 0.754735,
+            "off_path_letters": 126,
+            "off_path_changes": 69,
+            "off_path_rate": 0.547619,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.320023,
+            "self_final": [
+              0.0,
+              0.0,
+              5e-05,
+              0.003794
+            ],
+            "self_except_first": [
+              0.184007,
+              0.110904,
+              0.080295,
+              0.101206
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.23911,
+            "effective_constraint_coverage": 0.424242,
+            "off_path_letters": 215,
+            "off_path_changes": 67,
+            "off_path_rate": 0.311628,
+            "correct": 14,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              5,
+              6,
+              7,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.0,
+              2e-06,
+              0.001097,
+              0.008804
+            ],
+            "self_except_first": [
+              0.184007,
+              0.148281,
+              0.132672,
+              0.145458
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.483902,
+            "effective_constraint_coverage": 0.483902,
+            "off_path_letters": 126,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 9,
+            "correct_ids": [
+              0,
+              1,
+              3,
+              6,
+              10,
+              11,
+              12,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.320023,
+            "self_final": [
+              0.000298,
+              0.027027,
+              0.126866,
+              0.165333
+            ],
+            "self_except_first": [
+              0.318551,
+              0.229021,
+              0.191322,
+              0.227463
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 57
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 0.000518,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 57
+          }
+        },
+        "replaced_since_init": 0.544488,
+        "head_correct": 10,
+        "head_loss": 0.576731,
+        "full_loss": 0.000276
+      },
+      {
+        "seed": 31,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.569602,
+            "effective_constraint_coverage": 0.796875,
+            "off_path_letters": 102,
+            "off_path_changes": 57,
+            "off_path_rate": 0.558824,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.293692,
+            "self_final": [
+              0.038735,
+              0.030142,
+              0.025993,
+              0.031757
+            ],
+            "self_except_first": [
+              0.166468,
+              0.162778,
+              0.154202,
+              0.154395
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.34517,
+            "effective_constraint_coverage": 0.508049,
+            "off_path_letters": 181,
+            "off_path_changes": 55,
+            "off_path_rate": 0.303867,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.038735,
+              0.058707,
+              0.113406,
+              0.176571
+            ],
+            "self_except_first": [
+              0.166468,
+              0.180851,
+              0.188384,
+              0.201461
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.569602,
+            "effective_constraint_coverage": 0.569602,
+            "off_path_letters": 102,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [
+              11
+            ],
+            "turnover": 0.293692,
+            "self_final": [
+              0.117879,
+              0.063096,
+              0.070666,
+              0.088884
+            ],
+            "self_except_first": [
+              0.250037,
+              0.233407,
+              0.215675,
+              0.219643
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.507576,
+            "effective_constraint_coverage": 0.789299,
+            "off_path_letters": 124,
+            "off_path_changes": 74,
+            "off_path_rate": 0.596774,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.296007,
+            "self_final": [
+              2.4e-05,
+              0.000155,
+              0.00119,
+              0.010991
+            ],
+            "self_except_first": [
+              0.080042,
+              0.047773,
+              0.082801,
+              0.109508
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.368845,
+            "effective_constraint_coverage": 0.558712,
+            "off_path_letters": 177,
+            "off_path_changes": 62,
+            "off_path_rate": 0.350282,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              2.4e-05,
+              0.000208,
+              0.007073,
+              0.041548
+            ],
+            "self_except_first": [
+              0.080042,
+              0.06132,
+              0.125088,
+              0.162141
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.507576,
+            "effective_constraint_coverage": 0.507576,
+            "off_path_letters": 124,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 11,
+            "correct_ids": [
+              1,
+              3,
+              4,
+              5,
+              7,
+              9,
+              10,
+              11,
+              12,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.296007,
+            "self_final": [
+              0.017397,
+              0.042436,
+              0.07486,
+              0.192794
+            ],
+            "self_except_first": [
+              0.151836,
+              0.116222,
+              0.173142,
+              0.218132
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 38
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 0.00017,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 38
+          }
+        },
+        "replaced_since_init": 0.57704,
+        "head_correct": 12,
+        "head_loss": 0.504579,
+        "full_loss": 7e-05
+      },
+      {
+        "seed": 32,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.532197,
+            "effective_constraint_coverage": 0.730114,
+            "off_path_letters": 111,
+            "off_path_changes": 53,
+            "off_path_rate": 0.477477,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.224537,
+            "self_final": [
+              0.013015,
+              0.023721,
+              0.035919,
+              0.049747
+            ],
+            "self_except_first": [
+              0.152574,
+              0.144487,
+              0.147839,
+              0.152695
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.337595,
+            "effective_constraint_coverage": 0.500473,
+            "off_path_letters": 178,
+            "off_path_changes": 55,
+            "off_path_rate": 0.308989,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.013015,
+              0.031703,
+              0.0463,
+              0.05661
+            ],
+            "self_except_first": [
+              0.152574,
+              0.153852,
+              0.174769,
+              0.193894
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.532197,
+            "effective_constraint_coverage": 0.532197,
+            "off_path_letters": 111,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.224537,
+            "self_final": [
+              0.057283,
+              0.085702,
+              0.119968,
+              0.136123
+            ],
+            "self_except_first": [
+              0.252634,
+              0.229697,
+              0.222776,
+              0.228037
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.472538,
+            "effective_constraint_coverage": 0.691761,
+            "off_path_letters": 128,
+            "off_path_changes": 56,
+            "off_path_rate": 0.4375,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.302373,
+            "self_final": [
+              0.000107,
+              1.8e-05,
+              0.000159,
+              0.002117
+            ],
+            "self_except_first": [
+              0.138851,
+              0.127343,
+              0.141215,
+              0.156191
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.324337,
+            "effective_constraint_coverage": 0.432292,
+            "off_path_letters": 194,
+            "off_path_changes": 31,
+            "off_path_rate": 0.159794,
+            "correct": 14,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              9,
+              10,
+              11,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.000107,
+              0.000367,
+              0.002362,
+              0.008886
+            ],
+            "self_except_first": [
+              0.138851,
+              0.148872,
+              0.222154,
+              0.250751
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.472538,
+            "effective_constraint_coverage": 0.472538,
+            "off_path_letters": 128,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 10,
+            "correct_ids": [
+              1,
+              3,
+              5,
+              8,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.302373,
+            "self_final": [
+              0.011571,
+              0.02082,
+              0.033969,
+              0.064566
+            ],
+            "self_except_first": [
+              0.268972,
+              0.251176,
+              0.249024,
+              0.248542
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 34
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 0.000183,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 34
+          }
+        },
+        "replaced_since_init": 0.516059,
+        "head_correct": 12,
+        "head_loss": 0.623852,
+        "full_loss": 0.000487
+      },
+      {
+        "seed": 33,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.631629,
+            "effective_constraint_coverage": 0.817235,
+            "off_path_letters": 89,
+            "off_path_changes": 48,
+            "off_path_rate": 0.539326,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.252894,
+            "self_final": [
+              0.066048,
+              0.072393,
+              0.068398,
+              0.078036
+            ],
+            "self_except_first": [
+              0.133512,
+              0.153759,
+              0.161538,
+              0.167639
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.380682,
+            "effective_constraint_coverage": 0.545455,
+            "off_path_letters": 167,
+            "off_path_changes": 49,
+            "off_path_rate": 0.293413,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.066048,
+              0.102965,
+              0.16667,
+              0.213765
+            ],
+            "self_except_first": [
+              0.133512,
+              0.164032,
+              0.197397,
+              0.22004
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.631629,
+            "effective_constraint_coverage": 0.631629,
+            "off_path_letters": 89,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.252894,
+            "self_final": [
+              0.12227,
+              0.17248,
+              0.214073,
+              0.271731
+            ],
+            "self_except_first": [
+              0.23121,
+              0.252795,
+              0.255249,
+              0.255106
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.418087,
+            "effective_constraint_coverage": 0.601326,
+            "off_path_letters": 153,
+            "off_path_changes": 58,
+            "off_path_rate": 0.379085,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.257812,
+            "self_final": [
+              0.0,
+              1e-06,
+              0.00131,
+              0.015944
+            ],
+            "self_except_first": [
+              0.072003,
+              0.071791,
+              0.097836,
+              0.1192
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.276515,
+            "effective_constraint_coverage": 0.40767,
+            "off_path_letters": 201,
+            "off_path_changes": 52,
+            "off_path_rate": 0.258706,
+            "correct": 14,
+            "correct_ids": [
+              0,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.0,
+              1e-06,
+              0.001468,
+              0.02694
+            ],
+            "self_except_first": [
+              0.072003,
+              0.084726,
+              0.135216,
+              0.159604
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.418087,
+            "effective_constraint_coverage": 0.418087,
+            "off_path_letters": 153,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 7,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              7,
+              8,
+              13,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.257812,
+            "self_final": [
+              0.00917,
+              0.004968,
+              0.066248,
+              0.162008
+            ],
+            "self_except_first": [
+              0.162105,
+              0.171163,
+              0.204341,
+              0.2101
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 48
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 7.8e-05,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 48
+          }
+        },
+        "replaced_since_init": 0.572049,
+        "head_correct": 10,
+        "head_loss": 0.543002,
+        "full_loss": 3.8e-05
+      },
+      {
+        "seed": 34,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.447443,
+            "effective_constraint_coverage": 0.648201,
+            "off_path_letters": 145,
+            "off_path_changes": 54,
+            "off_path_rate": 0.372414,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.203704,
+            "self_final": [
+              0.022629,
+              0.031769,
+              0.078853,
+              0.142626
+            ],
+            "self_except_first": [
+              0.143561,
+              0.137578,
+              0.144938,
+              0.163117
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.357008,
+            "effective_constraint_coverage": 0.533617,
+            "off_path_letters": 175,
+            "off_path_changes": 51,
+            "off_path_rate": 0.291429,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.022629,
+              0.032279,
+              0.075777,
+              0.145831
+            ],
+            "self_except_first": [
+              0.143561,
+              0.145945,
+              0.168128,
+              0.196932
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.447443,
+            "effective_constraint_coverage": 0.447443,
+            "off_path_letters": 145,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.203704,
+            "self_final": [
+              0.086065,
+              0.112256,
+              0.157272,
+              0.181952
+            ],
+            "self_except_first": [
+              0.225327,
+              0.226901,
+              0.237313,
+              0.253415
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.29072,
+            "effective_constraint_coverage": 0.448864,
+            "off_path_letters": 206,
+            "off_path_changes": 57,
+            "off_path_rate": 0.276699,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.193576,
+            "self_final": [
+              0.0,
+              3e-06,
+              0.000415,
+              0.000812
+            ],
+            "self_except_first": [
+              0.13252,
+              0.116968,
+              0.121118,
+              0.134044
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.25,
+            "effective_constraint_coverage": 0.405303,
+            "off_path_letters": 219,
+            "off_path_changes": 52,
+            "off_path_rate": 0.237443,
+            "correct": 13,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              5,
+              7,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.0,
+              7e-06,
+              0.000492,
+              0.000714
+            ],
+            "self_except_first": [
+              0.13252,
+              0.144351,
+              0.154506,
+              0.161325
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.29072,
+            "effective_constraint_coverage": 0.29072,
+            "off_path_letters": 206,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 7,
+            "correct_ids": [
+              0,
+              2,
+              5,
+              6,
+              9,
+              13,
+              14
+            ],
+            "odd_ids": [],
+            "turnover": 0.193576,
+            "self_final": [
+              0.007268,
+              0.006824,
+              0.012808,
+              0.05648
+            ],
+            "self_except_first": [
+              0.258031,
+              0.250232,
+              0.277274,
+              0.279136
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 67
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 0.000895,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 67
+          }
+        },
+        "replaced_since_init": 0.553385,
+        "head_correct": 13,
+        "head_loss": 0.564674,
+        "full_loss": 6.3e-05
+      },
+      {
+        "seed": 35,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.593277,
+            "effective_constraint_coverage": 0.757102,
+            "off_path_letters": 100,
+            "off_path_changes": 45,
+            "off_path_rate": 0.45,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.241898,
+            "self_final": [
+              0.171466,
+              0.144237,
+              0.114786,
+              0.078668
+            ],
+            "self_except_first": [
+              0.12074,
+              0.117941,
+              0.099445,
+              0.090687
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.414773,
+            "effective_constraint_coverage": 0.540246,
+            "off_path_letters": 156,
+            "off_path_changes": 47,
+            "off_path_rate": 0.301282,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.171466,
+              0.204302,
+              0.254103,
+              0.287633
+            ],
+            "self_except_first": [
+              0.12074,
+              0.13395,
+              0.142542,
+              0.141807
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.593277,
+            "effective_constraint_coverage": 0.593277,
+            "off_path_letters": 100,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.241898,
+            "self_final": [
+              0.433608,
+              0.343204,
+              0.352941,
+              0.314154
+            ],
+            "self_except_first": [
+              0.216133,
+              0.189958,
+              0.178168,
+              0.167624
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.491004,
+            "effective_constraint_coverage": 0.681818,
+            "off_path_letters": 133,
+            "off_path_changes": 57,
+            "off_path_rate": 0.428571,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.32581,
+            "self_final": [
+              0.986857,
+              0.016176,
+              0.009586,
+              0.023072
+            ],
+            "self_except_first": [
+              0.156653,
+              0.063225,
+              0.063743,
+              0.085377
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.341856,
+            "effective_constraint_coverage": 0.455019,
+            "off_path_letters": 179,
+            "off_path_changes": 43,
+            "off_path_rate": 0.240223,
+            "correct": 15,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.986857,
+              0.130089,
+              0.071337,
+              0.06354
+            ],
+            "self_except_first": [
+              0.156653,
+              0.114742,
+              0.131974,
+              0.147718
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.491004,
+            "effective_constraint_coverage": 0.491004,
+            "off_path_letters": 133,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 7,
+            "correct_ids": [
+              2,
+              4,
+              6,
+              7,
+              8,
+              9,
+              13
+            ],
+            "odd_ids": [],
+            "turnover": 0.32581,
+            "self_final": [
+              0.998396,
+              0.346248,
+              0.220735,
+              0.187236
+            ],
+            "self_except_first": [
+              0.269668,
+              0.154433,
+              0.138661,
+              0.168446
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 52
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 5.5e-05,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 52
+          }
+        },
+        "replaced_since_init": 0.516276,
+        "head_correct": 10,
+        "head_loss": 0.646147,
+        "full_loss": 1.3e-05
+      },
+      {
+        "seed": 36,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.450758,
+            "effective_constraint_coverage": 0.642045,
+            "off_path_letters": 150,
+            "off_path_changes": 63,
+            "off_path_rate": 0.42,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.240451,
+            "self_final": [
+              0.02024,
+              0.100407,
+              0.198286,
+              0.246186
+            ],
+            "self_except_first": [
+              0.229058,
+              0.208214,
+              0.203709,
+              0.204317
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.222538,
+            "effective_constraint_coverage": 0.335701,
+            "off_path_letters": 236,
+            "off_path_changes": 46,
+            "off_path_rate": 0.194915,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              0.02024,
+              0.108989,
+              0.257512,
+              0.386461
+            ],
+            "self_except_first": [
+              0.229058,
+              0.22228,
+              0.241745,
+              0.257214
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.450758,
+            "effective_constraint_coverage": 0.450758,
+            "off_path_letters": 150,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 0,
+            "correct_ids": [],
+            "odd_ids": [],
+            "turnover": 0.240451,
+            "self_final": [
+              0.06817,
+              0.162179,
+              0.287723,
+              0.281582
+            ],
+            "self_except_first": [
+              0.351968,
+              0.327266,
+              0.318479,
+              0.303574
+            ]
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.33286,
+            "effective_constraint_coverage": 0.503314,
+            "off_path_letters": 184,
+            "off_path_changes": 59,
+            "off_path_rate": 0.320652,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.222512,
+            "self_final": [
+              1e-06,
+              0.000321,
+              0.008752,
+              0.01918
+            ],
+            "self_except_first": [
+              0.160323,
+              0.116152,
+              0.104442,
+              0.108473
+            ]
+          },
+          "frozen": {
+            "constraint_coverage": 0.215909,
+            "effective_constraint_coverage": 0.400568,
+            "off_path_letters": 230,
+            "off_path_changes": 63,
+            "off_path_rate": 0.273913,
+            "correct": 16,
+            "correct_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "odd_ids": [],
+            "turnover": 0.0,
+            "self_final": [
+              1e-06,
+              0.000339,
+              0.015926,
+              0.044722
+            ],
+            "self_except_first": [
+              0.160323,
+              0.131296,
+              0.130587,
+              0.142524
+            ]
+          },
+          "replay": {
+            "constraint_coverage": 0.33286,
+            "effective_constraint_coverage": 0.33286,
+            "off_path_letters": 184,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 7,
+            "correct_ids": [
+              0,
+              2,
+              4,
+              6,
+              7,
+              8,
+              13
+            ],
+            "odd_ids": [],
+            "turnover": 0.222512,
+            "self_final": [
+              0.003076,
+              0.027661,
+              0.230676,
+              0.172108
+            ],
+            "self_except_first": [
+              0.297239,
+              0.274073,
+              0.292252,
+              0.252768
+            ]
+          }
+        },
+        "late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": 30
+        },
+        "head_late": {
+          "regressions": 0,
+          "prevented": 0,
+          "keep_wins": 0,
+          "keep_losses": 0,
+          "persistent": [],
+          "first_perfect": null
+        },
+        "taper": {
+          "correct_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "loss": 0.00587,
+          "late": {
+            "regressions": 0,
+            "prevented": 0,
+            "keep_wins": 0,
+            "keep_losses": 0,
+            "persistent": [],
+            "first_perfect": 30
+          }
+        },
+        "replaced_since_init": 0.551649,
+        "head_correct": 13,
+        "head_loss": 0.601022,
+        "full_loss": 0.000909
+      }
+    ]
+  }
 }

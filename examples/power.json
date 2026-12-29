@@ -1,0 +1,50 @@
+{
+  "energy": "unmeasured",
+  "draws": 20000,
+  "pairs": 53,
+  "pairs_per_stratum": [
+    2,
+    2,
+    5,
+    6,
+    7,
+    8,
+    1,
+    5,
+    4,
+    4,
+    2,
+    5,
+    1,
+    1
+  ],
+  "pilot_by_seed_pp": [
+    2.589,
+    0.496,
+    2.774,
+    3.596,
+    5.164
+  ],
+  "pilot_pp": 2.924,
+  "seed_ci95_pp": [
+    1.535,
+    4.223
+  ],
+  "pair_ci95_pp": [
+    0.388,
+    4.947
+  ],
+  "crossed_ci95_pp": [
+    -1.121,
+    6.316
+  ],
+  "planned_seeds": 10,
+  "missing_strata_mean": 1.549,
+  "draws_missing_any": 17043,
+  "cutoff_pp": 3.105,
+  "null_rejection": 0.04955,
+  "target_pp": 5,
+  "power": 0.8659,
+  "power_mc_se": 0.00241,
+  "mde80_pp": 4.6
+}
