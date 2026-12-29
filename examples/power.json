@@ -38,6 +38,8 @@
     -1.121,
     6.316
   ],
+  "missing_draws": 17016,
+  "mean_missing": 1.53,
   "planned_seeds": 10,
   "missing_strata_mean": 1.549,
   "draws_missing_any": 17043,

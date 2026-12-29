@@ -17,6 +17,7 @@ from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, experiment
+from rtt_train.validation import train
 
 
 TEXTS = ["A", "A\0é?", "A\0é?BCDEF", "09FIFAEBHEEDDIEAAGCIGI?"]
@@ -100,6 +101,29 @@ class DecoderTests(unittest.TestCase):
         lost[1] = False
         self.assertEqual(crossed_losses(109, lost, targets, old, new, left, right),
                          [events[0], events[2], events[3]])
+
+    def test_validation_fit_preserves_order_and_short_last_batch(self):
+        cfg = Config(steps=1)
+        model = Decoder(cfg, initial_parameters(cfg))
+        texts = [f"{i:02}?" for i in range(24)]
+        targets = torch.tensor([48, 49] * 12)
+        updates = []
+        step = torch.optim.Adam.step
+
+        def record(optimizer):
+            updates.append(optimizer.param_groups[0]["lr"])
+            return step(optimizer)
+
+        batches = []
+        hook = model.register_forward_pre_hook(
+            lambda _, args: batches.append(args[0]) if torch.is_grad_enabled() else None)
+        with patch.object(torch.optim.Adam, "step", record):
+            correct = train(model, texts, targets)
+        hook.remove()
+        self.assertEqual(batches, [texts[:16], texts[16:]] * 2)
+        self.assertEqual(updates, [0.005, 0.005, 0.005, 0.0025])
+        with torch.no_grad():
+            self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
 
     def test_training_checkpoint_and_edit_counts(self):
         cfg = Config()
