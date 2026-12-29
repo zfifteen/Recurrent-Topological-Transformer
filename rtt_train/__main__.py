@@ -49,12 +49,14 @@ def crossed_losses(update, lost, targets, old_state, new_state, old_head, new_he
             for i in lost.nonzero().flatten().tolist()]
 
 
-def fit(model, texts, targets):
+def fit(model, texts, targets, *, taper=False):
     optimizer = torch.optim.Adam(model.parameters(), lr=0.005)
     query = torch.arange(len(texts)), torch.tensor([len(t.encode()) - 1 for t in texts])
     counts = []
     late = dict(regressions=0, prevented=0, keep_wins=0, keep_losses=0, persistent=[])
     for update in range(1, 121):
+        if taper and update > 60:
+            optimizer.param_groups[0]["lr"] = 0.005 * ((121 - update) / 60)
         optimizer.zero_grad()
         logits, steps = model(texts)
         before = logits.argmax(1) == targets
@@ -139,12 +141,9 @@ def audit(model, texts, targets, ids):
     return report, masks
 
 
-def experiment(cfg, texts, targets, ids, checkpoint):
-    model = Decoder(cfg, initial_parameters(cfg))
-    verify(model, texts)
-    before, initial = audit(model, texts, targets, ids)
-    logits, late = fit(model, texts, targets)
-    torch.save(dict(config=asdict(cfg), state=model.state_dict()), checkpoint)
+def fit_and_reload(model, texts, targets, checkpoint, *, taper):
+    logits, late = fit(model, texts, targets, taper=taper)
+    torch.save(dict(config=asdict(model.cfg), state=model.state_dict()), checkpoint)
     saved = torch.load(checkpoint, weights_only=True)
     config = Config(**saved["config"])
     restored = Decoder(config, initial_parameters(config))
@@ -152,11 +151,25 @@ def experiment(cfg, texts, targets, ids, checkpoint):
     with torch.no_grad():
         if not torch.equal(restored(texts)[0], logits):
             raise AssertionError("Reloaded logits changed")
+    return restored, logits, late
+
+
+def experiment(cfg, texts, targets, ids, checkpoint):
+    model = Decoder(cfg, initial_parameters(cfg))
+    verify(model, texts)
+    before, initial = audit(model, texts, targets, ids)
+    restored, logits, late = fit_and_reload(model, texts, targets, checkpoint, taper=False)
     after, final = audit(restored, texts, targets, ids)
     control = Decoder(cfg, initial_parameters(cfg)).requires_grad_(False)
     control.head.requires_grad_(True)
     head, head_late = fit(control, texts, targets)
+    _, tapered, taper_late = fit_and_reload(
+        Decoder(cfg, initial_parameters(cfg)), texts, targets,
+        checkpoint.with_suffix(".taper.pt"), taper=True)
+    taper = dict(correct_ids=(tapered.argmax(1) == targets).nonzero().flatten().tolist(),
+                 loss=round(cross_entropy(tapered, targets).item(), 6), late=taper_late)
     return dict(seed=cfg.seed, before=before, after=after, late=late, head_late=head_late,
+                taper=taper,
                 replaced_since_init=round((initial & ~final).sum().item()/initial.sum().item(), 6),
                 head_correct=int((head.argmax(1) == targets).sum()),
                 head_loss=round(cross_entropy(head, targets).item(), 6),
@@ -174,8 +187,10 @@ def main():
     results = [experiment(Config(seed=seed), texts, targets, ids, output / f"{seed}.pt")
                for seed in range(17, 27)]
     passed = all(r["after"]["adaptive"]["correct"] == len(rows) for r in results)
+    taper_passed = all(len(r["taper"]["correct_ids"]) == len(rows) for r in results)
     print(json.dumps(dict(pairs=sorted({r["pair"] for r in rows}), donors=ids, rows=len(rows),
-                          energy=ENERGY, passed=passed, results=results), indent=2))
+                          energy=ENERGY, passed=passed, taper_passed=taper_passed,
+                          results=results), indent=2))
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from importlib.util import find_spec
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -107,10 +108,21 @@ class DecoderTests(unittest.TestCase):
         reference = [[s["support"] for s in run(t, cfg, capture=True)[1]] for t in texts]
         expected = [measure(t, cfg, donor, policies=False)
                     for t, donor in zip(texts, reversed(reference))]
-        with tempfile.TemporaryDirectory() as d:
+        rates = []
+        step = torch.optim.Adam.step
+
+        def record(optimizer):
+            rates.append(optimizer.param_groups[0]["lr"])
+            return step(optimizer)
+
+        with tempfile.TemporaryDirectory() as d, patch.object(torch.optim.Adam, "step", record):
             path = Path(d) / "model.pt"
             result = experiment(cfg, texts, targets, [1, 0], path)
             trained = torch.load(path, weights_only=True)["state"]
+            tapered = torch.load(path.with_suffix(".taper.pt"), weights_only=True)["state"]
+        self.assertEqual(rates[:240], [0.005] * 240)
+        self.assertEqual(rates[240:300], [0.005] * 60)
+        np.testing.assert_allclose(rates[300:], np.arange(60, 0, -1) * (0.005 / 60))
         for mode, record in result["before"].items():
             for key, value in summary(np.array([e[mode] for e in expected])).items():
                 self.assertEqual(record[key], value)
@@ -125,6 +137,12 @@ class DecoderTests(unittest.TestCase):
         loss = torch.nn.functional.cross_entropy(logits, targets).item()
         self.assertAlmostEqual(result["full_loss"], loss, delta=1e-6)
         self.assertLess(loss, np.log(256))
+        restored.load_state_dict(tapered)
+        logits = restored(texts)[0].detach()
+        self.assertEqual(result["taper"]["correct_ids"],
+                         (logits.argmax(1) == targets).nonzero().flatten().tolist())
+        self.assertAlmostEqual(result["taper"]["loss"],
+                               torch.nn.functional.cross_entropy(logits, targets).item(), delta=1e-6)
         self.assertEqual(result["after"]["frozen"]["turnover"], 0)
         self.assertEqual(result["head_late"]["keep_wins"], 0)
         self.assertEqual(result["head_late"]["keep_losses"], 0)
