@@ -87,10 +87,30 @@ def intervals(delta, groups):
                 mean_missing=round(missing.mean(), 3))
 
 
-def main():
-    delta, groups = pair_deltas(*pilot())
+def shift_rates(noise, cutoff):
+    """Use a strict detection cutoff and an inclusive five-point estimate threshold."""
+    target = 5
+
+    def rates(shift):
+        estimates = noise + shift
+        detected = estimates > cutoff
+        return float(detected.mean()), float((detected & (estimates >= target)).mean())
+
+    power, passed = rates(target)
+    grid = [rates(i / 10) for i in range(1, 1001)]
+    mde, rule_mde = (next(i / 10 for i, p in enumerate(column, 1) if p >= 0.8)
+                     for column in zip(*grid))
+
+    def se(p):
+        return round(np.sqrt(p * (1 - p) / len(noise)), 5)
+
+    return dict(cutoff_pp=round(cutoff, 3), null_rejection=float((abs(noise) > cutoff).mean()),
+                target_pp=target, power=power, power_mc_se=se(power), mde80_pp=mde,
+                rule_pass_at_target=passed, rule_mc_se=se(passed), rule_mde80_pp=rule_mde)
+
+
+def planning_rates(delta, groups):
     n, m = delta.shape
-    stats = intervals(delta, groups)
     estimate = balanced_draws(delta, groups, np.arange(n)[None, :], np.arange(m)[None, :])[0].item()
 
     def simulate(seed):
@@ -102,15 +122,21 @@ def main():
     calibration, _ = simulate(1704)
     cutoff = np.quantile(abs(calibration), 0.95)
     noise, missing = simulate(1705)
-    power = (noise + 5 > cutoff).mean()
-    mde = next(i / 10 for i in range(1, 1001) if (noise + i / 10 > cutoff).mean() >= 0.8)
+    return dict(missing_strata_mean=round(missing.mean(), 3),
+                draws_missing_any=int((missing > 0).sum()), **shift_rates(noise, cutoff))
+
+
+def main():
+    delta, groups = pair_deltas(*pilot())
+    n, m = delta.shape
+    stats = intervals(delta, groups)
+    center = delta.mean(axis=0)
+    scaled = center + (delta - center) * np.sqrt(n / (n - 1))
     print(json.dumps(dict(
         energy=ENERGY, draws=DRAWS, pairs=m, pairs_per_stratum=np.bincount(groups).tolist(),
         pilot_by_seed_pp=stats.pop("by_seed_pp"), pilot_pp=stats.pop("mean_pp"), **stats,
-        planned_seeds=10, missing_strata_mean=round(missing.mean(), 3),
-        draws_missing_any=int((missing > 0).sum()), cutoff_pp=round(cutoff, 3),
-        null_rejection=float((abs(noise) > cutoff).mean()), target_pp=5, power=float(power),
-        power_mc_se=round(np.sqrt(power * (1 - power) / DRAWS), 5), mde80_pp=mde), indent=2))
+        planned_seeds=10, **planning_rates(delta, groups),
+        seed_variance_sensitivity=planning_rates(scaled, groups)), indent=2))
 
 
 if __name__ == "__main__":

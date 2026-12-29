@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from probe import paired_summary, readout
-from power import balanced_draws
+from power import balanced_draws, shift_rates
 from rtt import Config, run
 
 
@@ -44,6 +44,17 @@ class ProbeTests(unittest.TestCase):
         scores, missing = balanced_draws(delta, groups, np.array([[0, 0], [0, 0], [0, 1]]), pairs)
         np.testing.assert_allclose(scores, [52.5, 20, 30])
         np.testing.assert_array_equal(missing, [0, 1, 1])
+
+    def test_power_requires_detection_and_a_five_point_estimate(self):
+        # At a five-point shift, estimates are 3, 4, 5, 6 and 7.
+        noise = np.arange(-2, 3)
+        rates = shift_rates(noise, 3)
+        self.assertEqual(rates["power"], 0.8)
+        self.assertEqual(rates["rule_pass_at_target"], 0.6)
+        self.assertEqual(rates["mde80_pp"], 4.1)
+        self.assertEqual(rates["rule_mde80_pp"], 6)
+        # An estimate exactly at the cutoff fails, even above five.
+        self.assertEqual(shift_rates(noise, 6)["rule_pass_at_target"], 0.2)
 
     def test_readout_handles_constant_columns_and_unseen_extremes(self):
         x = np.array([[0, 0], [1, 0], [2, 0], [3, 0]])
