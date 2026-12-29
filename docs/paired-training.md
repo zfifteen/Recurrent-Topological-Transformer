@@ -9,3 +9,29 @@ The [grouped batches](trained-routing.md#a-training-only-follow-up-for-1) restor
 3. First fit all 1,336 prompts twice, 168 updates and 70,192 real bytes per fit. Score each fit against **its own training targets**. Require the previous true counts to reproduce on this Mac. Report the paired mean in percentage points, sample SD and a two-sided 95% paired t interval over ten seeds (9 degrees of freedom, conditional on these rows). The training criterion requires a mean of at least five points and lower bound above zero. This tests relative ease of fitting. A pass alone would leave transfer unresolved.
 4. Separately check transfer within training, regardless of the first result. Withhold every fifth pair in the same order (one-based 5, 10, ..., 165). Fit the remaining 134 pairs from scratch, 134 updates. Score both arms against the **true** answers of all 33 omitted pairs (66 families, 264 prompts). Use the existing split checks, jointly balanced metric and 20,000 crossed draws from 1701. Require a true-label score above 50%, a paired gain of at least five points and a positive lower crossed 95% bound to consider a validation follow-up. Also report seed and pair intervals, missing strata, raw and square-balanced accuracy. These families have been used in earlier training experiments. This is one exploratory partition, with fewer updates, not independent confirmation.
 5. Keep validation, test and larger inputs out of both comparisons. A failure blocks advancing this recipe on these results. It cannot rule out other representations, budgets or routing policies.
+
+## Neither comparison reached five points
+
+**On families withheld from fresh fits, true labels gained 0.582 percentage points over shuffled labels.** The crossed 95% interval ran from -2.770 to +4.093. Both arms received the same prompts at the same budget. A model that always says “no” scores 50% here.
+
+| Fit targets | Correct on all training rows | Raw on omitted pairs | Square balanced | Joint balanced |
+| --- | ---: | ---: | ---: | ---: |
+| True | 52.552% | 50.038% | 50.312% | 50.207% |
+| Shuffled | 51.766% | 49.697% | 51.300% | 49.625% |
+
+The first column of scores comes from separate full fits. All ten true counts reproduced [the previous run](trained-routing.md#a-training-only-follow-up-for-1). The mean paired training difference was +0.786 points, sample SD 1.593, 95% interval -0.354 to +1.926. On the 1,072 rows used for the smaller fits, the models scored 51.502% on true targets and 53.284% on shuffled targets. Each smaller fit used 56,160 real bytes and 1,088 padding positions against 70,192 and 1,312 in the full fits.
+
+For transfer the seed-only interval was -1.362 to +2.321 points and the pair-only interval was -0.958 to +2.580. Three of ten joint strata contained one pair each. In 16,972 of 20,000 draws at least one stratum was absent, averaging 1.502 missing per draw. The four disconnected families are too few for a separate score. The [report](../examples/paired-training.json) lists fit counts by seed, both sets of paired differences, and correctness bits in omitted-pair order, seeds 37 through 46. Each initialization is coupled to a single label permutation.
+
+Keep this recipe off validation. Neither comparison met the criterion. The intervals include zero, so the sign is unresolved. This run does not reproduce the longer constant-rate trajectories in #11. More training accuracy would still leave transfer in question.
+
+## Reproduce
+
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/d3998b40b053a05ed53dbfc90890921284862ddf) preceded the [40 fits](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/411a538fb0fbcf731012a85e1e8a9f946c3ace4b). Started from e6557ea on an Apple M1 Max with 32 GiB, macOS 27.2.1 arm64, CPython 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. The whole process took 89.93 seconds and 632 MiB peak resident memory, including both comparisons, checks and intervals. Part overlapped the power calculation. No energy measurement.
+
+```sh
+python scheduling.py --joint --seed 17 --views 4
+diff -u examples/joint-manifest.json runs/joint/manifest.json
+OPENBLAS_NUM_THREADS=1 python -m rtt_train.paired > runs/paired.json
+diff -u examples/paired-training.json runs/paired.json
+```
