@@ -1,0 +1,13 @@
+# Can the shared block fit a fixed batch?
+
+[Protocol](experiments.md) · [Joint benchmark](control-audit.md) · [Roadmap](roadmap.md)
+
+## Plan before fitting
+
+This is an implementation check for #1, #2 and #6. The hypothesis is that ordinary gradients through the selected scores and values suffice to fit a small, balanced training batch with the reference routing rule. Recompute the three highest earlier scores each pass. Differentiate with their indices held fixed. No gradient estimates the effect of exchanging winners.
+
+1. Require identical support at every pass and maximum absolute state error at most `1e-10` against NumPy on CPU in float64. Check mixed lengths, appended bytes, padding, tied scores, dense and sparse support, triangle gain zero and one. Require correct gradient flow through selected scores and zero direct gradient through excluded scores. Separately check float32 Metal on the same small mixed-length input, requiring identical masks and state error at most `1e-4` for that fixture.
+2. Use the pinned seed-17 joint **training** file. Select the first pair by ID at each length, all four views of both families, in file order. This fixes 16 prompts, eight per answer. Exclude all validation, test and larger examples. No search or tuning.
+3. Use seeds 17 through 26. Run exactly 120 full-batch Adam updates at 0.005 on one CPU thread, width 24, four shared passes, gain one. Project the question mark state onto 256 byte logits with a zero-initialized matrix. Train by cross entropy for the ASCII answer byte. Compare with fitting just that projection from the same starting states. Require the full model to predict the correct byte by unrestricted argmax on 16/16 rows at update 120 on **every** seed. Require exact checkpoint replay. Report failures without selecting a checkpoint or seed. Budget 15 minutes and 4 GiB for this check.
+4. Before and after full training, use the same weights to reselect, freeze the first support, or replay a same-length donor's supports. Run selection and recompute weights in all three. Report selected paths, next-name edit sensitivity, off-path changes, self-attention, support turnover and visible odd-cycle witnesses. Replay must preserve mean path coverage and transmit zero off-path edits. Count edits separately from training. Replay requires extra donor computation.
+5. Report per-seed counts and spread across initializations on this fixed batch. No population inference across four graph families. The pass criterion concerns memorization. A trained generalization comparison needs the power calculation in #1 and fresh confirmation seeds.
