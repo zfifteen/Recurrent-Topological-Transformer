@@ -1,0 +1,147 @@
+"""Fixed CPU memorization check on two complete joint training pairs."""
+from dataclasses import asdict, replace
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.nn.functional import cross_entropy
+
+from evaluation import donors
+from influence import summary
+from reporting import ENERGY
+from rtt import Config, dependency_set, initial_parameters, run
+from rtt_train import Decoder
+from scheduling import feasible, parse
+
+
+def tiny_batch():
+    raw = Path("runs/joint/train.jsonl").read_bytes()
+    manifest = json.loads(Path("examples/joint-manifest.json").read_text())
+    if sha256(raw).hexdigest() != manifest["jsonl_sha256"]["train"]:
+        raise ValueError("Expected the seed-17 four-view joint training file")
+    rows = [json.loads(line) for line in raw.splitlines()]
+    pairs = {min(r["pair"] for r in rows if len(r["text"]) == n) for n in (25, 27)}
+    return [r for r in rows if r["pair"] in pairs]
+
+
+@torch.no_grad()
+def verify(model, texts):
+    """Check every valid query on every pass before the first update."""
+    _, trace = model(texts)
+    for depth, step in enumerate(trace, 1):
+        cfg = replace(model.cfg, steps=depth)
+        for i, text in enumerate(texts):
+            x, ref = run(text, cfg, capture=True, diagnostics="edges")
+            n = len(x)
+            np.testing.assert_array_equal(step["support"][i, :n, :n], ref[-1]["support"])
+            np.testing.assert_allclose(step["states"][i, :n], x, atol=1e-10, rtol=0)
+
+
+def fit(model, texts, targets):
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.005)
+    for _ in range(120):
+        optimizer.zero_grad()
+        logits, _ = model(texts)
+        loss = cross_entropy(logits, targets)
+        loss.backward()
+        optimizer.step()
+    with torch.no_grad():
+        return model(texts)[0]
+
+
+def edits(texts, pos):
+    for text in texts:
+        if pos >= len(text) - 1:
+            yield text
+            continue
+        new = chr(65 + (ord(text[pos]) - 65 + 1) % int(text[:2]))
+        yield text[:pos] + new + text[pos+1:]
+
+
+@torch.no_grad()
+def audit(model, texts, targets, ids):
+    batch = torch.arange(len(texts))
+    end = torch.tensor([len(t)-1 for t in texts])
+    report = {}
+    adaptive, trace = model(texts)
+    masks = torch.stack([t["support"] for t in trace])
+    for mode, options in (("adaptive", {}), ("frozen", dict(freeze=True)),
+                          ("replay", dict(replay=masks[:, ids]))):
+        logits, steps = (adaptive, trace) if mode == "adaptive" else model(texts, **options)
+        routes = torch.stack([s["support"] for s in steps])
+        mass = torch.stack([s["self_mass"] for s in steps])
+        base = steps[-1]["states"][batch, end]
+        changed = []
+        for pos in range(2, max(map(len, texts))-1):
+            _, edited = model(list(edits(texts, pos)), **options)
+            state = edited[-1]["states"][batch, end]
+            changed.append((state != base).any(-1))
+        changed = torch.stack(changed, dim=1).numpy()
+        observations, odd = [], []
+        for i, text in enumerate(texts):
+            n, edges = parse(text)
+            size = len(text)
+            path = dependency_set(routes[:, i, :size, :size].numpy())[2:-1]
+            affected = changed[i, :len(path)]
+            complete = path.reshape(-1, 2).all(1)
+            visible = [e for e, keep in zip(edges, complete) if keep]
+            if not feasible(n, visible):
+                odd.append(i)
+            observations.append([complete.mean(), affected.reshape(-1, 2).all(1).mean(),
+                                 (~path).sum(), (~path & affected).sum()])
+        replaced = (routes[:-1] & ~routes[1:]).sum().item()
+        correct = (logits.argmax(1) == targets).nonzero().flatten().tolist()
+        report[mode] = dict(
+            **summary(np.array(observations)), correct=len(correct), correct_ids=correct,
+            odd_ids=odd, turnover=round(replaced / routes[:-1].sum().item(), 6),
+            self_final=mass[:, batch, end].mean(1).numpy().round(6).tolist(),
+            self_except_first=(mass[:, :, 1:].sum((1, 2)) / end.sum()).numpy().round(6).tolist())
+    if (report["replay"]["off_path_changes"] or
+            report["replay"]["constraint_coverage"] != report["adaptive"]["constraint_coverage"]):
+        raise AssertionError("Replay violated path or edit invariants")
+    return report, masks
+
+
+def experiment(cfg, texts, targets, ids, checkpoint):
+    model = Decoder(cfg, initial_parameters(cfg))
+    verify(model, texts)
+    before, initial = audit(model, texts, targets, ids)
+    logits = fit(model, texts, targets)
+    torch.save(dict(config=asdict(cfg), state=model.state_dict()), checkpoint)
+    saved = torch.load(checkpoint, weights_only=True)
+    config = Config(**saved["config"])
+    restored = Decoder(config, initial_parameters(config))
+    restored.load_state_dict(saved["state"])
+    with torch.no_grad():
+        if not torch.equal(restored(texts)[0], logits):
+            raise AssertionError("Reloaded logits changed")
+    after, final = audit(restored, texts, targets, ids)
+    control = Decoder(cfg, initial_parameters(cfg)).requires_grad_(False)
+    control.head.requires_grad_(True)
+    head = fit(control, texts, targets)
+    return dict(seed=cfg.seed, before=before, after=after,
+                replaced_since_init=round((initial & ~final).sum().item()/initial.sum().item(), 6),
+                head_correct=int((head.argmax(1) == targets).sum()),
+                head_loss=round(cross_entropy(head, targets).item(), 6),
+                full_loss=round(cross_entropy(logits, targets).item(), 6))
+
+
+def main():
+    torch.set_num_threads(1)
+    rows = tiny_batch()
+    texts = [r["text"] for r in rows]
+    targets = torch.tensor([ord(str(r["label"])) for r in rows])
+    ids = donors(rows)
+    output = Path("runs/tiny")
+    output.mkdir(parents=True, exist_ok=True)
+    results = [experiment(Config(seed=seed), texts, targets, ids, output / f"{seed}.pt")
+               for seed in range(17, 27)]
+    passed = all(r["after"]["adaptive"]["correct"] == len(rows) for r in results)
+    print(json.dumps(dict(pairs=sorted({r["pair"] for r in rows}), donors=ids, rows=len(rows),
+                          energy=ENERGY, passed=passed, results=results), indent=2))
+
+
+if __name__ == "__main__":
+    main()

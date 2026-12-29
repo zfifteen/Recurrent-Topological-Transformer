@@ -161,16 +161,22 @@ def normalize(x):
     return (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)
 
 
-def initialize(text, cfg):
-    """Return the starting states and shared weights in reference draw order."""
-    data = text.encode("utf-8")
-    if not 1 <= len(data) <= 64:
-        raise ValueError("Supply 1 to 64 UTF-8 bytes")
+def initial_parameters(cfg):
+    """The same tables and matrices initialize both backends."""
     d = cfg.width
     rng = np.random.default_rng(cfg.seed)
     embedding = rng.standard_normal((256, d))
     positions = rng.standard_normal((64, d))
     q, k, v, o, up, down = rng.standard_normal((6, d, d)) / np.sqrt(d)
+    return embedding, positions, q, k, v, o, up, down
+
+
+def initialize(text, cfg):
+    """Return the starting states and shared weights in reference draw order."""
+    data = text.encode("utf-8")
+    if not 1 <= len(data) <= 64:
+        raise ValueError("Supply 1 to 64 UTF-8 bytes")
+    embedding, positions, q, k, v, o, up, down = initial_parameters(cfg)
     x = embedding[list(data)] + 0.25 * positions[:len(data)]
     return x, (q, k, v, o, up, down)
 

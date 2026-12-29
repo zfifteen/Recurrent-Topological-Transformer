@@ -1,0 +1,69 @@
+"""Trainable score-routing decoder. Supply the NumPy reference parameters."""
+from math import sqrt
+
+import torch
+from torch import nn
+from torch.nn.functional import layer_norm
+
+
+class Decoder(nn.Module):
+    def __init__(self, cfg, parameters):
+        super().__init__()
+        self.cfg = cfg
+        (self.embedding, self.positions, self.q, self.k, self.v, self.o,
+         self.up, self.down) = (nn.Parameter(torch.tensor(a)) for a in parameters)
+        self.head = nn.Parameter(self.embedding.new_zeros(cfg.width, 256))
+
+    def forward(self, texts, *, freeze=False, replay=None):
+        """Right-pad UTF-8 bytes. Return last-real-byte logits and per-pass traces."""
+        data = [t.encode() for t in texts]
+        if not data or any(not 1 <= len(t) <= 64 for t in data):
+            raise ValueError("Need a batch of prompts of 1 to 64 UTF-8 bytes")
+        cfg = self.cfg
+        if replay is not None and (freeze or len(replay) != cfg.steps):
+            raise ValueError("Replay requires one mask per pass and no freeze")
+        device = self.embedding.device
+        size = max(map(len, data))
+        ids = torch.tensor([list(t.ljust(size, b"\0")) for t in data], device=device)
+        lengths = torch.tensor(list(map(len, data)), device=device)
+        pos = torch.arange(size, device=device)
+        valid = pos < lengths[:, None]
+        earlier = (pos[:, None] > pos) & valid[:, :, None]
+        diagonal = pos[:, None] == pos
+        x = (self.embedding[ids] + 0.25 * self.positions[:size]) * valid[:, :, None]
+        trace = []
+        for step in range(cfg.steps):
+            h = layer_norm(x, (cfg.width,))
+            scores = ((h @ self.q) @ (h @ self.k).transpose(1, 2)) / sqrt(cfg.width)
+            support = earlier
+            if cfg.k:
+                # Select on detached scores. Ties go to the earliest byte.
+                ranked = scores.detach().masked_fill(~earlier, -torch.inf)
+                keys = ranked.argsort(dim=-1, descending=True, stable=True)[..., :cfg.k]
+                support = torch.zeros_like(earlier).scatter_(-1, keys, True) & earlier
+            if freeze and step:
+                support = trace[0]["support"]
+            if replay is not None:
+                donor = replay[step]
+                if (donor.shape != support.shape or donor.dtype != torch.bool
+                        or (donor & ~earlier).any()
+                        or not torch.equal(donor.sum(-1), support.sum(-1))):
+                    raise ValueError("Replay must preserve causality, padding and key budgets")
+                support = donor
+            # Include self before softmax so that even padded rows have finite output.
+            logits = scores.masked_fill(~(support | diagonal), -torch.inf)
+            weights = logits.softmax(-1) * valid[:, :, None]
+            values = h @ self.v
+            message = weights @ values
+            if cfg.gain:
+                # For each query, u[b] times the sum of u[a] over links b -> a.
+                # Strict causality visits each linked pair once, with no self terms.
+                u = (weights * support).unsqueeze(-1) * values[:, None]
+                linked = support.to(x.dtype)[:, None] @ u
+                message = message + cfg.gain * (u * linked).sum(2)
+            x = x + 0.5 * (message @ self.o)
+            x = x + 0.5 * (torch.tanh(layer_norm(x, (cfg.width,)) @ self.up) @ self.down)
+            trace.append(dict(states=x, support=support, scores=scores,
+                              self_mass=weights.diagonal(dim1=1, dim2=2)))
+        query = x[torch.arange(len(data), device=device), lengths - 1]
+        return query @ self.head, trace
