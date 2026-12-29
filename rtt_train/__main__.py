@@ -39,10 +39,21 @@ def verify(model, texts):
             np.testing.assert_allclose(step["states"][i, :n], x, atol=1e-10, rtol=0)
 
 
+@torch.no_grad()
+def crossed_losses(update, lost, targets, old_state, new_state, old_head, new_head):
+    """Swap just the state or projection for losses that persist with old masks."""
+    block_wrong = (new_state @ old_head).argmax(1) != targets
+    head_wrong = (old_state @ new_head).argmax(1) != targets
+    return [dict(update=update, row=i, block_alone_wrong=bool(block_wrong[i]),
+                 head_alone_wrong=bool(head_wrong[i]))
+            for i in lost.nonzero().flatten().tolist()]
+
+
 def fit(model, texts, targets):
     optimizer = torch.optim.Adam(model.parameters(), lr=0.005)
+    query = torch.arange(len(texts)), torch.tensor([len(t.encode()) - 1 for t in texts])
     counts = []
-    late = dict(regressions=0, prevented=0, keep_wins=0, keep_losses=0)
+    late = dict(regressions=0, prevented=0, keep_wins=0, keep_losses=0, persistent=[])
     for update in range(1, 121):
         optimizer.zero_grad()
         logits, steps = model(texts)
@@ -50,12 +61,14 @@ def fit(model, texts, targets):
         counts.append(int(before.sum()))
         loss = cross_entropy(logits, targets)
         loss.backward()
+        if update > 100:
+            old_head = model.head.detach().clone()
         optimizer.step()
         if update > 100:
             # Same new parameters, different selection time. Neither affects training.
             with torch.no_grad():
                 masks = [s["support"] for s in steps]
-                kept, _ = model(texts, replay=masks)
+                kept, fixed_steps = model(texts, replay=masks)
                 fresh, _ = model(texts)
                 if not model.q.requires_grad and not torch.equal(kept, fresh):
                     raise AssertionError("Projection-only training changed routes")
@@ -65,6 +78,9 @@ def fit(model, texts, targets):
                 late["prevented"] += int((before & ~change & keep).sum())
                 late["keep_wins"] += int((keep & ~change).sum())
                 late["keep_losses"] += int((~keep & change).sum())
+                late["persistent"].extend(crossed_losses(
+                    update, before & ~change & ~keep, targets, steps[-1]["states"][query],
+                    fixed_steps[-1]["states"][query], old_head, model.head))
     counts.append(int(change.sum()))
     late["first_perfect"] = counts.index(len(texts)) if len(texts) in counts else None
     return fresh, late

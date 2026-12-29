@@ -15,7 +15,7 @@ import torch
 from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
-from rtt_train.__main__ import experiment
+from rtt_train.__main__ import crossed_losses, experiment
 
 
 TEXTS = ["A", "A\0é?", "A\0é?BCDEF", "09FIFAEBHEEDDIEAAGCIGI?"]
@@ -82,6 +82,24 @@ class DecoderTests(unittest.TestCase):
         self.assertTrue(grad[selected].abs().gt(0).all())
         self.assertFalse(grad[~(selected | torch.eye(9, dtype=torch.bool))].any())
 
+    def test_crossed_losses(self):
+        # The two states read disjoint rows of each head. Class zero always
+        # wins before and always loses after. Cover all four single-change pairs.
+        old, new = torch.eye(8).chunk(2)
+        a = torch.tensor([1., 1, 1, 1, -1, 1, -1, 1])
+        b = torch.tensor([1., -1, -1, 1, -1, -1, -1, -1])
+        zero = torch.zeros(8)
+        left, right = torch.stack((a, zero), 1), torch.stack((b, zero), 1)
+        targets = torch.zeros(4, dtype=torch.long)
+        lost = ((old @ left).argmax(1) == targets) & ((new @ right).argmax(1) != targets)
+        events = crossed_losses(109, lost, targets, old, new, left, right)
+        self.assertEqual(events, [
+            dict(update=109, row=i, block_alone_wrong=i in (0, 2), head_alone_wrong=i in (1, 2))
+            for i in range(4)])
+        lost[1] = False
+        self.assertEqual(crossed_losses(109, lost, targets, old, new, left, right),
+                         [events[0], events[2], events[3]])
+
     def test_training_checkpoint_and_edit_counts(self):
         cfg = Config()
         texts = ["05ABBCCDDA?", "05ABBCCADE?"]
@@ -110,6 +128,11 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(result["after"]["frozen"]["turnover"], 0)
         self.assertEqual(result["head_late"]["keep_wins"], 0)
         self.assertEqual(result["head_late"]["keep_losses"], 0)
+        for record in (result["late"], result["head_late"]):
+            self.assertEqual(len(record["persistent"]), record["regressions"] - record["prevented"])
+        for event in result["head_late"]["persistent"]:
+            self.assertTrue(event["head_alone_wrong"])
+            self.assertFalse(event["block_alone_wrong"])
         for name, initial in Decoder(cfg, initial_parameters(cfg)).named_parameters():
             self.assertTrue(trained[name].isfinite().all())
             self.assertFalse(torch.equal(initial, trained[name]), name)
