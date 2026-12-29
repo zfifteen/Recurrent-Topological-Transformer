@@ -28,7 +28,9 @@
 
 ### 3. Measure the contribution of each change
 
-The [first trained comparison](trained-routing.md) changed three of 4,240 validation answers when reselecting instead of freezing the routes. Nine of ten seeds gave constant answers even on training. Grouping matched pairs restored both answers on every seed but missed the five-point training criterion. Next, compare true and permuted training labels under that same ordering before expanding the study.
+The [first trained comparison](trained-routing.md) changed three of 4,240 validation answers when reselecting instead of freezing the routes. Nine of ten seeds gave constant answers even on training. Grouping matched pairs restored both answers on every seed but missed the five-point training criterion. On [66 families withheld from fresh training fits](paired-training.md), true labels beat shuffled labels by 0.58 points with three keys and 0.29 with all earlier keys. Both intervals included zero. Neither configuration advances to validation.
+
+[Restricting the answer choices](trained-routing.md#the-apparent-replay-advantage-depends-on-invalid-outputs) removed most of the observed replay deficit on the earlier checkpoints. Next compare two-answer and full-vocabulary training at the same 134 updates with both fits scored on the two valid bytes. Require a learning signal against shuffled labels before scaling depth or testing trained expansion. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 

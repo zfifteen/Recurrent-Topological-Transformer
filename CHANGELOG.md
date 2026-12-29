@@ -1,5 +1,17 @@
 # Research log
 
+## 2026-12-29
+
+### Invalid outputs accounted for most of the replay gap
+
+For #1 and #11 we [replayed donor routes](docs/trained-routing.md#the-apparent-replay-advantage-depends-on-invalid-outputs) while matching the original attention each position gave itself. Adaptive led by 4.36 points. Restricting the same logits to the two valid answers recovered 172 of 334 invalid bytes and cut the gap to 0.08 points. Both 95% intervals included zero. The shared block still showed no reliable reasoning gain.
+
+[True labels versus shuffled labels](docs/paired-training.md) gained 0.79 points after 168 updates on all training prompts. In fresh fits that excluded 66 families, the gain on those families was 0.58 points with three earlier keys and 0.29 with all earlier keys. Neither reached five points. We kept both recipes off validation. Next compare two-answer and 256-byte training on the same 134 updates with a common two-answer readout. The test split stays locked.
+
+For #11 the [pilot simulation](docs/experiments.md#probability-of-advancing-under-the-pilot-model-1-11) detected a five-point shift in 86.59% of draws. Just 43.64% cleared both the detection cutoff and the five-point estimate threshold. This design is exploratory for advancement. We assigned the Linux tiny-training check on [#10](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/10#issuecomment-8186354337).
+
+We started at e6557ea in an isolated worktree on an Apple M1 Max with 32 GiB, macOS 27.2.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. After `python scheduling.py --joint --seed 17 --views 4`, run `python power.py` (a176707) and `python -m rtt_train.paired` (119cad3). Use the original validation checkpoints from `python -m rtt_train.validation` for `python -m rtt_train.replay` (bd17ab4). All 82 tests passed. Metal matched all CPU route masks and 4,240 replay answers on seeds 37 through 46. Energy was unmeasured.
+
 ## 2026-12-28
 
 ### The first trained routing comparison changed three answers in 4,240

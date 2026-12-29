@@ -11,7 +11,7 @@ The Recurrent Topological Transformer (RTT) processes an input several times wit
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-**Current status.** The [shared block](docs/tiny-training.md) memorized two small training batches, each on ten different seeds. On the [first full training run](docs/trained-routing.md), nine of ten seeds answered “no” on every prompt. Adaptive routing scored 49.96% on jointly balanced validation versus 50.00% frozen. Keeping matched pairs together restored both answers on all ten seeds in a training-only follow-up. Energy is unmeasured.
+**Current status.** The [shared block](docs/tiny-training.md) memorized two small training batches, each on ten different seeds. On the [first full training run](docs/trained-routing.md), nine of ten seeds answered “no” on every prompt. Adaptive routing scored 49.96% on jointly balanced validation versus 50.00% frozen. Keeping matched pairs together restored both answers. On [66 families withheld from fresh fits](docs/paired-training.md), neither sparse nor dense attention showed a clear gain from true labels over shuffled labels. Energy is unmeasured.
 
 [Quick start](#quick-start) · [Research highlights](#research-highlights) · [Roadmap](docs/roadmap.md) · [Research log](CHANGELOG.md)
 
@@ -75,7 +75,7 @@ The [lab guide](docs/lab-guide.md) explains the trace fields. To reproduce the s
 
 | Track | Available now | Next milestone |
 | --- | --- | --- |
-| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, family-disjoint scheduling benchmark and [trainable decoder](rtt_train/) | Test whether balanced training batches improve fitting true labels more than shuffled labels. |
+| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, family-disjoint scheduling benchmark and [trainable decoder](rtt_train/) | Compare two-answer training with full-vocabulary training using the same two-answer readout. |
 | **B · [Pretrained models](docs/pretrained.md)** | A [layer scheduler](retrofit.py) that preserves the original layer order for one pass | Verify unchanged outputs on SmolLM2-135M before adding recurrent passes, sparse routing and triangles. Extend the MLX experiments to Qwen2.5 on Apple silicon. |
 | **C · [Hugging Face release](docs/hugging-face.md)** | Release plan and verification criteria. No trained RTT checkpoint has been published. | Publish a modified model with inference code and a test that verifies RTT is active after download. |
 
