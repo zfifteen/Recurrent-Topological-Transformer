@@ -23,12 +23,25 @@ def reorient(rows, seed):
     return result
 
 
+def ordered_conflicts(rows):
+    """Ignore endpoint order only. Keep row order, names, conflict order and metadata."""
+    result = []
+    for row in rows:
+        text = row["text"]
+        pairs = [sorted(text[i:i+2]) for i in range(2, len(text)-1, 2)]
+        result.append(dict(row, text=(text[:2], pairs, text[-1:])))
+    return result
+
+
 def compare(train, validation, seeds=range(17, 22), orientations=range(1801, 1806)):
     seeds = check_inputs(train, validation, seeds)
     orientations = list(orientations)
     if not orientations:
         raise ValueError("Need at least one orientation draw")
+    expected = ordered_conflicts(validation)
     variants = [validation] + [reorient(validation, seed) for seed in orientations]
+    if any(ordered_conflicts(rows) != expected for rows in variants):
+        raise ValueError("Expected only endpoint orientation changes")
     combined = [row for variant in variants for row in variant]
     metrics = Evaluation(train, combined)
     # Apply the same donor permutation separately inside each presentation.

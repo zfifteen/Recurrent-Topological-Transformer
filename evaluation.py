@@ -1,6 +1,5 @@
 """Offline scheduling diagnostics. Only train and validation are needed."""
 from collections import Counter, defaultdict
-from itertools import combinations
 
 import numpy as np
 
@@ -68,15 +67,6 @@ def common_witness(left, right, metrics):
                            for k in np.unique(metrics.squares[mask])},
                 left_correct=int(left["correct"][mask].sum()),
                 right_correct=int(right["correct"][mask].sum()))
-
-
-def deletion_bucket(n, edges, training):
-    """Minimum deletions from this fixed-size graph to training, capped at two."""
-    for d in range(1, min(2, len(edges)) + 1):
-        for keep in combinations(edges, len(edges) - d):
-            if family(n, keep) in training:
-                return str(d)
-    return "no_match_within_two"
 
 
 def balanced_weights(counts, labels):

@@ -2,6 +2,12 @@
 
 ## 2026-12-28
 
+### Keep the same conflicts when reversing their endpoints
+
+For #9 we reproduced four ways the orientation check could accept corrupted rows on 3121425. A different graph, shuffled conflicts, a changed answer and a changed pair ID all passed. We now check the ordered conflicts and metadata against the validated originals before evaluation. The five-draw [presentation report](examples/presentations.json) reproduced byte for byte. The tests now run both the presentation and edit commands. We removed the unused deletion-only diagnostic and kept the two-way one-edit check.
+
+Both seed-17 manifests matched and all 69 tests passed on an Apple M1 Max, macOS 27.2.1 arm64, Python 3.13.0 and NumPy 2.3.5. Next, check a trainable block on mixed lengths.
+
 ### A harder scheduling check and a limit on replay
 
 We followed up on #8. Counting squares and three-edge paths predicted 84.21% of the original validation answers. Even after balancing on squares it scored 68.54%. All 76 validation families were one conflict away from training. Our [new joint benchmark](docs/control-audit.md) matches both counts and prevents single-edge neighbors. That classifier now scores 50% on validation and test. Each has 106 families including ten disconnected cases. Both label solvers agreed on every row and on all 1,100 small graphs.

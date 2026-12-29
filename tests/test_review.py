@@ -1,4 +1,4 @@
-"""Regression tests for issues #5, #6 and #8."""
+"""Regression tests for issues #5, #6, #8 and #9."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -99,9 +100,11 @@ class ContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as data:
             for split, rows in [("train", TRAIN), ("validation", VALID)]:
                 (Path(data) / f"{split}.jsonl").write_text("".join(json.dumps(r)+"\n" for r in rows))
-            for command in ("probe", "routing_comparison", "triangle_audit"):
+            for command in ("probe", "routing_comparison", "triangle_audit",
+                            "presentations", "influence"):
+                args = ["--pilot-only", "--workers", "1"] if command == "influence" else []
                 out = subprocess.check_output([sys.executable, str(root / (command+".py")),
-                                               "--data", data], cwd=data, text=True)
+                                               "--data", data, *args], cwd=data, text=True)
                 self.assertEqual(json.loads(out)["energy"], "unmeasured")
 
 
@@ -149,6 +152,14 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(old["pair"], new["pair"])
         result = stress(TRAIN, VALID, seeds=[17], orientations=[1801])
         self.assertEqual(result["results"]["replay"]["prediction_flip_pct"]["original"], 0)
+
+    def test_orientation_rejects_changes_beyond_endpoint_order(self):
+        for change in (dict(text=VALID[1]["text"]), dict(text="05BCABCDDA?"),
+                       dict(label=0), dict(pair="changed")):
+            altered = [dict(VALID[0], **change), VALID[1]]
+            with self.subTest(change=change), patch("presentations.reorient", return_value=altered):
+                with self.assertRaisesRegex(ValueError, "orientation"):
+                    stress(TRAIN, VALID, seeds=[17], orientations=[1801])
 
     def test_joint_benchmark(self):
         root = Path(__file__).resolve().parents[1]

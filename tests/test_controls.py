@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from evaluation import access, balanced_weights, deletion_bucket, donors
+from evaluation import access, balanced_weights, donors
 from probe import compare, paired_summary, parity_feature, permuted_labels
 import rtt
 import scheduling as s
@@ -112,10 +112,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(w @ ((counts == 1) == y), .5)
         self.assertFalse(balanced_weights(y, y).any())
 
-    def test_deletion_and_parity(self):
-        n, edges = s.parse("04ABBCCDDA?")
-        self.assertEqual(deletion_bucket(n, edges, {s.family(n, edges[:2])}), "2")
-        self.assertEqual(deletion_bucket(n, edges, {s.family(n, edges[1:])}), "1")
+    def test_parity(self):
         self.assertEqual(parity_feature("04ABBCCDDA?"), [0])
         self.assertEqual(parity_feature("07ABCDEFEGFG?"), [1])
 
