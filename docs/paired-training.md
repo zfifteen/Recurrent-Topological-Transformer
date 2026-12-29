@@ -35,3 +35,9 @@ diff -u examples/joint-manifest.json runs/joint/manifest.json
 OPENBLAS_NUM_THREADS=1 python -m rtt_train.paired > runs/paired.json
 diff -u examples/paired-training.json runs/paired.json
 ```
+
+## Does full access suffice? (#11)
+
+The three-key model missed the transfer criterion. Give each query every earlier key (k = 0) and test whether the true-label fit now clears that criterion against its own shuffled control. Each question mark then has direct access to both letters in every conflict on every pass. The dense model also admits more triangle products and removes top-k selection. This changes the available computation. Estimate a label effect within each architecture and make no equal-cost routing claim.
+
+Repeat the same 134-update fits and 33-pair check with that single change. Keep seeds 37 through 46, the exact 1703 targets, access to training rows, order, parameter count, steps, bytes, optimizer, readout, weighting and intervals fixed. Require above 50% jointly balanced, at least five points over shuffled and a positive lower crossed 95% bound. Require all previous sparse scores to reproduce. Budget an additional ten CPU minutes and 4 GiB for 20 dense fits. The outcome informs the next hypothesis on these inspected rows. Keep all other splits out.
