@@ -10,6 +10,95 @@ This is the first **validation** experiment for [#1](https://github.com/zfifteen
 * Predict that adaptive minus frozen jointly balanced accuracy reaches five percentage points with a positive lower crossed 95% bound. Require the adaptive score to exceed 50% and the shuffled-label control too. Use the same 20,000 seed and matched-pair draws as in the power analysis (1701), weighted anew per replicate. Report seed-only and pair-only intervals, missing strata and the replay contrast. Failure leaves the policy unconfirmed. A pass warrants independent confirmation with a locked configuration and fresh seeds. This measures intervention at inference, without retraining a separate frozen-routing model.
 * Budget 20 CPU minutes, one thread and 4 GiB. No topology computation for decisions. Offline edit checks, reference checks, training, control fits and reloads count toward process cost. No energy or latency gain will be inferred.
 
-## Device and cost check planned before checkpoint comparison
+## Revising the routes changed three answers in 4,240 attempts
 
-On the final ten checkpoints compare validation argmax, route masks and logits between CPU float64 and MPS float32 under adaptive selection. Require identical masks at every query and identical answer bytes with maximum absolute logit error at most 0.0001 for equivalence. A failure keeps all numerical claims on the CPU reference. This compares device and precision together. Measure CPU batch latency separately, outside the edit audit. Warm each policy once per checkpoint, alternate order over four paired repetitions, and report median and range across seed means. Include selection and answer argmax for both primary conditions. Budget five minutes and 4 GiB. Energy remains unmeasured.
+The prediction failed. Nine seeds gave the same answer, “no”, on every training and validation prompt. Seed 42 said “yes” twelve times in training and three times in validation. All ten scored exactly 668/1,336 on training. Freezing the routes made all 4,240 validation predictions “no”. The output collapsed even though the model passed the tiny training check.
+
+| Validation condition | Correct | Raw | Square balanced | Joint balanced |
+| --- | ---: | ---: | ---: | ---: |
+| Adaptive | 2,119 | 49.976% | 49.987% | 49.962% |
+| Frozen | 2,120 | 50.000% | 50.000% | 50.000% |
+| Replay | 1,958 | 46.179% | 46.212% | 45.911% |
+| Adaptive with shuffled training labels | 2,125 | 50.118% | 49.633% | 49.701% |
+
+All intervals below are 95% percentile intervals for jointly balanced differences in percentage points. The 424 prompts represent 53 pairs. Of 20,000 pair draws, 16,972 omitted at least one of 14 strata, averaging 1.529 omitted. These intervals condition on a single training set and donor assignment. Replay dependencies are not resampled separately.
+
+| Adaptive minus | Mean | By seed | By pair | Crossed |
+| --- | ---: | ---: | ---: | ---: |
+| Frozen | -0.038 | -0.114 to 0 | -0.122 to +0.045 | -0.227 to +0.060 |
+| Replay | +4.051 | -0.369 to +10.728 | +3.081 to +4.704 | -0.481 to +10.750 |
+
+The narrow primary interval reflects nearly constant answers. The pilot-based power estimate did not anticipate this failure. This run rules out promoting this configuration. It leaves the value of changing routes in a model that learned the task unresolved.
+
+### Why replay scored poorly
+
+A post-run count of the actual 256-way argmax revealed 344 invalid NUL bytes under replay. Seeds 37, 38 and 40 produced 76, 7 and 261 respectively. NUL is byte 0. The valid answers are bytes 48 and 49. No answer was recoded or excluded. Seed 40 alone showed a 31.98-point adaptive advantage over replay. Neither adaptive nor frozen emitted an invalid byte. This comparison gives no evidence that adaptive routing learned to solve scheduling.
+
+### A training-only follow-up for #1
+
+The last batch contained seven “no” labels and one “yes”. Test whether balancing every batch restores learning. Group complete matched training pairs in order of first appearance, keeping the rows of each pair in file order. Two pairs fill each batch of 16 and one fills the last eight. Repeat the two epochs from initialization on seeds 37 through 46. Keep optimizer, 168 updates, all 70,192 input bytes and CPU precision fixed. Record padding changes. Compare against the original final training accuracy on the same rows and count constant predictors. Require a mean paired gain of at least five training points with both answer classes emitted on all ten seeds before trying this order on validation. Report per-seed differences and sample SD. No search. Budget five CPU minutes and 4 GiB. This changes order and within-batch family correlations as well as label balance.
+
+## Device and cost check
+
+The [device check plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/27b39ff27e0c7223898b88d349237c5c83b84bd0) uses all ten final checkpoints. Compare validation argmax, route masks and logits between CPU float64 and MPS float32 under adaptive selection. Require identical masks at every query and identical answer bytes with maximum absolute logit error at most 0.0001 for equivalence. A failure keeps all numerical claims on the CPU reference. This compares device and precision together. Measure CPU batch latency separately, outside the edit audit. Warm each policy once per checkpoint, alternate order over four paired repetitions, and report median and range across seed means. Include selection and answer argmax for both primary conditions. Budget five minutes and 4 GiB. Energy remains unmeasured.
+
+## Checks on the comparison
+
+The joint split contains 334 training and 106 validation families, with four views each. The two sets are disjoint. All ten label permutations keep four answers of each class per pair. On the same 424 validation rows, the [full-input odd-walk readout](../examples/joint-pilot.json) scored 100% and the path and square classifier scored 50%. Both scores reproduced. The positive control supplies the key graph algorithm. Four replay rows receive their matched partner's routes. In 216 rows the donor has the same label.
+
+All three inference conditions use 30,888 non-self links per pass per batch, the same score tensors in size and the same dense triangle computation. State changes affect later scores. Replaying the donor requires first producing adaptive routes. The frozen intervention still runs the selector. It does not measure the deployment cost of skipping selection. No homology is computed.
+
+## Reproduce
+
+Start from a clean checkout on the M1 Max CPU with 32 GiB. This run started at d93aace in a detached worktree on macOS 27.2.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/0144ad0dc531b88ce451d8ae0fd618f45df9702a) preceded the [training run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/12b691234a3fe6c4297580e7b635dd6428878642).
+
+```sh
+python -m pip install -r requirements.txt torch==2.10.0
+python scheduling.py --joint --seed 17 --views 4
+diff -u examples/joint-manifest.json runs/joint/manifest.json
+OPENBLAS_NUM_THREADS=1 python power.py > runs/power.json
+diff -u examples/power.json runs/power.json
+/usr/bin/time -l python -m rtt_train.validation > runs/trained.json
+diff -u examples/trained-routing.json runs/trained.json
+```
+
+The [command](../rtt_train/validation.py) verifies both file hashes and checks the first training batch against NumPy at every depth. It writes the ten final state dictionaries to `runs/trained/`. The [report](../examples/trained-routing.json) gives a correctness bit per validation row in file order for each seed in increasing order. The donor and witness IDs are zero-based row offsets. Shuffled training labels use the first ten columns of the existing 256-draw permutation matrix. Each fit uses a different column. The validation labels stay fixed. No test or larger data enter the fits, parameter choices or accuracy calculations.
+
+For the separate device and latency check run the following after training on a Mac with Metal available.
+
+```sh
+python - <<'PY'
+from statistics import mean, median
+from time import perf_counter
+import torch
+from power import joint_data
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+
+torch.set_num_threads(1)
+texts = [r["text"] for r in joint_data()[1]]
+latency = {False: [], True: []}
+with torch.no_grad():
+    for seed in range(37, 47):
+        cfg = Config(seed=seed)
+        model = Decoder(cfg, initial_parameters(cfg))
+        model.load_state_dict(torch.load(f"runs/trained/{seed}.pt", weights_only=True))
+        logits, trace = model(texts)
+        model(texts, freeze=True)
+        times = {False: [], True: []}
+        for first in (False, True, False, True):
+            for freeze in (first, not first):
+                start = perf_counter()
+                model(texts, freeze=freeze)[0].argmax(1)
+                times[freeze].append(1000 * (perf_counter() - start))
+        for key in times:
+            latency[key].append(mean(times[key]))
+        gpu, steps = model.float().to("mps")(texts)
+        masks = [(a["support"] != b["support"].cpu()).any(2) for a, b in zip(trace, steps)]
+        error = (logits - gpu.cpu()).abs().max().item()
+        flips = (logits.argmax(1) != gpu.cpu().argmax(1)).sum().item()
+        print(seed, [int(m.sum()) for m in masks], error, flips)
+for key, ms in latency.items():
+    print("freeze", key, "median min max (ms)", median(ms), min(ms), max(ms))
+PY
+```

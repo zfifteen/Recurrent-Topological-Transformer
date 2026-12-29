@@ -1,4 +1,4 @@
-"""Regression tests for issues #5, #6, #8 and #9."""
+"""Regression tests for issues #1, #5, #6, #8 and #9."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,8 +11,9 @@ from unittest.mock import patch
 import numpy as np
 
 from evaluation import (Evaluation, access, access_summary, common_witness,
-                        one_edit_labels)
+                        donors, one_edit_labels)
 from influence import measure
+from power import intervals, pair_deltas
 from presentations import compare as stress, reorient
 import probe
 import routing_comparison
@@ -170,6 +171,24 @@ class ExperimentTests(unittest.TestCase):
                 text=True))
             self.assertEqual(report, json.loads((root / "examples/joint-manifest.json").read_text()))
             train = list(map(json.loads, (data / "train.jsonl").read_text().splitlines()))
+            validation = list(map(json.loads, (data / "validation.jsonl").read_text().splitlines()))
+            trained = json.loads((root / "examples/trained-routing.json").read_text())
+            metrics = Evaluation(train, validation)
+            self.assertEqual(trained["donors"], donors(validation))
+            hits = {}
+            for mode, scores in trained["scores"].items():
+                hits[mode] = np.array([list(map(int, row)) for row in scores["correct_bits"]])
+                self.assertEqual(hits[mode].shape, (10, 424))
+                self.assertTrue(np.isin(hits[mode], [0, 1]).all())
+                values = 100 * (hits[mode] @ metrics.joint_weights)
+                np.testing.assert_allclose(values, scores["by_seed_pct"], atol=0.00051)
+                self.assertAlmostEqual(values.mean(), scores["joint_balanced_pct"], delta=0.00051)
+            for mode in ("frozen", "replay"):
+                delta = hits["adaptive"] - hits[mode]
+                stats = intervals(*pair_deltas(delta, validation, metrics))
+                self.assertEqual(stats, trained["adaptive_minus"][mode])
+                self.assertAlmostEqual(stats["mean_pp"], 100 * (delta @ metrics.joint_weights).mean(),
+                                       delta=0.00051)
             for split in ("validation", "test", "larger"):
                 rows = list(map(json.loads, (data / (split + ".jsonl")).read_text().splitlines()))
                 metrics = Evaluation(train, rows)
