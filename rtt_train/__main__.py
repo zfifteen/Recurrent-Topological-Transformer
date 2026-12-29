@@ -41,14 +41,33 @@ def verify(model, texts):
 
 def fit(model, texts, targets):
     optimizer = torch.optim.Adam(model.parameters(), lr=0.005)
-    for _ in range(120):
+    counts = []
+    late = dict(regressions=0, prevented=0, keep_wins=0, keep_losses=0)
+    for update in range(1, 121):
         optimizer.zero_grad()
-        logits, _ = model(texts)
+        logits, steps = model(texts)
+        before = logits.argmax(1) == targets
+        counts.append(int(before.sum()))
         loss = cross_entropy(logits, targets)
         loss.backward()
         optimizer.step()
-    with torch.no_grad():
-        return model(texts)[0]
+        if update > 100:
+            # Same new parameters, different selection time. Neither affects training.
+            with torch.no_grad():
+                masks = [s["support"] for s in steps]
+                kept, _ = model(texts, replay=masks)
+                fresh, _ = model(texts)
+                if not model.q.requires_grad and not torch.equal(kept, fresh):
+                    raise AssertionError("Projection-only training changed routes")
+                keep = kept.argmax(1) == targets
+                change = fresh.argmax(1) == targets
+                late["regressions"] += int((before & ~change).sum())
+                late["prevented"] += int((before & ~change & keep).sum())
+                late["keep_wins"] += int((keep & ~change).sum())
+                late["keep_losses"] += int((~keep & change).sum())
+    counts.append(int(change.sum()))
+    late["first_perfect"] = counts.index(len(texts)) if len(texts) in counts else None
+    return fresh, late
 
 
 def edits(texts, pos):
@@ -108,7 +127,7 @@ def experiment(cfg, texts, targets, ids, checkpoint):
     model = Decoder(cfg, initial_parameters(cfg))
     verify(model, texts)
     before, initial = audit(model, texts, targets, ids)
-    logits = fit(model, texts, targets)
+    logits, late = fit(model, texts, targets)
     torch.save(dict(config=asdict(cfg), state=model.state_dict()), checkpoint)
     saved = torch.load(checkpoint, weights_only=True)
     config = Config(**saved["config"])
@@ -120,8 +139,8 @@ def experiment(cfg, texts, targets, ids, checkpoint):
     after, final = audit(restored, texts, targets, ids)
     control = Decoder(cfg, initial_parameters(cfg)).requires_grad_(False)
     control.head.requires_grad_(True)
-    head = fit(control, texts, targets)
-    return dict(seed=cfg.seed, before=before, after=after,
+    head, head_late = fit(control, texts, targets)
+    return dict(seed=cfg.seed, before=before, after=after, late=late, head_late=head_late,
                 replaced_since_init=round((initial & ~final).sum().item()/initial.sum().item(), 6),
                 head_correct=int((head.argmax(1) == targets).sum()),
                 head_loss=round(cross_entropy(head, targets).item(), 6),
