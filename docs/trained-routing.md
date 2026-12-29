@@ -213,3 +213,11 @@ for seed in range(37, 47):
 print("paired points", mean(differences), stdev(differences))
 PY
 ```
+
+## Plan for the replay discrepancy (#1, #11)
+
+On the ten existing file-order checkpoints, test whether matching attention to self removes the loss under donor replay. The examiner reported a residual gap. Treat this as exploratory on the same validation prompts. Keep all trained weights, masks from the original same-length donors, steps, key counts and gain fixed. Use the recipient's adaptive diagonal at **each** pass and position and distribute the remainder by recipient scores over the donor keys. Require exact diagonal equality and unchanged donor paths. Check the NumPy rule on mixed lengths to absolute state tolerance 1e-10. Keep the donor fixed during edits and recompute the recipient's diagonal for the edited input. Measure edit sensitivity before and after fitting. Those diagonals convey input information.
+
+Reproduce the original adaptive and replay correctness bits for seeds 37 through 46, including all invalid answers. Compare adaptive with mass-matched replay by unrestricted jointly balanced accuracy. Use the same paired intervals, five-point target and positive crossed lower bound. Report invalid counts. As a secondary diagnostic restrict the same logits to bytes 48 and 49 in all three conditions and repeat both replay contrasts. Count how many former errors this recovers. If the gap drops below one point in magnitude under restricted scoring, treat invalid outputs as the main numerical contributor to that observed gap. A small estimate alone establishes no equivalence. No retraining, model selection or test scoring.
+
+Reuse the [CPU reproduction](#reproduce) checkpoints. Budget ten CPU minutes, one thread and 4 GiB. The extra adaptive forward pass rules out an equal-cost interpretation. Separately repeat the previous Metal check for mass replay, requiring identical adaptive supports and unrestricted outputs and maximum absolute logit error at most 0.0001 against CPU float64. Budget two minutes and 4 GiB. Energy unmeasured.
