@@ -1,0 +1,95 @@
+"""Plan the trained routing comparison from the joint validation pilot (#1)."""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+
+from evaluation import Evaluation
+from probe import evaluate
+from reporting import ENERGY
+from rtt import Config
+
+
+DRAWS = 20_000
+
+
+def balanced_draws(delta, groups, seeds, pairs):
+    """One row per draw. Reweight the sampled pairs within each represented group."""
+    group = groups[pairs]
+    row = np.arange(len(pairs))[:, None]
+    counts = np.zeros((len(pairs), groups.max() + 1), dtype=int)
+    np.add.at(counts, (row, group), 1)
+    present = (counts > 0).sum(1)
+    values = delta[seeds[:, :, None], pairs[:, None, :]].mean(1)
+    scores = (values / counts[row, group]).sum(1) / present
+    return scores, counts.shape[1] - present
+
+
+def pilot():
+    manifest = json.loads(Path("examples/joint-manifest.json").read_text())
+    saved = json.loads(Path("examples/joint-pilot.json").read_text())
+    data = []
+    for split in ("train", "validation"):
+        raw = Path(f"runs/joint/{split}.jsonl").read_bytes()
+        if sha256(raw).hexdigest() != manifest["jsonl_sha256"][split]:
+            raise ValueError(f"Expected pinned joint {split} file")
+        data.append(list(map(json.loads, raw.splitlines())))
+    train, validation = data
+    metrics = Evaluation(train, validation)
+    expected = [r for r in saved["correct"] if r["gain"] == 1]
+    outcomes = {}
+    for mode in ("adaptive", "frozen"):
+        correct = np.stack([evaluate(train, validation, Config(seed=seed), metrics,
+                                     mode=mode)["correct"] for seed in range(17, 22)])
+        np.testing.assert_array_equal(correct.sum(1), [r[mode + "_state"] for r in expected])
+        if metrics.score(correct)["joint_balanced_pct"] != saved["by_gain"]["1"][mode]["joint_balanced_pct"]:
+            raise AssertionError("Joint pilot score changed")
+        outcomes[mode] = correct
+    delta = 100 * (outcomes["adaptive"] - outcomes["frozen"])
+    # The pinned joint pairs contain four views of each class in one joint stratum.
+    ids = np.argsort([r["pair"] for r in validation]).reshape(53, 8)
+    features = metrics.validation_local[ids]
+    if (features != features[:, :1]).any() or (metrics.y[ids].sum(1) != 4).any():
+        raise AssertionError("Expected complete, jointly matched pairs")
+    _, groups = np.unique(features[:, 0], axis=0, return_inverse=True)
+    return delta[:, ids].mean(2), groups
+
+
+def main():
+    delta, groups = pilot()
+    n, m = delta.shape
+    seeds, pairs = np.arange(n)[None, :], np.arange(m)[None, :]
+    estimate = balanced_draws(delta, groups, seeds, pairs)[0].item()
+    rng = np.random.default_rng(1701)
+    s = rng.integers(n, size=(DRAWS, n))
+    p = rng.integers(m, size=(DRAWS, m))
+
+    def interval(rows, cols):
+        scores, _ = balanced_draws(delta, groups, rows, cols)
+        return np.quantile(scores, [0.025, 0.975]).round(3).tolist()
+
+    def simulate(seed):
+        rng = np.random.default_rng(seed)
+        scores, missing = balanced_draws(delta, groups, rng.integers(n, size=(DRAWS, 10)),
+                                        rng.integers(m, size=(DRAWS, m)))
+        return scores - estimate, missing
+
+    calibration, _ = simulate(1704)
+    cutoff = np.quantile(abs(calibration), 0.95)
+    noise, missing = simulate(1705)
+    power = (noise + 5 > cutoff).mean()
+    mde = next(i / 10 for i in range(1, 1001) if (noise + i / 10 > cutoff).mean() >= 0.8)
+    print(json.dumps(dict(
+        energy=ENERGY, draws=DRAWS, pairs=m, pairs_per_stratum=np.bincount(groups).tolist(),
+        pilot_by_seed_pp=balanced_draws(delta, groups, seeds.T, pairs)[0].round(3).tolist(),
+        pilot_pp=round(estimate, 3), seed_ci95_pp=interval(s, pairs),
+        pair_ci95_pp=interval(seeds, p), crossed_ci95_pp=interval(s, p),
+        planned_seeds=10, missing_strata_mean=round(missing.mean(), 3),
+        draws_missing_any=int((missing > 0).sum()), cutoff_pp=round(cutoff, 3),
+        null_rejection=float((abs(noise) > cutoff).mean()), target_pp=5, power=float(power),
+        power_mc_se=round(np.sqrt(power * (1 - power) / DRAWS), 5), mde80_pp=mde), indent=2))
+
+
+if __name__ == "__main__":
+    main()

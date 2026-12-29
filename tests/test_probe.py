@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 
 from probe import paired_summary, readout
+from power import balanced_draws
 from rtt import Config, run
 
 
@@ -28,6 +29,21 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(summary["mean_pp"], 0)
         self.assertEqual(summary["seed_ci95_pp"], [0, 0])
         self.assertEqual(summary["family_ci95_pp"], [-100, 100])
+
+    def test_joint_draws_reweight_duplicates_and_missing_groups(self):
+        # The first two pairs share half the weight. The last has half to itself.
+        delta = np.array([[0, 30, 90], [60, 30, -30]])
+        groups = np.array([0, 0, 1])
+        seeds = np.array([[0], [1]])
+        pairs = np.array([[0, 1, 2]])
+        scores, missing = balanced_draws(delta, groups, seeds, pairs)
+        np.testing.assert_allclose(scores, [52.5, 7.5])
+        np.testing.assert_array_equal(missing, [0])
+        # In the second draw the singleton group disappears and pair one repeats.
+        pairs = np.array([[0, 1, 2], [1, 1, 0], [2, 2, 2]])
+        scores, missing = balanced_draws(delta, groups, np.array([[0, 0], [0, 0], [0, 1]]), pairs)
+        np.testing.assert_allclose(scores, [52.5, 20, 30])
+        np.testing.assert_array_equal(missing, [0, 1, 1])
 
     def test_readout_handles_constant_columns_and_unseen_extremes(self):
         x = np.array([[0, 0], [1, 0], [2, 0], [3, 0]])
