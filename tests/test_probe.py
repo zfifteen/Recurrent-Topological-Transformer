@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from probe import paired_summary, readout
+from probe import paired_summary, permutation_band, readout
 from power import balanced_draws, shift_rates
 from rtt import Config, run
 
@@ -44,6 +44,14 @@ class ProbeTests(unittest.TestCase):
         scores, missing = balanced_draws(delta, groups, np.array([[0, 0], [0, 0], [0, 1]]), pairs)
         np.testing.assert_allclose(scores, [52.5, 20, 30])
         np.testing.assert_array_equal(missing, [0, 1, 1])
+
+    def test_permutation_endpoint_rounds_after_exact_interpolation(self):
+        # The lower quantile lies 3/8 of the way from 531 to 533 hits out of 1200.
+        hits = np.zeros((256, 1, 1200), dtype=bool)
+        hits[:7, :, :531] = True
+        hits[7:, :, :533] = True
+        self.assertEqual(permutation_band(hits, [slice(None)]), [44.312, 44.417])
+        self.assertIsNone(permutation_band(hits, []))
 
     def test_power_requires_detection_and_a_five_point_estimate(self):
         # At a five-point shift, estimates are 3, 4, 5, 6 and 7.

@@ -79,6 +79,15 @@ def balanced_cells(counts, labels):
                 yield group & (labels == y)
 
 
+def cell_accuracy(correct, cells):
+    """Equal cell weights, retaining exact counts through any later interpolation."""
+    rates = []
+    for mask in cells:
+        hits = correct[:, mask]
+        rates.append(Fraction(hits.sum().item()) / hits.size)
+    return sum(rates) / len(rates) if rates else None
+
+
 def balanced_weights(counts, labels):
     """Equal weight per mixed square count, then equal weight per class."""
     weights = np.zeros(len(counts))
@@ -147,11 +156,8 @@ class Evaluation:
 
         def weighted(counts):
             # Preserve half-way cases such as 50.3125% across BLAS implementations.
-            rates = []
-            for mask in balanced_cells(counts, self.y):
-                hits = correct[:, mask]
-                rates.append(Fraction(hits.sum().item()) / hits.size)
-            return float(round(100 * sum(rates) / len(rates), 3)) if rates else None
+            rate = cell_accuracy(correct, balanced_cells(counts, self.y))
+            return float(round(100 * rate, 3)) if rate is not None else None
 
         return dict(raw_pct=round(float(correct.mean()) * 100, 3),
                     cycle4_balanced_pct=weighted(self.squares),

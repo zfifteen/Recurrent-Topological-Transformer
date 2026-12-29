@@ -1,11 +1,13 @@
 """Exploratory frozen-weight routing comparison using train and validation only."""
 import argparse
+from fractions import Fraction
 import json
 from pathlib import Path
 
 import numpy as np
 
-from evaluation import Evaluation, access, access_summary, common_witness, donors
+from evaluation import (Evaluation, access, access_summary, balanced_cells,
+                        cell_accuracy, common_witness, donors)
 from reporting import ENERGY
 from rtt import Config, run
 from scheduling import family, feasible, parse
@@ -171,6 +173,16 @@ def paired_summary(deltas, validation):
     return report
 
 
+def permutation_band(draws, cells):
+    """Interpolate the 2.5 and 97.5 percentiles before rounding either endpoint."""
+    cells = list(cells)
+    if not cells:
+        return None
+    rates = [cell_accuracy(draw, cells) for draw in draws]
+    bounds = np.quantile(rates, [Fraction(1, 40), Fraction(39, 40)])
+    return [float(round(100 * rate, 3)) for rate in bounds]
+
+
 def summarize(runs, metrics):
     correct = np.stack([r["correct"] for r in runs])
     record = metrics.score(correct)
@@ -185,14 +197,11 @@ def summarize(runs, metrics):
     if "loops" in runs[0]:
         record["loops"] = metrics.score([r["loops"] for r in runs])
     if "null" in runs[0]:
-        null = np.mean([r["null"] for r in runs], axis=0)
-        def band(v):
-            return np.round(100 * np.quantile(v, [0.025, 0.975]), 3).tolist()
-        record["permutation_null"] = dict(draws=len(null), raw_pct=band(null.mean(axis=1)),
-                                           cycle4_balanced_pct=band(null @ metrics.weights)
-                                           if metrics.weights.any() else None,
-                                           joint_balanced_pct=band(null @ metrics.joint_weights)
-                                           if metrics.joint_weights.any() else None)
+        null = np.stack([r["null"] for r in runs], axis=1)  # draw, seed, prompt
+        record["permutation_null"] = dict(
+            draws=len(null), raw_pct=permutation_band(null, [slice(None)]),
+            cycle4_balanced_pct=permutation_band(null, balanced_cells(metrics.squares, metrics.y)),
+            joint_balanced_pct=permutation_band(null, balanced_cells(metrics.joint, metrics.y)))
     return record
 
 
