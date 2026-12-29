@@ -22,11 +22,13 @@
 
 ### 2. Train a minimal model
 
-**In progress.** The [trainable decoder](tiny-training.md) imports NumPy parameters, batches mixed lengths, projects onto 256 bytes and reloads its checkpoints exactly. The prefix and reference checks passed. Eight of ten seeds fit all 16 training rows at the final update. Keeping the previous routes prevented four of 27 late regressions. Next, separate the effects of updating the block and the output projection on the remaining 23.
+**Complete on the CPU reference.** The [trainable decoder](tiny-training.md) matched NumPy, passed the prefix and padding tests and reproduced all checkpoint logits. With decreasing Adam steps, every seed fit all 16 prompts in each of two disjoint training batches. The constant rate missed two first-batch fits and tied on the repeat.
 
 **Exit test.** The port reproduces the reference masks and states within a documented tolerance, overfits a tiny dataset, and passes the prefix test with padding and mixed lengths.
 
 ### 3. Measure the contribution of each change
+
+The [first trained comparison](trained-routing.md) changed three of 4,240 validation answers when reselecting instead of freezing the routes. Nine of ten seeds gave constant answers even on training. Grouping matched pairs restored both answers on every seed but missed the five-point training criterion. Next, compare true and permuted training labels under that same ordering before expanding the study.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 

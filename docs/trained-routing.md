@@ -34,9 +34,43 @@ The narrow primary interval reflects nearly constant answers. The pilot-based po
 
 A post-run count of the actual 256-way argmax revealed 344 invalid NUL bytes under replay. Seeds 37, 38 and 40 produced 76, 7 and 261 respectively. NUL is byte 0. The valid answers are bytes 48 and 49. No answer was recoded or excluded. Seed 40 alone showed a 31.98-point adaptive advantage over replay. Neither adaptive nor frozen emitted an invalid byte. This comparison gives no evidence that adaptive routing learned to solve scheduling.
 
+### What changed inside the decoder
+
+Changing routes reached more constraints than freezing. A complete path requires both endpoints to reach the question mark. The edit test changes one letter at a time and counts constraints where each separate change affects that state. Turnover measures selected links lost between successive passes. Self is the last query's attention to itself at pass four. Odd counts infeasible prompts with a visible odd cycle out of 2,120 prompt and seed observations.
+
+| Stage | Policy | Path | Edit | Off-path changes | Turnover | Self | Odd |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Initial | Adaptive | 47.87% | 67.33% | 15,006/36,282 | 24.91% | 12.82% | 47 |
+| Initial | Frozen | 30.90% | 45.56% | 13,216/53,163 | 0% | 21.18% | 6 |
+| Initial | Replay | 47.87% | 47.87% | 0/36,282 | 24.91% | 25.98% | 46 |
+| Fitted | Adaptive | 38.62% | 59.11% | 16,696/44,045 | 27.01% | 4.98% | 41 |
+| Fitted | Frozen | 25.10% | 40.20% | 14,905/57,771 | 0% | 12.64% | 2 |
+| Fitted | Replay | 38.62% | 38.62% | 0/44,045 | 27.01% | 19.13% | 38 |
+
+Initially adaptive shared three odd-cycle cases with frozen and five with replay. All initial outputs tied at byte zero. After training adaptive shared none with frozen and six with replay. Adaptive answered all six correctly and replay four. A predictor that always says “no” also gets all six right. Replay matched mean path coverage exactly but differed on edit sensitivity and attention to self.
+
 ### A training-only follow-up for #1
 
 The last batch contained seven “no” labels and one “yes”. Test whether balancing every batch restores learning. Group complete matched training pairs in order of first appearance, keeping the rows of each pair in file order. Two pairs fill each batch of 16 and one fills the last eight. Repeat the two epochs from initialization on seeds 37 through 46. Keep optimizer, 168 updates, all 70,192 input bytes and CPU precision fixed. Record padding changes. Compare against the original final training accuracy on the same rows and count constant predictors. Require a mean paired gain of at least five training points with both answer classes emitted on all ten seeds before trying this order on validation. Report per-seed differences and sample SD. No search. Budget five CPU minutes and 4 GiB. This changes order and within-batch family correlations as well as label balance.
+
+**Balancing the batches restored both answers on all ten seeds.** All ten improved on 668/1,336. The new mean training accuracy was 52.55%, a paired gain of 2.55 percentage points (sample SD 1.55). This misses the five-point criterion. We did not evaluate this ordering on validation. Training scores cannot distinguish learning graph structure from fitting the particular labels.
+
+| Seed | Correct of 1,336 | Predicted no | Predicted yes |
+| ---: | ---: | ---: | ---: |
+| 37 | 706 | 300 | 1,036 |
+| 38 | 729 | 749 | 587 |
+| 39 | 723 | 617 | 719 |
+| 40 | 696 | 786 | 550 |
+| 41 | 720 | 648 | 688 |
+| 42 | 713 | 981 | 355 |
+| 43 | 669 | 373 | 963 |
+| 44 | 671 | 175 | 1,161 |
+| 45 | 703 | 643 | 693 |
+| 46 | 691 | 933 | 403 |
+
+The [repeat](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/168ea3b9f57b1a9503e33d4098b1dc82930cbacb) used 1,312 padding positions per fit versus 1,952 originally. Shorter padded batches reduce dense work. The ten fits and prediction counts took 31.52 seconds and 393 MiB. No learning rate, seed or checkpoint search.
+
+**Next.** Repeat pair-ordered training with the same one-per-seed within-pair label flips. Keep both arms at 168 updates. This tests whether true labels are easier to fit than shuffled labels once both answers appear. Require a positive paired interval and a five-point mean training advantage over shuffled labels before spending a validation comparison on this approach. Keep the test split locked.
 
 ## Device and cost check
 
@@ -46,7 +80,11 @@ The [device check plan](https://github.com/zfifteen/Recurrent-Topological-Transf
 
 The joint split contains 334 training and 106 validation families, with four views each. The two sets are disjoint. All ten label permutations keep four answers of each class per pair. On the same 424 validation rows, the [full-input odd-walk readout](../examples/joint-pilot.json) scored 100% and the path and square classifier scored 50%. Both scores reproduced. The positive control supplies the key graph algorithm. Four replay rows receive their matched partner's routes. In 216 rows the donor has the same label.
 
-All three inference conditions use 30,888 non-self links per pass per batch, the same score tensors in size and the same dense triangle computation. State changes affect later scores. Replaying the donor requires first producing adaptive routes. The frozen intervention still runs the selector. It does not measure the deployment cost of skipping selection. No homology is computed.
+All three inference conditions use 30,888 non-self links per pass per batch, equal-sized score tensors and the same dense triangle computation. State changes affect later scores. Replaying the donor requires first producing adaptive routes. The frozen intervention still runs the selector. It does not measure the deployment cost of skipping selection. No homology is computed.
+
+The CPU training command took 262.04 seconds and 845 MiB peak resident memory, including both sets of ten fits, diagnostics and checkpoint I/O. Other verification work overlapped part of that run. All ten reloads reproduced the logits. A separate read of the saved checkpoints reproduced all 12,720 validation correctness bits for adaptive, frozen and replay. Retraining seed 37 reproduced every parameter and both original and shuffled validation scores.
+
+Metal passed. All 445,760 real query masks and all 4,240 answers matched. The largest absolute logit difference was 2.16e-6 or less. In a separate run, median CPU time for one 424-prompt batch was 134.08 ms adaptive (seed means 133.59 to 134.79) and 133.97 ms frozen (132.80 to 134.68). The check took 16.21 seconds with 604 MiB peak resident memory. These timings measure this dense implementation. They exclude edits, topology and donor production. Energy and joules per correct answer were unmeasured because `powermetrics` required superuser access.
 
 ## Reproduce
 

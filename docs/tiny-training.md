@@ -73,13 +73,11 @@ diff -u examples/joint-manifest.json runs/joint/manifest.json
 diff -u examples/tiny-training.json runs/tiny.json
 ```
 
-The [command](../rtt_train/__main__.py) verifies the training file digest, then selects `train-0000` and `train-0061`. The batch contains 25- and 27-byte rows. The command replaces the ten local checkpoints under `runs/tiny/`. Each stores the config and model parameters. Each reload reproduced all 256 logits exactly. The expected report contains `"passed": false` because the final fit missed the criterion. Small backend differences near a selection boundary can alter subsequent training.
+The [command](../rtt_train/__main__.py) verifies the training file digest. It runs both batches below and replaces 40 local checkpoints under `runs/tiny/`. Each stores the config and model parameters. The batch lengths are 25 and 27 bytes. Each reload reproduced all 256 logits exactly. The top-level `passed` is false for the original constant rate. The second batch is under `repeat`. Both `taper_passed` fields are true. Small backend differences near a selection boundary can alter subsequent training.
 
 All 640 pre-update prompt, depth and seed comparisons matched NumPy's supports. The largest absolute state error was 3.55e-15. The separate float32 Metal check passed on the four mixed-length test strings. It does not validate full training on Metal. The CPU command took 32.93 seconds and 330 MiB peak resident memory for the first fit. The follow-up took 37.79 seconds and 335 MiB including reference checks, both fits, checkpoint I/O, edits and interventions. A second combined run reproduced the JSON byte for byte in 39.40 seconds. These are whole process measurements with no separate inference timing. Energy and joules per correct answer are unmeasured because the local power meter required superuser access.
 
 The two-row regression fixture also lost a previously perfect fit on seed 17, ending at 1/2. Its test verifies the final score against the reloaded checkpoint and checks every parameter group for updates. The 16-row criterion remains unchanged.
-
-**Next test.** For the same late updates and fixed pre-update masks, cross the old and new recurrent weights with the old and new projection. Count how often changing each alone loses an answer and how often both changes are necessary. This separates two candidate causes for the 23 regressions that preserving the masks left unresolved. Keep the data split untouched for the powered comparison in #1.
 
 ## Plan for separating late errors in #1
 
@@ -87,7 +85,7 @@ Starting from d93aace, repeat the entire fixed CPU check above. For each regress
 
 Predict that in more than half of these events, changing the block alone loses the answer and changing the projection alone preserves it. Record both single changes for every qualifying row and update, including cases where either change suffices or both are necessary. In projection-only training, only the projection change should cause any losses. Require all previous scores and checkpoint tensors to reproduce. Do not change optimization. Preserve the same ten seeds, updates 101 through 120, 15 CPU minutes and 4 GiB. Report seed counts and variation across seeds. Repeated losses on one prompt are dependent. No held-out scores or search.
 
-## Seven of 23 persistent losses required the block change alone
+## Seven of 23 persistent losses followed the block change alone
 
 The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/2079d4c796af002a54ca102236d860c5e44c59e7) predicted a majority. It failed. With pre-update masks fixed throughout, these are the effects of applying the two parts of the actual Adam update separately. Each counted answer was correct before, wrong after and also wrong after normal reselection.
 
@@ -119,4 +117,4 @@ Proceed with the [planned repeat](https://github.com/zfifteen/Recurrent-Topologi
 | 17 through 26 | train-0000, train-0061 | 157/160 | 160/160 | 27 | 1 |
 | 27 through 36 | train-0001, train-0062 | 160/160 | 160/160 | 0 | 0 |
 
-The combined CPU command started from d93aace on the same M1 Max, macOS 27.2.1 arm64, CPython 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. It took 104.95 seconds and 340 MiB peak resident memory. All 40 full-model checkpoint reloads passed. Each arm ran 20 fits, plus 20 projection controls. The second batch used different training families, each with all four views. These are 32 distinct training prompts. No held-out graph was scored here. Energy was unmeasured.
+The combined CPU command ran at e63e3ef after starting from d93aace on the same M1 Max, macOS 27.2.1 arm64, CPython 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. It took 104.95 seconds and 340 MiB peak resident memory. All 40 full-model checkpoint reloads passed. A second run took 106.22 seconds and reproduced the JSON byte for byte and every parameter exactly. We ran 20 fits per schedule and 20 projection controls in total. The second batch used different training families, each with all four views. These are 32 distinct training prompts. No held-out graph was scored here. Energy was unmeasured.

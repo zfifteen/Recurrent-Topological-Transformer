@@ -2,6 +2,16 @@
 
 ## 2026-12-28
 
+### The first trained routing comparison changed three answers in 4,240
+
+For #1 we [trained the recurrent block](docs/trained-routing.md) on 1,336 prompts for two epochs. Nine of ten seeds answered “no” on every training and validation prompt. Adaptive routing scored 49.962% on jointly balanced validation against 50.000% with the first routes held fixed. The crossed 95% interval for the difference ran from -0.227 to +0.060 percentage points. The five-point target failed. Donor replay produced 344 invalid answer bytes. The [power estimate](docs/experiments.md#first-trained-routing-comparison-and-power-plan-1) used frozen random features and did not anticipate constant answers. Test and larger families stayed out of model evaluation.
+
+Keeping matched pairs together in every training batch restored both answers on all ten seeds. Training accuracy rose from 50% to 52.55%, short of the planned five-point increase. Padding fell by 640 positions per fit. We did not try that order on validation. Next, compare true and shuffled training labels in the same balanced batches to check whether the model fits real labels more readily.
+
+Earlier in this run, changing only the block explained seven of 23 late errors that persisted when routes stayed fixed. [Decreasing the learning rate](docs/tiny-training.md) fit 160/160 training answers on seeds 17 through 26, up from 157. Both rates reached 160/160 on new training pairs and seeds 27 through 36. This completes the tiny training check.
+
+We started at d93aace in a clean detached worktree on an Apple M1 Max with 32 GiB, macOS 27.2.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. After `python scheduling.py --joint --seed 17 --views 4`, run `python -m rtt_train` (e63e3ef), `python power.py` and `python -m rtt_train.validation` (12b6912, seeds 37 through 46). The [paired-batch repeat](docs/trained-routing.md#inspect-answer-bytes-and-repeat-the-balanced-batch-test) ran at 168ea3b. All 78 tests passed. Metal float32 matched every CPU float64 route mask and answer on the trained validation checkpoints. Energy was unmeasured.
+
 ### A trainable block fits all 16 prompts on eight of ten seeds
 
 We trained the shared block for the first time (#1, #2, #6). Before training, all 640 routes matched NumPy across prompts, passes and seeds. The largest state difference was 3.55e-15. The separate Metal check passed on mixed lengths. All 75 tests passed.
