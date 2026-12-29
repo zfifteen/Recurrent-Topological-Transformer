@@ -102,3 +102,76 @@ for key, ms in latency.items():
     print("freeze", key, "median min max (ms)", median(ms), min(ms), max(ms))
 PY
 ```
+
+### Inspect answer bytes and repeat the balanced-batch test
+
+Count the unrestricted predictions on the original checkpoints. Each row gives counts on training and then adaptive, frozen and replayed validation.
+
+```sh
+python - <<'PY'
+from collections import Counter
+import torch
+from evaluation import donors
+from power import joint_data
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+
+torch.set_num_threads(1)
+rows, validation = joint_data()
+texts = [r["text"] for r in rows]
+valid = [r["text"] for r in validation]
+ids = donors(validation)
+with torch.no_grad():
+    for seed in range(37, 47):
+        cfg = Config(seed=seed)
+        model = Decoder(cfg, initial_parameters(cfg))
+        model.load_state_dict(torch.load(f"runs/trained/{seed}.pt", weights_only=True))
+        fitted = torch.cat([model(texts[i:i+16])[0] for i in range(0, len(texts), 16)])
+        adaptive, trace = model(valid)
+        replay = [t["support"][ids] for t in trace]
+        frozen = model(valid, freeze=True)[0]
+        donor = model(valid, replay=replay)[0]
+        print(seed, [Counter(x.argmax(1).tolist()) for x in (fitted, adaptive, frozen, donor)])
+PY
+```
+
+Run the [training-only follow-up](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/b474177b1479bb13a1366861ea62533f416b962d). The four columns are seed, correct, “no” and “yes”.
+
+```sh
+python - <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+from statistics import mean, stdev
+import torch
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+from rtt_train.validation import train
+
+torch.set_num_threads(1)
+raw = Path("runs/joint/train.jsonl").read_bytes()
+manifest = json.loads(Path("examples/joint-manifest.json").read_text())
+assert sha256(raw).hexdigest() == manifest["jsonl_sha256"]["train"]
+pairs = {}
+for row in map(json.loads, raw.splitlines()):
+    pairs.setdefault(row["pair"], []).append(row)
+rows = [r for pair in pairs.values() for r in pair]
+texts = [r["text"] for r in rows]
+y = torch.tensor([ord(str(r["label"])) for r in rows])
+batches = range(0, len(texts), 16)
+assert all((y[i:i+16] == 49).sum() * 2 == len(y[i:i+16]) for i in batches)
+print("padding", 2 * sum(max(map(len, texts[i:i+16])) * len(texts[i:i+16])
+                         - sum(map(len, texts[i:i+16])) for i in batches))
+differences = []
+for seed in range(37, 47):
+    cfg = Config(seed=seed)
+    model = Decoder(cfg, initial_parameters(cfg))
+    correct = train(model, texts, y)
+    with torch.no_grad():
+        pred = torch.cat([model(texts[i:i+16])[0].argmax(1) for i in batches])
+    assert correct == int((pred == y).sum())
+    print(seed, correct, int((pred == 48).sum()), int((pred == 49).sum()))
+    differences.append(100 * (correct - 668) / len(texts))
+print("paired points", mean(differences), stdev(differences))
+PY
+```
