@@ -1,6 +1,8 @@
 """Equivalence and gradient checks for the optional PyTorch decoder."""
 from dataclasses import replace
 from importlib.util import find_spec
+from pathlib import Path
+import tempfile
 import unittest
 
 import numpy as np
@@ -10,8 +12,10 @@ if find_spec("torch") is None:
 
 import torch
 
+from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
+from rtt_train.__main__ import experiment
 
 
 TEXTS = ["A", "A\0é?", "A\0é?BCDEF", "09FIFAEBHEEDDIEAAGCIGI?"]
@@ -77,6 +81,38 @@ class DecoderTests(unittest.TestCase):
         selected = t["support"]
         self.assertTrue(grad[selected].abs().gt(0).all())
         self.assertFalse(grad[~(selected | torch.eye(9, dtype=torch.bool))].any())
+
+    def test_training_checkpoint_and_edit_counts(self):
+        cfg = Config()
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"]
+        targets = torch.tensor([ord("1"), ord("0")])
+        reference = [[s["support"] for s in run(t, cfg, capture=True)[1]] for t in texts]
+        expected = [measure(t, cfg, donor, policies=False)
+                    for t, donor in zip(texts, reversed(reference))]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "model.pt"
+            result = experiment(cfg, texts, targets, [1, 0], path)
+            trained = torch.load(path, weights_only=True)["state"]
+        for mode, record in result["before"].items():
+            for key, value in summary(np.array([e[mode] for e in expected])).items():
+                self.assertEqual(record[key], value)
+        # Optimization can lose a previously correct prediction. Check the final
+        # score against the checkpoint, independent of when accuracy peaked.
+        restored = Decoder(cfg, initial_parameters(cfg))
+        restored.load_state_dict(trained)
+        logits = restored(texts)[0].detach()
+        correct = (logits.argmax(1) == targets).nonzero().flatten().tolist()
+        self.assertEqual(result["after"]["adaptive"]["correct_ids"], correct)
+        self.assertEqual(result["after"]["adaptive"]["correct"], len(correct))
+        loss = torch.nn.functional.cross_entropy(logits, targets).item()
+        self.assertAlmostEqual(result["full_loss"], loss, delta=1e-6)
+        self.assertLess(loss, np.log(256))
+        self.assertEqual(result["after"]["frozen"]["turnover"], 0)
+        self.assertEqual(result["head_late"]["keep_wins"], 0)
+        self.assertEqual(result["head_late"]["keep_losses"], 0)
+        for name, initial in Decoder(cfg, initial_parameters(cfg)).named_parameters():
+            self.assertTrue(trained[name].isfinite().all())
+            self.assertFalse(torch.equal(initial, trained[name]), name)
 
     @torch.no_grad()
     def test_route_interventions(self):

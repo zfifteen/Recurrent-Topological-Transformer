@@ -11,7 +11,7 @@ The Recurrent Topological Transformer (RTT) processes an input several times wit
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-**Current status.** The CPU prototype changes routes and measures their structure. So far, only the final classifier has been trained. The [latest controlled comparison](docs/control-audit.md#joint-benchmark-pilot) found no clear accuracy advantage from adaptive routing. Energy remains unmeasured.
+**Current status.** The [trainable shared block](docs/tiny-training.md) matched the NumPy reference before fitting. Eight of ten initializations memorized all 16 training prompts at the final update. The [earlier validation comparison](docs/control-audit.md#joint-benchmark-pilot) used frozen recurrent weights. Whether learned routes improve reasoning on unseen graphs remains open. Energy is unmeasured.
 
 [Quick start](#quick-start) · [Research highlights](#research-highlights) · [Roadmap](docs/roadmap.md) · [Research log](CHANGELOG.md)
 
@@ -75,7 +75,7 @@ The [lab guide](docs/lab-guide.md) explains the trace fields. To reproduce the s
 
 | Track | Available now | Next milestone |
 | --- | --- | --- |
-| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, independently verified scheduling labels, disjoint graph families and trained linear classifiers | Build a trainable block, match the reference states and routes, then overfit a tiny dataset on CPU. |
+| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, family-disjoint scheduling benchmark and [trainable decoder](rtt_train/) | Isolate the causes of late training errors before comparing models on unseen graphs. |
 | **B · [Pretrained models](docs/pretrained.md)** | A [layer scheduler](retrofit.py) that preserves the original layer order for one pass | Verify unchanged outputs on SmolLM2-135M before adding recurrent passes, sparse routing and triangles. Extend the MLX experiments to Qwen2.5 on Apple silicon. |
 | **C · [Hugging Face release](docs/hugging-face.md)** | Release plan and verification criteria. No trained RTT checkpoint has been published. | Publish a modified model with inference code and a test that verifies RTT is active after download. |
 

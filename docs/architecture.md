@@ -51,7 +51,7 @@ Each trace entry describes the support used to produce that step's output. A cha
 | Function in [rtt.py](../rtt.py) | Responsibility |
 | --- | --- |
 | `Config` | Validate the experimental settings |
-| `initialize`, `normalize`, `attention_scores` | Draw initial states and weights, scale rows and score keys |
+| `initial_parameters`, `initialize`, `normalize`, `attention_scores` | Share parameter draws across backends, build states, scale rows and score keys |
 | `POLICIES` | Enumerate score, swap and expand |
 | `dependency_set` | Trace selected message paths backwards through the passes |
 | `prefix_topology` | Run exact topology separately on each prefix |
@@ -72,8 +72,12 @@ Consecutive identical supports reuse the topology summary. Selection and normali
 
 The 64-byte cap keeps this reference implementation small. A production experiment should benchmark selection, message passing and homology separately. Reporting only selected edges as a measure of compute would be misleading.
 
-## Next implementation decisions
+## Training the shared block
 
-A trainable version needs an objective, output head and optimizer. Hard top-k selection has discontinuities. A first implementation can differentiate through selected logits and values with the selected indices held fixed on each pass. Report how often the selected set changes and how often keys receive no updates.
+The [PyTorch decoder](../rtt_train/__init__.py) implements score routing. It builds a mask from detached scores and normalizes the original scores over the selected keys and self. This keeps gradients through selected scores and values. Excluded scores get zero direct gradient. The shared matrices still change, so a previously excluded key can win on a later pass. A score-dependent multiplier on selected messages would change the reference forward operation. Any surrogate gradient needs a separate comparison. For a larger training run also measure how frequently each key receives no gradient.
+
+Valid lengths count UTF-8 bytes, including any zero byte. Right padding has no selected edges. Its temporary diagonal makes softmax finite, then its weights are zeroed. The last real state predicts one of 256 bytes. The [training experiment](tiny-training.md) uses Adam and cross entropy. The triangle contraction builds weighted values for every query and sender, then uses the strictly causal support to sum linked pairs once. Its dense arithmetic is cubic in length at fixed width.
+
+The model lives in the `rtt_train` namespace (#2). Importing `Decoder` needs PyTorch and no project scripts. The research command runs from the checkout and supplies the reference config and arrays. Release packaging and clean installation remain part of Track C.
 
 A topology-aware controller could use prefix statistics to request another recurrent step. It must see only available keys, compare against a confidence-only controller and include the cost of computing its inputs. The current program always takes a fixed number of steps.

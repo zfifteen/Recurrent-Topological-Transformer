@@ -22,7 +22,7 @@
 
 ### 2. Train a minimal model
 
-**Next.** Port the reference operations to a differentiable backend. Retain a CPU path. Add batched examples, padding masks, a vocabulary projection, checkpoints and a single-command training run. Import reference weights to compare the two implementations before training.
+**In progress.** The [trainable decoder](tiny-training.md) imports NumPy parameters, batches mixed lengths, projects onto 256 bytes and reloads its checkpoints exactly. The prefix and reference checks passed. Eight of ten seeds fit all 16 training rows at the final update. Keeping the previous routes prevented four of 27 late regressions. Next, separate the effects of updating the block and the output projection on the remaining 23.
 
 **Exit test.** The port reproduces the reference masks and states within a documented tolerance, overfits a tiny dataset, and passes the prefix test with padding and mixed lengths.
 

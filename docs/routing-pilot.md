@@ -79,4 +79,4 @@ Energy and joules per correct answer were **unmeasured**. No power meter was ava
 
 These results test how easily a linear readout can recover feasibility from random features. They cannot establish that a trained model learns to select useful routes. Recurrent depth and sparsity were held constant here. Comparing them independently still requires the eight trained conditions in the protocol. Revising routes also changes token identity and reachability. The loop readout alone cannot isolate a causal effect of topology.
 
-Next, import reference weights into a trainable CPU model, check equivalence with padding and test whether it can fit a tiny training fixture. Reserve conclusions about generalization until the model and primary comparison are fixed.
+The [trainable CPU follow-up](tiny-training.md) checks equivalence with padding and tests a fixed training batch. Generalization remains open.

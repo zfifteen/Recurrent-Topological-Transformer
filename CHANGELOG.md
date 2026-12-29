@@ -2,6 +2,14 @@
 
 ## 2026-12-28
 
+### A trainable block fits all 16 prompts on eight of ten seeds
+
+We trained the shared block for the first time (#1, #2, #6). Before training, all 640 routes matched NumPy across prompts, passes and seeds. The largest state difference was 3.55e-15. The separate Metal check passed on mixed lengths. All 75 tests passed.
+
+The block and output projection got 157/160 training answers right. Training just the projection gave 123/160. Seeds 19 and 20 missed the planned perfect fit at the final update. Keeping the previous routes prevented 4 of 27 late losses and cost two other answers. Most losses persisted even with the same routes. Next, change the projection and recurrent weights separately while keeping routes fixed. The powered comparison on new graph families in #1 still lies ahead.
+
+We started at 3121425 and ran [the combined experiment](docs/tiny-training.md#reproduce) at 51f4ec6 on an Apple M1 Max with 32 GiB, macOS 27.2.1 arm64, Python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. After generating the joint data, run `python -m rtt_train` for seeds 17 through 26. The CPU report reproduced byte for byte. Energy was unmeasured.
+
 ### Keep the same conflicts when reversing their endpoints
 
 For #9 we reproduced four ways the orientation check could accept corrupted rows on 3121425. A different graph, shuffled conflicts, a changed answer and a changed pair ID all passed. We now check the ordered conflicts and metadata against the validated originals before evaluation. The five-draw [presentation report](examples/presentations.json) reproduced byte for byte. The tests now run both the presentation and edit commands. We removed the unused deletion-only diagnostic and kept the two-way one-edit check.
