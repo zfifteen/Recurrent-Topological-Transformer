@@ -105,3 +105,12 @@ With the joint data generated in the [training instructions](tiny-training.md#re
 Keep the original simulation and detection result. Check the prediction in #11 that far fewer than 80% of five-point shifts also clear the five-point estimate threshold. On the same draws, require both a shift plus noise strictly above the simulated cutoff and an estimate **at least** 5. Report the fraction at +5, its conditional Monte Carlo SE and the first 0.1-point grid shift giving at least 80% passage. Use the same five CPU minutes and 2 GiB per run. Mark the design exploratory for advancement when the pass probability is below 80%.
 
 As a sensitivity check, multiply each seed's deviation from its pair's seed mean by the square root of 5/4, preserving all pair means. Recalibrate and repeat with the same indices. This changes seed variation and seed by pair interactions together. Neither simulation constructs a new percentile interval inside each draw or checks absolute scores against chance and shuffled training. Both approximate the two requirements on the routing difference with a fixed cutoff. Use the observed crossed interval for actual decisions.
+
+**At a five-point shift, 43.64% of draws cleared both thresholds.** Detection alone reached 86.59%. Under the original pilot noise, the 80% threshold for clearing both was **6.5 points**. The ten-seed design is exploratory for the advancement decision. Adding precision alone does not ensure that an estimate at the decision boundary lands on its upper side.
+
+| Variation model | Cutoff | Detection at +5 | 80% detection | Both at +5 | 80% for both |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 3.105 | 86.59% | 4.6 | 43.64% | 6.5 |
+| Rescaled seed deviations | 3.281 | 83.205% | 4.9 | 43.75% | 6.6 |
+
+Cutoffs and shifts are percentage points. The conditional Monte Carlo SE for both-threshold passage was 0.35 percentage points in each row. The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/d3998b40b053a05ed53dbfc90890921284862ddf) and [run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/a176707d3441d59928fcdbf5461e303816c7b79d) preserve the original draws and all 20 prior report fields. Same reproduction command as above, 18.39 seconds and 222 MiB on the M1 Max CPU during concurrent training. Recalculate using trained predictions if a configuration earns a routing comparison.
