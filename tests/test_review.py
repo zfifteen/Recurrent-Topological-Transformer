@@ -189,6 +189,28 @@ class ExperimentTests(unittest.TestCase):
                 self.assertEqual(stats, trained["adaptive_minus"][mode])
                 self.assertAlmostEqual(stats["mean_pp"], 100 * (delta @ metrics.joint_weights).mean(),
                                        delta=0.00051)
+            replay = json.loads((root / "examples/trained-replay.json").read_text())
+            for mode in ("adaptive", "replay"):
+                self.assertEqual(replay["scores"]["unrestricted"][mode],
+                                 {k: v for k, v in trained["scores"][mode].items()
+                                  if k != "by_seed_pct"})
+            for readout, scores in replay["scores"].items():
+                self.check_label_contrasts(validation, metrics, scores,
+                                           replay["adaptive_minus"][readout], "adaptive")
+
+            # Reconstruct the internal split directly from the pinned file order.
+            pairs = list(dict.fromkeys(r["pair"] for r in train))
+            held = set(pairs[4::5])
+            fit = [r for r in train if r["pair"] not in held]
+            check = [r for pair in pairs[4::5] for r in train if r["pair"] == pair]
+            self.assertEqual((len(fit), len(check)), (1072, 264))
+            inner = Evaluation(fit, check)
+            labels = json.loads((root / "examples/paired-training.json").read_text())
+            for key in ("transfer", "dense_transfer"):
+                report = labels[key]
+                self.check_label_contrasts(check, inner, report["scores"],
+                                           {"shuffled": report["true_minus_shuffled"]}, "true")
+
             for split in ("validation", "test", "larger"):
                 rows = list(map(json.loads, (data / (split + ".jsonl")).read_text().splitlines()))
                 metrics = Evaluation(train, rows)
@@ -199,6 +221,18 @@ class ExperimentTests(unittest.TestCase):
                 self.assertEqual(list(metrics.neighbors), sorted(metrics.neighbors))
                 self.assertFalse(any(metrics.neighbors.values()))
                 self.assertGreaterEqual(len(metrics.neighbors), 60)
+
+    def check_label_contrasts(self, rows, metrics, scores, contrasts, baseline):
+        hits = {}
+        for mode, score in scores.items():
+            bits = np.array([list(map(int, row)) for row in score["correct_bits"]])
+            self.assertEqual(bits.shape, (10, len(rows)))
+            self.assertTrue(np.isin(bits, [0, 1]).all())
+            self.assertEqual(metrics.score(bits), {k: v for k, v in score.items() if k != "correct_bits"})
+            hits[mode] = bits
+        for mode, expected in contrasts.items():
+            difference = hits[baseline] - hits[mode]
+            self.assertEqual(intervals(*pair_deltas(difference, rows, metrics)), expected)
 
     def test_row_hash_in_manifest(self):
         root = Path(__file__).resolve().parents[1]

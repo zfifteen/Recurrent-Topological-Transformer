@@ -70,7 +70,7 @@ The last batch contained seven “no” labels and one “yes”. Test whether b
 
 The [repeat](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/168ea3b9f57b1a9503e33d4098b1dc82930cbacb) used 1,312 padding positions per fit versus 1,952 originally. Shorter padded batches reduce dense work. The ten fits and prediction counts took 31.52 seconds and 393 MiB. No learning rate, seed or checkpoint search.
 
-**Next.** Repeat pair-ordered training with the same one-per-seed within-pair label flips. Keep both arms at 168 updates. This tests whether true labels are easier to fit than shuffled labels once both answers appear. Require a positive paired interval and a five-point mean training advantage over shuffled labels before spending a validation comparison on this approach. Keep the test split locked.
+**Follow-up [completed on training rows](paired-training.md).** Repeat pair-ordered training with the same one-per-seed within-pair label flips. Keep both arms at 168 updates. This tests whether true labels are easier to fit than shuffled labels once both answers appear. Require a positive paired interval and a five-point mean training advantage over shuffled labels before spending a validation comparison on this approach. Keep the test split locked.
 
 ## Device and cost check
 
@@ -235,11 +235,13 @@ Reuse the [CPU reproduction](#reproduce) checkpoints. Budget ten CPU minutes, on
 
 Adaptive scored 2,119/4,240 and 49.962% jointly balanced under both rules. Restriction recovered 175 of the 344 NULs in plain replay and 172 of 334 with matched self. No row was removed. Matching self weights left 64, 1, 268 and 1 NULs on seeds 37, 38, 40 and 45 respectively. The same four-pass computation produced all logits for each policy. Only the eligible answers changed. Invalid outputs account for most of the observed advantage. The model still gives near-chance answers on this task.
 
+Why NUL? The output matrix starts at zero. All 254 columns outside the answer alphabet receive the same gradient as one another because none is ever the target. Adam starts them with identical optimizer state. We checked all ten saved matrices and found all 254 of those columns exactly equal within each matrix. When their shared logit wins, argmax selects the first index, byte zero. The model has no distinct preference for NUL among those bytes.
+
 The donor paths stayed fixed. Matching self-attention preserved 47.87% path coverage before training and 38.62% after. Initial edit sensitivity was 82.13% with 25,346 changes among 36,282 off-path edits. After training it was 76.23% with 29,055 changes among 44,045 such edits. Plain replay had zero in both cases. The adaptive diagonals carry input information. Matching those weights leaves a different intervention from fixing the donor mask alone. The same six fitted observations shared an odd-cycle witness. Adaptive got six correct and each replay condition four under either answer rule.
 
 ### Reproduce the replay diagnostic
 
-The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/d30b720255d63364e0c5133cb1d0bed4d54e994f) preceded the [run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/bd17ab4ad9f4f342b1ae7c4efeaa534e1c12179c). Start from the original CPU checkpoints above. We reused the saved files from e6557ea and verified all 8,480 adaptive and plain replay correctness bits. The [new report](../examples/trained-replay.json) includes both readouts and per-seed mass replay diagnostics. All earlier tiny and validation reports keep their original schemas. CPU time including the edit checks was 144.03 seconds elapsed and 744 MiB peak resident memory. Other measurements overlapped part of the run. Energy unmeasured.
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/d30b720255d63364e0c5133cb1d0bed4d54e994f) preceded the [run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/bd17ab4ad9f4f342b1ae7c4efeaa534e1c12179c). Start from the original CPU checkpoints above. We reused the saved files from e6557ea and verified all 8,480 adaptive and plain replay correctness bits. The [new report](../examples/trained-replay.json) includes both readouts and per-seed mass replay diagnostics. All earlier tiny and validation reports keep their original schemas. The CPU run including edit checks took 144.03 seconds and 744 MiB peak resident memory. Other measurements overlapped part of the run. Energy unmeasured.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python -m rtt_train.replay > runs/replay.json
@@ -274,6 +276,8 @@ with torch.no_grad():
         cfg = Config(seed=seed)
         model = Decoder(cfg, initial_parameters(cfg))
         model.load_state_dict(torch.load(f"runs/trained/{seed}.pt", weights_only=True))
+        unused = model.head[:, [i for i in range(256) if i not in (48, 49)]]
+        assert torch.equal(unused, unused[:, :1].expand_as(unused))
         a, x = evaluate(model)
         b, y = evaluate(model.float().to("mps"))
         print(seed, int((a != b).any(-1).sum()), int((x.argmax(1) != y.argmax(1)).sum()),
