@@ -221,3 +221,62 @@ On the ten existing file-order checkpoints, test whether matching attention to s
 Reproduce the original adaptive and replay correctness bits for seeds 37 through 46, including all invalid answers. Compare adaptive with mass-matched replay by unrestricted jointly balanced accuracy. Use the same paired intervals, five-point target and positive crossed lower bound. Report invalid counts. As a secondary diagnostic restrict the same logits to bytes 48 and 49 in all three conditions and repeat both replay contrasts. Count how many former errors this recovers. If the gap drops below one point in magnitude under restricted scoring, treat invalid outputs as the main numerical contributor to that observed gap. A small estimate alone establishes no equivalence. No retraining, model selection or test scoring.
 
 Reuse the [CPU reproduction](#reproduce) checkpoints. Budget ten CPU minutes, one thread and 4 GiB. The extra adaptive forward pass rules out an equal-cost interpretation. Separately repeat the previous Metal check for mass replay, requiring identical adaptive supports and unrestricted outputs and maximum absolute logit error at most 0.0001 against CPU float64. Budget two minutes and 4 GiB. Energy unmeasured.
+
+## The apparent replay advantage depends on invalid outputs
+
+**Restricting the same logits to the two valid answer bytes reduced the adaptive advantage over mass-matched replay from 4.360 points to 0.083.** With plain replay the difference went from +4.051 to -0.368. Both restricted estimates were below one point in magnitude. Every crossed interval includes zero. The original unrestricted scores remain primary.
+
+| Answer choices | Replay condition | Correct of 4,240 | Joint balanced | Adaptive minus replay | Crossed 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| All 256 | Plain | 1,958 | 45.911% | +4.051 | -0.481 to +10.750 |
+| All 256 | Matched self | 1,950 | 45.602% | +4.360 | -0.383 to +11.288 |
+| 48 and 49 | Plain | 2,133 | 50.330% | -0.368 | -1.685 to +0.790 |
+| 48 and 49 | Matched self | 2,122 | 49.879% | +0.083 | -1.134 to +1.227 |
+
+Adaptive scored 2,119/4,240 and 49.962% jointly balanced under both rules. Restriction recovered 175 of the 344 NULs in plain replay and 172 of 334 with matched self. No row was removed. Matching self weights left 64, 1, 268 and 1 NULs on seeds 37, 38, 40 and 45 respectively. The same four-pass computation produced all logits for each policy. Only the eligible answers changed. Invalid outputs account for most of the observed advantage. The model still gives near-chance answers on this task.
+
+The donor paths stayed fixed. Matching self-attention preserved 47.87% path coverage before training and 38.62% after. Initial edit sensitivity was 82.13% with 25,346 changes among 36,282 off-path edits. After training it was 76.23% with 29,055 changes among 44,045 such edits. Plain replay had zero in both cases. The adaptive diagonals carry input information. Matching those weights leaves a different intervention from fixing the donor mask alone. The same six fitted observations shared an odd-cycle witness. Adaptive got six correct and each replay condition four under either answer rule.
+
+### Reproduce the replay diagnostic
+
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/d30b720255d63364e0c5133cb1d0bed4d54e994f) preceded the [run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/bd17ab4ad9f4f342b1ae7c4efeaa534e1c12179c). Start from the original CPU checkpoints above. We reused the saved files from e6557ea and verified all 8,480 adaptive and plain replay correctness bits. The [new report](../examples/trained-replay.json) includes both readouts and per-seed mass replay diagnostics. All earlier tiny and validation reports keep their original schemas. CPU time including the edit checks was 144.03 seconds elapsed and 744 MiB peak resident memory. Other measurements overlapped part of the run. Energy unmeasured.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -m rtt_train.replay > runs/replay.json
+diff -u examples/trained-replay.json runs/replay.json
+```
+
+On the same M1 Max, MPS float32 matched CPU float64 on all 445,760 real query masks and 4,240 unrestricted mass replay answers. The maximum absolute logit difference was 5.98e-6. The check took 9.29 seconds and 648 MiB peak resident memory. The printed columns are seed, differing masks, differing answers and maximum absolute error.
+
+```sh
+python - <<'PY'
+import torch
+from evaluation import donors
+from power import joint_rows
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+
+torch.set_num_threads(1)
+rows = joint_rows("validation")
+ids = donors(rows)
+texts = [r["text"] for r in rows]
+
+def evaluate(model):
+    trace = model(texts)[1]
+    masks = [t["support"][ids] for t in trace]
+    mass = [t["self_mass"] for t in trace]
+    logits, matched = model(texts, replay=masks, self_mass=mass)
+    assert all(torch.equal(t["self_mass"], m) for t, m in zip(matched, mass))
+    return torch.stack(masks).cpu(), logits.cpu()
+
+with torch.no_grad():
+    for seed in range(37, 47):
+        cfg = Config(seed=seed)
+        model = Decoder(cfg, initial_parameters(cfg))
+        model.load_state_dict(torch.load(f"runs/trained/{seed}.pt", weights_only=True))
+        a, x = evaluate(model)
+        b, y = evaluate(model.float().to("mps"))
+        print(seed, int((a != b).any(-1).sum()), int((x.argmax(1) != y.argmax(1)).sum()),
+              (x - y).abs().max().item())
+PY
+```
