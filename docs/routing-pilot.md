@@ -48,6 +48,8 @@ A full-input parser propagates Boolean walks up to the vertex count. An odd retu
 
 For a null comparison, flip training labels within each sampled pair with probability one half, keeping all views together. Refit the state readout for 256 draws with seed 1703. Use the same flips across model seeds, average over seeds per draw and take the central 95%. At gain one the adaptive bands were 47.59% to 52.52% raw and 46.43% to 54.01% balanced. Both observations fell inside. These bands describe random training labels, separate from uncertainty in the accuracy differences.
 
+The gain-zero replay band exposed a rounding discrepancy (#1, #11). At 256 draws, the lower endpoint interpolates three eighths of the way from the seventh to the eighth sorted score. For jointly balanced replay these are 177/4 and 533/12 percent. The exact endpoint is 709/16, or 44.3125%. At e6557ea the Mac printed 44.312% and the stored Linux report gave 44.313%. [Exact interpolation](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/96b71187782391a12d48b1468e8c4f7fddd706c5) rounds once to nearest even, giving 44.312%. The same 256 label assignments and predictions enter the calculation.
+
 A separate ridge regression from adaptive states predicted the four-cycle count at gain one with mean squared error 0.809 versus 1.270 for the training mean. This could reflect correlated features such as length. It cannot tell us whether the classifier used this shortcut.
 
 ### Original comparison
