@@ -18,6 +18,8 @@ from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, experiment
 from rtt_train.validation import train
+from rtt_train.paired import grouped
+from probe import permuted_labels
 
 
 TEXTS = ["A", "A\0é?", "A\0é?BCDEF", "09FIFAEBHEEDDIEAAGCIGI?"]
@@ -101,6 +103,21 @@ class DecoderTests(unittest.TestCase):
         lost[1] = False
         self.assertEqual(crossed_losses(109, lost, targets, old, new, left, right),
                          [events[0], events[2], events[3]])
+
+    def test_grouped_split_keeps_pairs_views_and_original_label_draws(self):
+        rows = [dict(pair=p, label=i % 2, view=i) for i in range(8) for p in "cfdeab"]
+        ordered, targets, held = grouped(rows)
+        self.assertEqual("".join(r["pair"] for r in ordered[::8]), "cfdeab")
+        self.assertEqual([r["view"] for r in ordered], list(range(8)) * 6)
+        self.assertEqual([r["pair"] for r, h in zip(ordered, held) if h], ["a"] * 8)
+        original = permuted_labels(rows)[:, :10]
+        order = [rows.index(r) for r in ordered]
+        np.testing.assert_array_equal(targets[:, 1:] - 48, original[order])
+        np.testing.assert_array_equal(targets[:, 0] - 48, [r["label"] for r in ordered])
+        with self.assertRaisesRegex(ValueError, "eight rows"):
+            grouped(rows[1:])
+        with self.assertRaisesRegex(ValueError, "Unbalanced"):
+            grouped([dict(rows[0], label=1)] + rows[1:])
 
     def test_validation_fit_preserves_order_and_short_last_batch(self):
         cfg = Config(steps=1)

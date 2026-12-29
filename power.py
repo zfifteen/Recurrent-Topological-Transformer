@@ -26,15 +26,16 @@ def balanced_draws(delta, groups, seeds, pairs):
     return scores, counts.shape[1] - present
 
 
-def joint_data():
+def joint_rows(split):
     manifest = json.loads(Path("examples/joint-manifest.json").read_text())
-    data = []
-    for split in ("train", "validation"):
-        raw = Path(f"runs/joint/{split}.jsonl").read_bytes()
-        if sha256(raw).hexdigest() != manifest["jsonl_sha256"][split]:
-            raise ValueError(f"Expected pinned joint {split} file")
-        data.append(list(map(json.loads, raw.splitlines())))
-    return data
+    raw = Path(f"runs/joint/{split}.jsonl").read_bytes()
+    if sha256(raw).hexdigest() != manifest["jsonl_sha256"][split]:
+        raise ValueError(f"Expected pinned joint {split} file")
+    return list(map(json.loads, raw.splitlines()))
+
+
+def joint_data():
+    return joint_rows("train"), joint_rows("validation")
 
 
 def pilot():
@@ -56,7 +57,10 @@ def pilot():
 def pair_deltas(difference, validation, metrics):
     delta = 100 * difference
     # The pinned joint pairs contain four views of each class in one joint stratum.
-    ids = np.argsort([r["pair"] for r in validation]).reshape(53, 8)
+    pairs = [r["pair"] for r in validation]
+    if not (np.unique(pairs, return_counts=True)[1] == 8).all():
+        raise AssertionError("Expected eight views per matched pair")
+    ids = np.argsort(pairs).reshape(-1, 8)
     features = metrics.validation_local[ids]
     if (features != features[:, :1]).any() or (metrics.y[ids].sum(1) != 4).any():
         raise AssertionError("Expected complete, jointly matched pairs")
