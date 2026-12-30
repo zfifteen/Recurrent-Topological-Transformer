@@ -84,7 +84,7 @@ def agreement(rows, correct):
                  minimum_changes=int(minority.sum()),
                  expected_mixed=round(2*m * (1 - rates**4 - (1-rates)**4).sum(), 3),
                  kappa=round(value, 4), crossed_ci95=np.quantile(draws, [.025, .975]).round(4).tolist())
-    return stats, draws
+    return stats, value, draws
 
 
 if __name__ == "__main__":
