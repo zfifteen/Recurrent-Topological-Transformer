@@ -186,6 +186,8 @@ class ExperimentTests(unittest.TestCase):
             agreement(rows, [[1, 0]*4])
         with self.assertRaisesRegex(ValueError, "quartets"):
             agreement(rows[:-1], [[1]*7])
+        with self.assertRaisesRegex(ValueError, "correctness"):
+            agreement(rows, [[1]*7 + [2]])
 
     def test_joint_benchmark(self):
         root = Path(__file__).resolve().parents[1]
@@ -242,8 +244,7 @@ class ExperimentTests(unittest.TestCase):
             self.check_objective(check, inner, objective["repeat"], 47)
 
             shared = json.loads((root / "examples/shared.json").read_text())
-            with patch("naming.joint_rows", return_value=train):
-                renamed, stats = shared_training()
+            renamed, stats = shared_training(train)
             self.assertEqual(json.loads(json.dumps(stats)), shared["audit"])
             self.assertEqual(stats["first"]["graphs_per_family"], {4: 334})
             self.assertEqual(stats["shared"]["graphs_per_family"], {1: 334})
@@ -279,7 +280,8 @@ class ExperimentTests(unittest.TestCase):
                 old[loss + "_" + arm] = bits
         fixed = result["fixed_weights"]
         bits = np.array([list(map(int, b)) for b in fixed["correct_bits"]])
-        self.assertEqual(metrics.score(bits), {k: fixed[k] for k in metrics.score(bits)})
+        self.assertEqual(metrics.score(bits), {k: v for k, v in fixed.items()
+                                               if k not in ("correct_bits", "minus_original")})
         self.assertEqual((bits != old["binary_true"]).sum(1).tolist(),
                          [r["flips"] for r in result["runs"]])
         true, shuffled = hits["true"] - old["binary_true"], hits["shuffled"] - old["binary_shuffled"]
@@ -287,10 +289,22 @@ class ExperimentTests(unittest.TestCase):
                                 (true - shuffled, result["label_interaction"]),
                                 (bits - old["binary_true"], fixed["minus_original"])]:
             self.assertEqual(intervals(*pair_deltas(delta, rows, metrics)), expected)
+        estimates = {}
         for name, matrix in dict(old, fixed_weights=bits, shared_true=hits["true"],
                                  shared_shuffled=hits["shuffled"]).items():
-            stats = agreement(rows, matrix)[0]
+            stats, value, draws = agreement(rows, matrix)
             self.assertEqual(stats, result["agreement"][name])
+            estimates[name] = value, draws
+        for name, left, right in (("true", "shared_true", "binary_true"),
+                                  ("shuffled", "shared_shuffled", "binary_shuffled"),
+                                  ("fixed_weights", "fixed_weights", "binary_true"),
+                                  ("original_labels", "binary_true", "binary_shuffled"),
+                                  ("shared_labels", "shared_true", "shared_shuffled")):
+            a, x = estimates[left]
+            b, y = estimates[right]
+            interval = np.percentile(x-y, [2.5, 97.5]).round(4).tolist()
+            self.assertEqual(result["agreement_change"][name],
+                             dict(delta=round(a-b, 4), crossed_ci95=interval))
         binary = result["agreement"]["binary_true"]
         self.assertEqual((binary["mixed"], binary["minimum_changes"]), (mixed, minimum))
 

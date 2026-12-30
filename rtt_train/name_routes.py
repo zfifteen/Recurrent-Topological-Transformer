@@ -87,11 +87,12 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     baseline = json.loads(Path("examples/objective.json").read_text())
     shared = json.loads(Path("examples/shared.json").read_text())
-    rows, _, held = grouped(shared_training()[0])
+    train_rows = joint_rows("train")
+    rows, _, held = grouped(shared_training(train_rows)[0])
     fit = [r for r, h in zip(rows, held) if not h]
     check = [r for r, h in zip(rows, held) if h]
     check_inputs(fit, check, range(37, 57))
-    old = [r["text"] for r, h in zip(grouped(joint_rows("train"))[0], held) if h]
+    old = [r["text"] for r, h in zip(grouped(train_rows)[0], held) if h]
     ids = donors(check)
     print(json.dumps(dict(energy=ENERGY, donors=ids,
                           **comparison(baseline, shared, old, fit, check, ids),

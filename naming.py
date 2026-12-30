@@ -31,8 +31,7 @@ def audit(rows, texts):
                 sha256=sha256("".join(t + "\n" for t in texts).encode()).hexdigest())
 
 
-def shared_training():
-    rows = joint_rows("train")
+def shared_training(rows):
     split, views = next(named_splits(17, 4, joint=True))
     if split != "train" or [r for r, _ in views] != rows:
         raise ValueError("Generator replay differs from pinned training rows")
@@ -53,17 +52,20 @@ def shared_training():
 
 def agreement(rows, correct):
     """Return descriptive counts, chance-corrected pair agreement and paired draws."""
+    correct = np.asarray(correct)
+    if correct.ndim != 2 or correct.shape[1] != len(rows) or not np.isin(correct, [0, 1]).all():
+        raise ValueError("Expected a correctness bit per seed and prompt")
     pairs = [r["pair"] for r in rows]
-    families = [r["family"] for r in rows]
+    families = np.array([r["family"] for r in rows])
     if set(Counter(pairs).values()) != {8} or set(Counter(families).values()) != {4}:
         raise ValueError("Expected two quartets per pair")
     indices = np.lexsort((families, pairs)).reshape(-1, 2, 4)
     labels = np.array([r["label"] for r in rows])
     if (np.any(np.ptp(labels[indices], axis=2)) or
-            np.any(np.array(families)[indices] != np.array(families)[indices[:, :, :1]])):
+            np.any(families[indices] != families[indices[:, :, :1]])):
         raise ValueError("Expected each family to have one label in one pair")
     # A yes is either a correct 1 or an incorrect 0.
-    yes = (np.asarray(correct) == labels)[:, indices].sum(-1)
+    yes = (correct == labels)[:, indices].sum(-1)
     minority = np.minimum(yes, 4 - yes)
     rates = yes.mean(axis=(1, 2)) / 4
     disagreement = (yes * (4 - yes)).sum(-1)  # of 12 view pairs per matched pair
@@ -88,4 +90,4 @@ def agreement(rows, correct):
 
 
 if __name__ == "__main__":
-    print(json.dumps(shared_training()[1], indent=2))
+    print(json.dumps(shared_training(joint_rows("train"))[1], indent=2))

@@ -105,8 +105,9 @@ if __name__ == "__main__":
     if baseline != Path("examples/objective.json").read_bytes():
         raise ValueError("Reproduce the original objective report before comparing names")
     report = json.loads(baseline)
-    shared, audit = shared_training()
-    original, targets, held = grouped(joint_rows("train"))
+    train_rows = joint_rows("train")
+    shared, audit = shared_training(train_rows)
+    original, targets, held = grouped(train_rows)
     rows, labels, omit = grouped(shared)
     np.testing.assert_array_equal(held, omit)
     torch.testing.assert_close(targets, labels, rtol=0, atol=0)
