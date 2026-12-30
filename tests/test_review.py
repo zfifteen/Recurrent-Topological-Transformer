@@ -211,6 +211,29 @@ class ExperimentTests(unittest.TestCase):
                 self.check_label_contrasts(check, inner, report["scores"],
                                            {"shuffled": report["true_minus_shuffled"]}, "true")
 
+            objective = json.loads((root / "examples/objective.json").read_text())
+            self.assertEqual([r["seed"] for r in objective["runs"]], list(range(37, 47)))
+            self.assertEqual(objective["full"], labels["transfer"])
+            binary = objective["binary"]
+            self.check_label_contrasts(check, inner, binary["scores"],
+                                       {"shuffled": binary["true_minus_shuffled"]}, "true")
+            effects = {}
+            for arm in ("true", "shuffled"):
+                outcomes = {}
+                for name in ("binary", "full"):
+                    bits = objective[name]["scores"][arm]["correct_bits"]
+                    hits = np.array([list(map(int, row)) for row in bits])
+                    outcomes[name] = hits
+                    yes = (hits == inner.y).sum(axis=1)
+                    self.assertEqual(yes.tolist(), [r[name][arm]["yes"] for r in objective["runs"]])
+                    self.assertEqual(sum(r[name][arm]["invalid"] for r in objective["runs"]), 0)
+                effects[arm] = outcomes["binary"] - outcomes["full"]
+            self.assertEqual(intervals(*pair_deltas(effects["true"], check, inner)),
+                             objective["binary_minus_full"])
+            interaction = effects["true"] - effects["shuffled"]
+            self.assertEqual(intervals(*pair_deltas(interaction, check, inner)),
+                             objective["label_interaction"])
+
             # Equal weight on 1240/2480 and 81/160 gives exactly 50.3125%.
             # Rounding to nearest even must not depend on BLAS.
             sparse = labels["transfer"]["scores"]["true"]

@@ -60,3 +60,25 @@ Restricting the readout recovered invalid replay answers on the original checkpo
 * Preserve the zero-initialized 24 by 256 projection and compute it in full. The other 254 columns receive zero gradient under two-answer training, so 6,096 of 17,280 parameters then stay fixed. The loss costs differ. Keep the existing width, four adaptive passes, three keys, triangle gain one, grouped order, batches of 16 and two-epoch Adam taper. Each fit uses 134 updates, 56,160 real bytes and 1,088 padding positions. Budget 20 CPU minutes and 4 GiB for all 40 one-thread float64 fits and scoring. No search.
 * Primary comparison is two-answer minus full-vocabulary accuracy on the true-label fits, jointly balanced. Require a positive lower crossed 95% bound for an improvement. Also require the two-answer true score above 50%, at least five points over its shuffled fit and a positive lower crossed bound for that difference before considering validation. Report the same label contrast for the baseline and the paired difference between label contrasts. Use the existing 20,000 draws from 1701 with seed and whole-pair intervals, missing strata and per-seed differences. Reuse of these families makes this exploratory.
 * Check the unrestricted full-vocabulary fit counts and all omitted-pair correctness bits against the previous sparse report. Record invalid bytes and restricted answer counts. Separately compare CPU float64 with Metal float32 inference for the ten true-label two-answer fits on the omitted prompts. Require identical masks and binary answers and maximum logit error at most 0.0001 for device agreement. Budget five minutes and 4 GiB. No energy claim without a meter. Keep validation, test and larger families out of the experiment.
+
+### The first ten seeds missed both criteria
+
+Two-answer training scored **52.796%** jointly balanced compared with **50.207%** for full-vocabulary training. The gain was 2.589 points. The pair-only 95% interval excluded zero, but the crossed interval ran from -1.846 to +6.754. Neither loss produced any invalid answer on the omitted prompts, even before restricting the readout. The difference here comes from fitting with different objectives.
+
+| Loss | Targets | Raw | Square balanced | Joint balanced |
+| --- | --- | ---: | ---: | ---: |
+| Full | True | 50.038% | 50.312% | 50.207% |
+| Full | Shuffled | 49.697% | 51.300% | 49.625% |
+| Two answers | True | 51.515% | 51.976% | 52.796% |
+| Two answers | Shuffled | 50.606% | 48.861% | 50.497% |
+
+| Joint difference in points | Mean | Seed 95% | Pair 95% | Crossed 95% |
+| --- | ---: | ---: | ---: | ---: |
+| Two answers minus full, true | +2.589 | -0.382 to +5.536 | +0.317 to +4.287 | -1.846 to +6.754 |
+| True minus shuffled, two answers | +2.299 | -1.650 to +6.572 | -0.592 to +4.094 | -3.239 to +6.761 |
+| True minus shuffled, full | +0.582 | -1.362 to +2.321 | -0.958 to +2.580 | -2.770 to +4.093 |
+| Change in true minus shuffled | +1.717 | -2.165 to +5.966 | -2.243 to +4.256 | -4.615 to +7.065 |
+
+Two-answer training missed five points over shuffled labels. The label advantage ranged from -5.417 to +14.260 points across seeds. These models stay off validation. The original 20 full-vocabulary fit counts and 5,280 omitted-prompt correctness bits matched. The [report](../examples/objective.json) records every restricted correctness bit, number of yes answers and unrestricted fit count. Missing strata follow the identical draws above.
+
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/b9874c28d795ae3c4b7f73ed95daf6651784831b) preceded the [40 fits](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/da89ed64094745708303330bc8e34c13cf12d9eb). Run `OPENBLAS_NUM_THREADS=1 python -m rtt_train.objective` after generating the joint rows. This took 84.49 seconds and 629 MiB peak resident memory on the M1 Max, partly overlapping reference checks. Metal agreed on all 280,640 real query masks and 2,640 answers, maximum absolute logit difference below 8.79e-8. This inference check took 3.08 seconds and 545 MiB. Energy was unmeasured.
