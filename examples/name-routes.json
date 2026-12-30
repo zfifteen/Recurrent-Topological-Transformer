@@ -1,0 +1,5155 @@
+{
+  "energy": "unmeasured",
+  "donors": [
+    1,
+    128,
+    3,
+    129,
+    132,
+    134,
+    4,
+    5,
+    233,
+    234,
+    99,
+    236,
+    101,
+    239,
+    102,
+    103,
+    0,
+    130,
+    2,
+    131,
+    133,
+    6,
+    7,
+    135,
+    80,
+    83,
+    32,
+    34,
+    35,
+    84,
+    36,
+    86,
+    113,
+    160,
+    114,
+    117,
+    119,
+    163,
+    166,
+    167,
+    243,
+    244,
+    88,
+    91,
+    92,
+    246,
+    93,
+    247,
+    10,
+    65,
+    66,
+    70,
+    12,
+    14,
+    71,
+    15,
+    120,
+    121,
+    123,
+    201,
+    127,
+    203,
+    205,
+    207,
+    56,
+    161,
+    162,
+    57,
+    58,
+    60,
+    164,
+    165,
+    185,
+    177,
+    187,
+    178,
+    179,
+    190,
+    191,
+    180,
+    240,
+    73,
+    75,
+    241,
+    242,
+    76,
+    245,
+    79,
+    59,
+    209,
+    210,
+    61,
+    62,
+    63,
+    211,
+    213,
+    49,
+    50,
+    51,
+    136,
+    54,
+    137,
+    138,
+    140,
+    248,
+    250,
+    252,
+    256,
+    259,
+    260,
+    254,
+    261,
+    26,
+    139,
+    141,
+    27,
+    28,
+    142,
+    30,
+    143,
+    193,
+    194,
+    216,
+    195,
+    218,
+    219,
+    221,
+    197,
+    17,
+    19,
+    104,
+    105,
+    20,
+    106,
+    23,
+    110,
+    168,
+    169,
+    171,
+    232,
+    174,
+    235,
+    237,
+    238,
+    107,
+    108,
+    257,
+    109,
+    258,
+    111,
+    262,
+    263,
+    8,
+    42,
+    43,
+    44,
+    46,
+    9,
+    11,
+    13,
+    224,
+    200,
+    202,
+    227,
+    204,
+    206,
+    228,
+    230,
+    89,
+    90,
+    48,
+    94,
+    52,
+    53,
+    95,
+    55,
+    64,
+    33,
+    37,
+    38,
+    39,
+    67,
+    68,
+    69,
+    122,
+    112,
+    124,
+    115,
+    125,
+    126,
+    116,
+    118,
+    184,
+    208,
+    212,
+    214,
+    186,
+    215,
+    188,
+    189,
+    225,
+    217,
+    226,
+    220,
+    229,
+    222,
+    231,
+    223,
+    153,
+    72,
+    74,
+    77,
+    154,
+    78,
+    155,
+    156,
+    24,
+    81,
+    25,
+    29,
+    82,
+    31,
+    85,
+    87,
+    40,
+    192,
+    196,
+    41,
+    45,
+    198,
+    47,
+    199,
+    176,
+    170,
+    172,
+    181,
+    173,
+    182,
+    183,
+    175,
+    152,
+    157,
+    158,
+    96,
+    97,
+    159,
+    98,
+    100,
+    146,
+    144,
+    148,
+    145,
+    150,
+    147,
+    151,
+    149,
+    16,
+    249,
+    251,
+    18,
+    21,
+    22,
+    253,
+    255
+  ],
+  "runs": [
+    {
+      "seed": 37,
+      "prevented": 47,
+      "induced": 31,
+      "persistent": 31,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.596591,
+          "effective_constraint_coverage": 0.776171,
+          "off_path_letters": 1645,
+          "off_path_changes": 807,
+          "off_path_rate": 0.490578,
+          "correct": 132,
+          "turnover": 0.216571,
+          "self_final": [
+            0.096419,
+            0.074024,
+            0.055761,
+            0.055481
+          ],
+          "self_except_first": [
+            0.146495,
+            0.133808,
+            0.136626,
+            0.140277
+          ],
+          "visible_odd": 14
+        },
+        "original_masks": {
+          "constraint_coverage": 0.590479,
+          "effective_constraint_coverage": 0.590479,
+          "off_path_letters": 1662,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.217444,
+          "self_final": [
+            0.162894,
+            0.156448,
+            0.139443,
+            0.142557
+          ],
+          "self_except_first": [
+            0.221544,
+            0.212367,
+            0.214245,
+            0.216236
+          ],
+          "visible_odd": 12,
+          "common": {
+            "rows": 4,
+            "adaptive": 4,
+            "control": 4
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.392505,
+          "effective_constraint_coverage": 0.545828,
+          "off_path_letters": 2757,
+          "off_path_changes": 835,
+          "off_path_rate": 0.302865,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.096419,
+            0.100317,
+            0.096982,
+            0.101153
+          ],
+          "self_except_first": [
+            0.146495,
+            0.144141,
+            0.165409,
+            0.185853
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.596591,
+          "effective_constraint_coverage": 0.596591,
+          "off_path_letters": 1645,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.216571,
+          "self_final": [
+            0.190613,
+            0.17548,
+            0.148754,
+            0.15706
+          ],
+          "self_except_first": [
+            0.238722,
+            0.227118,
+            0.226402,
+            0.228228
+          ],
+          "visible_odd": 9,
+          "common": {
+            "rows": 2,
+            "adaptive": 2,
+            "control": 2
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.446654,
+          "effective_constraint_coverage": 0.665748,
+          "off_path_letters": 2341,
+          "off_path_changes": 1070,
+          "off_path_rate": 0.45707,
+          "correct": 133,
+          "turnover": 0.22611,
+          "self_final": [
+            0.001772,
+            0.694886,
+            0.654586,
+            0.518117
+          ],
+          "self_except_first": [
+            0.157952,
+            0.220508,
+            0.241576,
+            0.256528
+          ],
+          "visible_odd": 1
+        },
+        "original_masks": {
+          "constraint_coverage": 0.458132,
+          "effective_constraint_coverage": 0.458132,
+          "off_path_letters": 2260,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 131,
+          "turnover": 0.228987,
+          "self_final": [
+            0.213776,
+            0.672494,
+            0.771204,
+            0.744332
+          ],
+          "self_except_first": [
+            0.302846,
+            0.325933,
+            0.338018,
+            0.353413
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.295885,
+          "effective_constraint_coverage": 0.445678,
+          "off_path_letters": 3325,
+          "off_path_changes": 896,
+          "off_path_rate": 0.269474,
+          "correct": 134,
+          "turnover": 0.0,
+          "self_final": [
+            0.001772,
+            0.96794,
+            0.999565,
+            0.999711
+          ],
+          "self_except_first": [
+            0.157952,
+            0.254348,
+            0.327618,
+            0.366785
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.446654,
+          "effective_constraint_coverage": 0.446654,
+          "off_path_letters": 2341,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 138,
+          "turnover": 0.22611,
+          "self_final": [
+            0.224939,
+            0.650274,
+            0.811997,
+            0.793938
+          ],
+          "self_except_first": [
+            0.33283,
+            0.354989,
+            0.369018,
+            0.38585
+          ],
+          "visible_odd": 2,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 38,
+      "prevented": 79,
+      "induced": 21,
+      "persistent": 26,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.527405,
+          "effective_constraint_coverage": 0.722796,
+          "off_path_letters": 2024,
+          "off_path_changes": 921,
+          "off_path_rate": 0.45504,
+          "correct": 132,
+          "turnover": 0.271561,
+          "self_final": [
+            0.034983,
+            0.008042,
+            0.00786,
+            0.007488
+          ],
+          "self_except_first": [
+            0.161512,
+            0.170356,
+            0.167326,
+            0.160728
+          ],
+          "visible_odd": 3
+        },
+        "original_masks": {
+          "constraint_coverage": 0.526917,
+          "effective_constraint_coverage": 0.526917,
+          "off_path_letters": 2060,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.270482,
+          "self_final": [
+            0.103756,
+            0.051461,
+            0.069632,
+            0.082631
+          ],
+          "self_except_first": [
+            0.245639,
+            0.241135,
+            0.234778,
+            0.226676
+          ],
+          "visible_odd": 3,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.243601,
+          "effective_constraint_coverage": 0.401085,
+          "off_path_letters": 3722,
+          "off_path_changes": 906,
+          "off_path_rate": 0.243418,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.034983,
+            0.008807,
+            0.01162,
+            0.019001
+          ],
+          "self_except_first": [
+            0.161512,
+            0.192734,
+            0.216259,
+            0.222013
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.527405,
+          "effective_constraint_coverage": 0.527405,
+          "off_path_letters": 2024,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.271561,
+          "self_final": [
+            0.11263,
+            0.05525,
+            0.068049,
+            0.077388
+          ],
+          "self_except_first": [
+            0.270017,
+            0.262302,
+            0.253878,
+            0.246091
+          ],
+          "visible_odd": 5,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.185176,
+          "effective_constraint_coverage": 0.282886,
+          "off_path_letters": 4051,
+          "off_path_changes": 750,
+          "off_path_rate": 0.185139,
+          "correct": 136,
+          "turnover": 0.238286,
+          "self_final": [
+            0.021787,
+            0.001692,
+            0.004491,
+            0.013335
+          ],
+          "self_except_first": [
+            0.183876,
+            0.184216,
+            0.19987,
+            0.203017
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.182823,
+          "effective_constraint_coverage": 0.182823,
+          "off_path_letters": 4073,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 128,
+          "turnover": 0.240153,
+          "self_final": [
+            0.474272,
+            0.228172,
+            0.233036,
+            0.242968
+          ],
+          "self_except_first": [
+            0.301176,
+            0.300001,
+            0.321569,
+            0.328135
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.245523,
+          "effective_constraint_coverage": 0.35388,
+          "off_path_letters": 3680,
+          "off_path_changes": 767,
+          "off_path_rate": 0.208424,
+          "correct": 141,
+          "turnover": 0.0,
+          "self_final": [
+            0.021787,
+            0.001702,
+            0.005189,
+            0.017268
+          ],
+          "self_except_first": [
+            0.183876,
+            0.214676,
+            0.257164,
+            0.278606
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.185176,
+          "effective_constraint_coverage": 0.185176,
+          "off_path_letters": 4051,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 138,
+          "turnover": 0.238286,
+          "self_final": [
+            0.600729,
+            0.273046,
+            0.266742,
+            0.293947
+          ],
+          "self_except_first": [
+            0.337918,
+            0.331533,
+            0.352555,
+            0.363568
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 39,
+      "prevented": 34,
+      "induced": 41,
+      "persistent": 25,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.480056,
+          "effective_constraint_coverage": 0.68991,
+          "off_path_letters": 2320,
+          "off_path_changes": 1007,
+          "off_path_rate": 0.434052,
+          "correct": 132,
+          "turnover": 0.215218,
+          "self_final": [
+            0.042224,
+            0.037357,
+            0.04451,
+            0.058986
+          ],
+          "self_except_first": [
+            0.169363,
+            0.187328,
+            0.19996,
+            0.197254
+          ],
+          "visible_odd": 4
+        },
+        "original_masks": {
+          "constraint_coverage": 0.453254,
+          "effective_constraint_coverage": 0.453254,
+          "off_path_letters": 2448,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.214276,
+          "self_final": [
+            0.17855,
+            0.229376,
+            0.263425,
+            0.277493
+          ],
+          "self_except_first": [
+            0.256488,
+            0.27696,
+            0.283451,
+            0.276759
+          ],
+          "visible_odd": 3,
+          "common": {
+            "rows": 3,
+            "adaptive": 3,
+            "control": 3
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.336375,
+          "effective_constraint_coverage": 0.51805,
+          "off_path_letters": 3170,
+          "off_path_changes": 978,
+          "off_path_rate": 0.308517,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.042224,
+            0.038289,
+            0.045131,
+            0.06101
+          ],
+          "self_except_first": [
+            0.169363,
+            0.19747,
+            0.226457,
+            0.241434
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.480056,
+          "effective_constraint_coverage": 0.480056,
+          "off_path_letters": 2320,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.215218,
+          "self_final": [
+            0.18132,
+            0.220605,
+            0.260862,
+            0.288289
+          ],
+          "self_except_first": [
+            0.28094,
+            0.300165,
+            0.305998,
+            0.303156
+          ],
+          "visible_odd": 4,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.419221,
+          "effective_constraint_coverage": 0.608643,
+          "off_path_letters": 2674,
+          "off_path_changes": 1004,
+          "off_path_rate": 0.375467,
+          "correct": 132,
+          "turnover": 0.285467,
+          "self_final": [
+            0.000328,
+            0.000907,
+            0.007684,
+            0.025255
+          ],
+          "self_except_first": [
+            0.113741,
+            0.126051,
+            0.130391,
+            0.12909
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.435807,
+          "effective_constraint_coverage": 0.435807,
+          "off_path_letters": 2532,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 131,
+          "turnover": 0.287077,
+          "self_final": [
+            0.157942,
+            0.179605,
+            0.170709,
+            0.196661
+          ],
+          "self_except_first": [
+            0.221614,
+            0.229161,
+            0.218156,
+            0.207279
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.237948,
+          "effective_constraint_coverage": 0.394485,
+          "off_path_letters": 3781,
+          "off_path_changes": 928,
+          "off_path_rate": 0.245438,
+          "correct": 134,
+          "turnover": 0.0,
+          "self_final": [
+            0.000328,
+            0.00091,
+            0.009136,
+            0.055172
+          ],
+          "self_except_first": [
+            0.113741,
+            0.143521,
+            0.176915,
+            0.195306
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.419221,
+          "effective_constraint_coverage": 0.419221,
+          "off_path_letters": 2674,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 125,
+          "turnover": 0.285467,
+          "self_final": [
+            0.097882,
+            0.10929,
+            0.138098,
+            0.1643
+          ],
+          "self_except_first": [
+            0.244152,
+            0.252204,
+            0.234796,
+            0.219517
+          ],
+          "visible_odd": 4,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 40,
+      "prevented": 36,
+      "induced": 34,
+      "persistent": 47,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.328685,
+          "effective_constraint_coverage": 0.527175,
+          "off_path_letters": 3141,
+          "off_path_changes": 1159,
+          "off_path_rate": 0.368991,
+          "correct": 132,
+          "turnover": 0.280261,
+          "self_final": [
+            0.086763,
+            0.202592,
+            0.251771,
+            0.282553
+          ],
+          "self_except_first": [
+            0.157766,
+            0.172761,
+            0.183387,
+            0.189653
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.329919,
+          "effective_constraint_coverage": 0.329919,
+          "off_path_letters": 3106,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.28134,
+          "self_final": [
+            0.158696,
+            0.280382,
+            0.340399,
+            0.418452
+          ],
+          "self_except_first": [
+            0.241349,
+            0.253761,
+            0.261046,
+            0.268295
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.383293,
+          "effective_constraint_coverage": 0.532369,
+          "off_path_letters": 2911,
+          "off_path_changes": 843,
+          "off_path_rate": 0.289591,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.086763,
+            0.289415,
+            0.526775,
+            0.633256
+          ],
+          "self_except_first": [
+            0.157766,
+            0.190374,
+            0.237505,
+            0.277387
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.328685,
+          "effective_constraint_coverage": 0.328685,
+          "off_path_letters": 3141,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.280261,
+          "self_final": [
+            0.162787,
+            0.301681,
+            0.36724,
+            0.460826
+          ],
+          "self_except_first": [
+            0.261738,
+            0.276699,
+            0.283535,
+            0.295507
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.401372,
+          "effective_constraint_coverage": 0.613378,
+          "off_path_letters": 2674,
+          "off_path_changes": 1127,
+          "off_path_rate": 0.421466,
+          "correct": 122,
+          "turnover": 0.390516,
+          "self_final": [
+            0.015043,
+            0.432076,
+            0.138032,
+            0.25858
+          ],
+          "self_except_first": [
+            0.145076,
+            0.215024,
+            0.180407,
+            0.162167
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.412707,
+          "effective_constraint_coverage": 0.412707,
+          "off_path_letters": 2581,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 136,
+          "turnover": 0.391972,
+          "self_final": [
+            0.232687,
+            0.438553,
+            0.136726,
+            0.33721
+          ],
+          "self_except_first": [
+            0.249001,
+            0.315814,
+            0.275573,
+            0.215672
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.327508,
+          "effective_constraint_coverage": 0.508666,
+          "off_path_letters": 3193,
+          "off_path_changes": 947,
+          "off_path_rate": 0.296586,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.015043,
+            0.752441,
+            0.771933,
+            0.577784
+          ],
+          "self_except_first": [
+            0.145076,
+            0.266529,
+            0.29715,
+            0.292941
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.401372,
+          "effective_constraint_coverage": 0.401372,
+          "off_path_letters": 2674,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 133,
+          "turnover": 0.390516,
+          "self_final": [
+            0.251346,
+            0.419576,
+            0.134572,
+            0.360492
+          ],
+          "self_except_first": [
+            0.272281,
+            0.339918,
+            0.301972,
+            0.232433
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "prevented": 51,
+      "induced": 31,
+      "persistent": 57,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.508494,
+          "effective_constraint_coverage": 0.71258,
+          "off_path_letters": 2098,
+          "off_path_changes": 898,
+          "off_path_rate": 0.428027,
+          "correct": 132,
+          "turnover": 0.245479,
+          "self_final": [
+            0.168857,
+            0.127924,
+            0.099925,
+            0.096185
+          ],
+          "self_except_first": [
+            0.124041,
+            0.135087,
+            0.158127,
+            0.16746
+          ],
+          "visible_odd": 5
+        },
+        "original_masks": {
+          "constraint_coverage": 0.511278,
+          "effective_constraint_coverage": 0.511278,
+          "off_path_letters": 2087,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.241728,
+          "self_final": [
+            0.313431,
+            0.342261,
+            0.315703,
+            0.284096
+          ],
+          "self_except_first": [
+            0.200215,
+            0.212962,
+            0.227284,
+            0.230858
+          ],
+          "visible_odd": 4,
+          "common": {
+            "rows": 2,
+            "adaptive": 2,
+            "control": 2
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.312557,
+          "effective_constraint_coverage": 0.445219,
+          "off_path_letters": 3385,
+          "off_path_changes": 784,
+          "off_path_rate": 0.23161,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.168857,
+            0.141682,
+            0.119569,
+            0.114796
+          ],
+          "self_except_first": [
+            0.124041,
+            0.150118,
+            0.197663,
+            0.219924
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.508494,
+          "effective_constraint_coverage": 0.508494,
+          "off_path_letters": 2098,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.245479,
+          "self_final": [
+            0.350956,
+            0.398901,
+            0.378357,
+            0.337228
+          ],
+          "self_except_first": [
+            0.217151,
+            0.237079,
+            0.254269,
+            0.258375
+          ],
+          "visible_odd": 3,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.6052,
+          "effective_constraint_coverage": 0.794508,
+          "off_path_letters": 1592,
+          "off_path_changes": 833,
+          "off_path_rate": 0.523241,
+          "correct": 142,
+          "turnover": 0.396681,
+          "self_final": [
+            0.38625,
+            0.858013,
+            0.270659,
+            0.059291
+          ],
+          "self_except_first": [
+            0.198567,
+            0.23105,
+            0.210496,
+            0.19476
+          ],
+          "visible_odd": 7
+        },
+        "original_masks": {
+          "constraint_coverage": 0.612661,
+          "effective_constraint_coverage": 0.612661,
+          "off_path_letters": 1581,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 142,
+          "turnover": 0.398548,
+          "self_final": [
+            0.673179,
+            0.909622,
+            0.45666,
+            0.113345
+          ],
+          "self_except_first": [
+            0.31302,
+            0.309135,
+            0.280815,
+            0.246887
+          ],
+          "visible_odd": 9,
+          "common": {
+            "rows": 4,
+            "adaptive": 2,
+            "control": 3
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.308884,
+          "effective_constraint_coverage": 0.463585,
+          "off_path_letters": 3293,
+          "off_path_changes": 870,
+          "off_path_rate": 0.264197,
+          "correct": 133,
+          "turnover": 0.0,
+          "self_final": [
+            0.38625,
+            0.905936,
+            0.405772,
+            0.049034
+          ],
+          "self_except_first": [
+            0.198567,
+            0.27924,
+            0.305184,
+            0.280615
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.6052,
+          "effective_constraint_coverage": 0.6052,
+          "off_path_letters": 1592,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 138,
+          "turnover": 0.396681,
+          "self_final": [
+            0.734961,
+            0.919062,
+            0.503164,
+            0.099964
+          ],
+          "self_except_first": [
+            0.345187,
+            0.341761,
+            0.310849,
+            0.268876
+          ],
+          "visible_odd": 11,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "prevented": 49,
+      "induced": 31,
+      "persistent": 31,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.406537,
+          "effective_constraint_coverage": 0.597222,
+          "off_path_letters": 2759,
+          "off_path_changes": 947,
+          "off_path_rate": 0.34324,
+          "correct": 132,
+          "turnover": 0.211913,
+          "self_final": [
+            0.04189,
+            0.06035,
+            0.075747,
+            0.089886
+          ],
+          "self_except_first": [
+            0.137415,
+            0.142093,
+            0.153085,
+            0.168157
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.40866,
+          "effective_constraint_coverage": 0.40866,
+          "off_path_letters": 2714,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.210731,
+          "self_final": [
+            0.111861,
+            0.144487,
+            0.15728,
+            0.165539
+          ],
+          "self_except_first": [
+            0.210348,
+            0.214082,
+            0.226532,
+            0.242658
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.247676,
+          "effective_constraint_coverage": 0.386019,
+          "off_path_letters": 3789,
+          "off_path_changes": 849,
+          "off_path_rate": 0.22407,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.04189,
+            0.064086,
+            0.088506,
+            0.109199
+          ],
+          "self_except_first": [
+            0.137415,
+            0.153172,
+            0.182702,
+            0.213728
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.406537,
+          "effective_constraint_coverage": 0.406537,
+          "off_path_letters": 2759,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.211913,
+          "self_final": [
+            0.101064,
+            0.136018,
+            0.157027,
+            0.171361
+          ],
+          "self_except_first": [
+            0.227998,
+            0.229898,
+            0.245249,
+            0.264221
+          ],
+          "visible_odd": 2,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.282369,
+          "effective_constraint_coverage": 0.490702,
+          "off_path_letters": 3341,
+          "off_path_changes": 1241,
+          "off_path_rate": 0.371446,
+          "correct": 134,
+          "turnover": 0.214978,
+          "self_final": [
+            0.011161,
+            0.013076,
+            0.052209,
+            0.128352
+          ],
+          "self_except_first": [
+            0.184186,
+            0.193092,
+            0.214821,
+            0.230415
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.278237,
+          "effective_constraint_coverage": 0.277606,
+          "off_path_letters": 3318,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.211553,
+          "self_final": [
+            0.397194,
+            0.584326,
+            0.653682,
+            0.694062
+          ],
+          "self_except_first": [
+            0.283798,
+            0.320217,
+            0.34841,
+            0.36182
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.251349,
+          "effective_constraint_coverage": 0.416208,
+          "off_path_letters": 3616,
+          "off_path_changes": 996,
+          "off_path_rate": 0.275442,
+          "correct": 134,
+          "turnover": 0.0,
+          "self_final": [
+            0.011161,
+            0.013086,
+            0.052321,
+            0.129065
+          ],
+          "self_except_first": [
+            0.184186,
+            0.208903,
+            0.252955,
+            0.281487
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.282369,
+          "effective_constraint_coverage": 0.282369,
+          "off_path_letters": 3341,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.214978,
+          "self_final": [
+            0.421931,
+            0.718776,
+            0.769198,
+            0.795279
+          ],
+          "self_except_first": [
+            0.306754,
+            0.350381,
+            0.382061,
+            0.395594
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "prevented": 36,
+      "induced": 38,
+      "persistent": 32,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.386364,
+          "effective_constraint_coverage": 0.595902,
+          "off_path_letters": 2814,
+          "off_path_changes": 1110,
+          "off_path_rate": 0.394456,
+          "correct": 132,
+          "turnover": 0.241352,
+          "self_final": [
+            0.059684,
+            0.098527,
+            0.126307,
+            0.131384
+          ],
+          "self_except_first": [
+            0.087623,
+            0.11401,
+            0.139921,
+            0.157432
+          ],
+          "visible_odd": 1
+        },
+        "original_masks": {
+          "constraint_coverage": 0.398158,
+          "effective_constraint_coverage": 0.398158,
+          "off_path_letters": 2677,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.242619,
+          "self_final": [
+            0.088713,
+            0.19371,
+            0.206795,
+            0.22252
+          ],
+          "self_except_first": [
+            0.145349,
+            0.175962,
+            0.207707,
+            0.228912
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.206841,
+          "effective_constraint_coverage": 0.303432,
+          "off_path_letters": 4184,
+          "off_path_changes": 583,
+          "off_path_rate": 0.13934,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.059684,
+            0.117835,
+            0.182458,
+            0.214466
+          ],
+          "self_except_first": [
+            0.087623,
+            0.124067,
+            0.17718,
+            0.212447
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.386364,
+          "effective_constraint_coverage": 0.386364,
+          "off_path_letters": 2814,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.241352,
+          "self_final": [
+            0.097767,
+            0.213124,
+            0.223879,
+            0.239874
+          ],
+          "self_except_first": [
+            0.158238,
+            0.188912,
+            0.221976,
+            0.246975
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.274908,
+          "effective_constraint_coverage": 0.465421,
+          "off_path_letters": 3289,
+          "off_path_changes": 1065,
+          "off_path_rate": 0.323807,
+          "correct": 117,
+          "turnover": 0.207186,
+          "self_final": [
+            0.002631,
+            0.000102,
+            0.000309,
+            0.001105
+          ],
+          "self_except_first": [
+            0.043648,
+            0.048777,
+            0.084275,
+            0.115212
+          ],
+          "visible_odd": 0
+        },
+        "original_masks": {
+          "constraint_coverage": 0.268394,
+          "effective_constraint_coverage": 0.268394,
+          "off_path_letters": 3342,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 123,
+          "turnover": 0.206689,
+          "self_final": [
+            0.253599,
+            0.172618,
+            0.150466,
+            0.146221
+          ],
+          "self_except_first": [
+            0.099891,
+            0.115317,
+            0.167957,
+            0.207724
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.235709,
+          "effective_constraint_coverage": 0.389405,
+          "off_path_letters": 3577,
+          "off_path_changes": 956,
+          "off_path_rate": 0.267263,
+          "correct": 119,
+          "turnover": 0.0,
+          "self_final": [
+            0.002631,
+            0.000104,
+            0.000322,
+            0.001329
+          ],
+          "self_except_first": [
+            0.043648,
+            0.057802,
+            0.106349,
+            0.153598
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.274908,
+          "effective_constraint_coverage": 0.274908,
+          "off_path_letters": 3289,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 121,
+          "turnover": 0.207186,
+          "self_final": [
+            0.254149,
+            0.14643,
+            0.124866,
+            0.124807
+          ],
+          "self_except_first": [
+            0.110648,
+            0.129591,
+            0.185901,
+            0.228109
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "prevented": 33,
+      "induced": 69,
+      "persistent": 31,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.500803,
+          "effective_constraint_coverage": 0.708993,
+          "off_path_letters": 2088,
+          "off_path_changes": 996,
+          "off_path_rate": 0.477011,
+          "correct": 132,
+          "turnover": 0.28235,
+          "self_final": [
+            0.498726,
+            0.490872,
+            0.454874,
+            0.399292
+          ],
+          "self_except_first": [
+            0.166666,
+            0.180433,
+            0.183386,
+            0.186244
+          ],
+          "visible_odd": 4
+        },
+        "original_masks": {
+          "constraint_coverage": 0.473284,
+          "effective_constraint_coverage": 0.473284,
+          "off_path_letters": 2217,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.284183,
+          "self_final": [
+            0.619326,
+            0.559333,
+            0.504252,
+            0.431338
+          ],
+          "self_except_first": [
+            0.237685,
+            0.239516,
+            0.238778,
+            0.236491
+          ],
+          "visible_odd": 3,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.349087,
+          "effective_constraint_coverage": 0.51013,
+          "off_path_letters": 3007,
+          "off_path_changes": 890,
+          "off_path_rate": 0.295976,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.498726,
+            0.545019,
+            0.551684,
+            0.507274
+          ],
+          "self_except_first": [
+            0.166666,
+            0.19305,
+            0.216382,
+            0.237287
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.500803,
+          "effective_constraint_coverage": 0.500803,
+          "off_path_letters": 2088,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.28235,
+          "self_final": [
+            0.661983,
+            0.58185,
+            0.520724,
+            0.43703
+          ],
+          "self_except_first": [
+            0.259882,
+            0.25515,
+            0.250791,
+            0.247155
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.549644,
+          "effective_constraint_coverage": 0.756944,
+          "off_path_letters": 1903,
+          "off_path_changes": 960,
+          "off_path_rate": 0.504467,
+          "correct": 136,
+          "turnover": 0.304477,
+          "self_final": [
+            0.901409,
+            0.952503,
+            0.900585,
+            0.238153
+          ],
+          "self_except_first": [
+            0.18046,
+            0.187783,
+            0.184512,
+            0.158057
+          ],
+          "visible_odd": 5
+        },
+        "original_masks": {
+          "constraint_coverage": 0.574237,
+          "effective_constraint_coverage": 0.574237,
+          "off_path_letters": 1729,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.307337,
+          "self_final": [
+            0.950249,
+            0.968851,
+            0.939901,
+            0.532553
+          ],
+          "self_except_first": [
+            0.275109,
+            0.265547,
+            0.260331,
+            0.239253
+          ],
+          "visible_odd": 8,
+          "common": {
+            "rows": 3,
+            "adaptive": 2,
+            "control": 2
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.306847,
+          "effective_constraint_coverage": 0.468119,
+          "off_path_letters": 3262,
+          "off_path_changes": 924,
+          "off_path_rate": 0.283262,
+          "correct": 136,
+          "turnover": 0.0,
+          "self_final": [
+            0.901409,
+            0.963854,
+            0.96273,
+            0.778959
+          ],
+          "self_except_first": [
+            0.18046,
+            0.206393,
+            0.230477,
+            0.235473
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.549644,
+          "effective_constraint_coverage": 0.549644,
+          "off_path_letters": 1903,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.304477,
+          "self_final": [
+            0.964746,
+            0.974148,
+            0.953993,
+            0.60793
+          ],
+          "self_except_first": [
+            0.299889,
+            0.28573,
+            0.280249,
+            0.259933
+          ],
+          "visible_odd": 6,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "prevented": 45,
+      "induced": 53,
+      "persistent": 56,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.468291,
+          "effective_constraint_coverage": 0.634498,
+          "off_path_letters": 2436,
+          "off_path_changes": 820,
+          "off_path_rate": 0.336617,
+          "correct": 132,
+          "turnover": 0.272126,
+          "self_final": [
+            0.179903,
+            0.11833,
+            0.084311,
+            0.080132
+          ],
+          "self_except_first": [
+            0.140338,
+            0.143225,
+            0.165602,
+            0.170376
+          ],
+          "visible_odd": 2
+        },
+        "original_masks": {
+          "constraint_coverage": 0.465737,
+          "effective_constraint_coverage": 0.465737,
+          "off_path_letters": 2397,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.274233,
+          "self_final": [
+            0.264974,
+            0.221798,
+            0.201727,
+            0.20246
+          ],
+          "self_except_first": [
+            0.227547,
+            0.212655,
+            0.221764,
+            0.219172
+          ],
+          "visible_odd": 3,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.309143,
+          "effective_constraint_coverage": 0.452738,
+          "off_path_letters": 3410,
+          "off_path_changes": 847,
+          "off_path_rate": 0.248387,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.179903,
+            0.134052,
+            0.129895,
+            0.147133
+          ],
+          "self_except_first": [
+            0.140338,
+            0.157529,
+            0.193507,
+            0.208101
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 1,
+            "adaptive": 1,
+            "control": 1
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.468291,
+          "effective_constraint_coverage": 0.468291,
+          "off_path_letters": 2436,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.272126,
+          "self_final": [
+            0.280953,
+            0.238538,
+            0.225062,
+            0.235032
+          ],
+          "self_except_first": [
+            0.249069,
+            0.232499,
+            0.239354,
+            0.235407
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.511679,
+          "effective_constraint_coverage": 0.730888,
+          "off_path_letters": 2113,
+          "off_path_changes": 1060,
+          "off_path_rate": 0.501656,
+          "correct": 127,
+          "turnover": 0.29153,
+          "self_final": [
+            0.2645,
+            0.073789,
+            0.012311,
+            0.005512
+          ],
+          "self_except_first": [
+            0.205371,
+            0.231641,
+            0.203793,
+            0.161115
+          ],
+          "visible_odd": 1
+        },
+        "original_masks": {
+          "constraint_coverage": 0.502095,
+          "effective_constraint_coverage": 0.502095,
+          "off_path_letters": 2106,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 135,
+          "turnover": 0.294475,
+          "self_final": [
+            0.616394,
+            0.264143,
+            0.073211,
+            0.050618
+          ],
+          "self_except_first": [
+            0.346926,
+            0.342379,
+            0.295558,
+            0.238473
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.360422,
+          "effective_constraint_coverage": 0.500373,
+          "off_path_letters": 3053,
+          "off_path_changes": 816,
+          "off_path_rate": 0.267278,
+          "correct": 136,
+          "turnover": 0.0,
+          "self_final": [
+            0.2645,
+            0.11698,
+            0.058097,
+            0.05233
+          ],
+          "self_except_first": [
+            0.205371,
+            0.25585,
+            0.267065,
+            0.239838
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.511679,
+          "effective_constraint_coverage": 0.511679,
+          "off_path_letters": 2113,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 141,
+          "turnover": 0.29153,
+          "self_final": [
+            0.706372,
+            0.2801,
+            0.086131,
+            0.059529
+          ],
+          "self_except_first": [
+            0.387875,
+            0.381238,
+            0.327305,
+            0.260757
+          ],
+          "visible_odd": 4,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 46,
+      "prevented": 47,
+      "induced": 69,
+      "persistent": 43,
+      "before": {
+        "adaptive": {
+          "constraint_coverage": 0.51914,
+          "effective_constraint_coverage": 0.731147,
+          "off_path_letters": 2043,
+          "off_path_changes": 957,
+          "off_path_rate": 0.468429,
+          "correct": 132,
+          "turnover": 0.264317,
+          "self_final": [
+            0.024178,
+            0.02045,
+            0.031452,
+            0.043214
+          ],
+          "self_except_first": [
+            0.172154,
+            0.175365,
+            0.169603,
+            0.175096
+          ],
+          "visible_odd": 4
+        },
+        "original_masks": {
+          "constraint_coverage": 0.510302,
+          "effective_constraint_coverage": 0.510302,
+          "off_path_letters": 2106,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.260823,
+          "self_final": [
+            0.058354,
+            0.057756,
+            0.085419,
+            0.105482
+          ],
+          "self_except_first": [
+            0.248702,
+            0.240801,
+            0.224348,
+            0.225866
+          ],
+          "visible_odd": 4,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.303949,
+          "effective_constraint_coverage": 0.455837,
+          "off_path_letters": 3336,
+          "off_path_changes": 879,
+          "off_path_rate": 0.263489,
+          "correct": 132,
+          "turnover": 0.0,
+          "self_final": [
+            0.024178,
+            0.028474,
+            0.072392,
+            0.123455
+          ],
+          "self_except_first": [
+            0.172154,
+            0.189238,
+            0.200912,
+            0.224697
+          ],
+          "visible_odd": 0,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.51914,
+          "effective_constraint_coverage": 0.51914,
+          "off_path_letters": 2043,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 132,
+          "turnover": 0.264317,
+          "self_final": [
+            0.059911,
+            0.068391,
+            0.098968,
+            0.110692
+          ],
+          "self_except_first": [
+            0.272923,
+            0.259847,
+            0.240967,
+            0.240786
+          ],
+          "visible_odd": 4,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      },
+      "after": {
+        "adaptive": {
+          "constraint_coverage": 0.526171,
+          "effective_constraint_coverage": 0.736312,
+          "off_path_letters": 1975,
+          "off_path_changes": 967,
+          "off_path_rate": 0.48962,
+          "correct": 131,
+          "turnover": 0.335303,
+          "self_final": [
+            4.8e-05,
+            1.7e-05,
+            0.00044,
+            0.023912
+          ],
+          "self_except_first": [
+            0.141001,
+            0.129504,
+            0.15111,
+            0.161747
+          ],
+          "visible_odd": 4
+        },
+        "original_masks": {
+          "constraint_coverage": 0.526573,
+          "effective_constraint_coverage": 0.526573,
+          "off_path_letters": 1963,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 123,
+          "turnover": 0.334292,
+          "self_final": [
+            0.005582,
+            0.018423,
+            0.040285,
+            0.093159
+          ],
+          "self_except_first": [
+            0.219018,
+            0.189138,
+            0.194444,
+            0.203916
+          ],
+          "visible_odd": 5,
+          "common": {
+            "rows": 1,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "frozen": {
+          "constraint_coverage": 0.293733,
+          "effective_constraint_coverage": 0.467688,
+          "off_path_letters": 3316,
+          "off_path_changes": 992,
+          "off_path_rate": 0.299156,
+          "correct": 133,
+          "turnover": 0.0,
+          "self_final": [
+            4.8e-05,
+            0.000151,
+            0.004399,
+            0.058894
+          ],
+          "self_except_first": [
+            0.141001,
+            0.152846,
+            0.196671,
+            0.21776
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        },
+        "donor": {
+          "constraint_coverage": 0.526171,
+          "effective_constraint_coverage": 0.526171,
+          "off_path_letters": 1975,
+          "off_path_changes": 0,
+          "off_path_rate": 0.0,
+          "correct": 120,
+          "turnover": 0.335303,
+          "self_final": [
+            0.003396,
+            0.01155,
+            0.046202,
+            0.138299
+          ],
+          "self_except_first": [
+            0.241535,
+            0.20377,
+            0.205501,
+            0.214002
+          ],
+          "visible_odd": 1,
+          "common": {
+            "rows": 0,
+            "adaptive": 0,
+            "control": 0
+          }
+        }
+      }
+    }
+  ],
+  "scores": {
+    "adaptive": {
+      "raw_pct": 49.621,
+      "cycle4_balanced_pct": 46.583,
+      "included_rows_per_seed": 264,
+      "joint_balanced_pct": 49.566,
+      "joint_rows_per_seed": 264,
+      "strata": {
+        "beyond_one_edit": {
+          "families": 66,
+          "infeasible_families": 33,
+          "feasible_families": 33,
+          "raw_pct": 49.621,
+          "class_balanced_pct": 49.621
+        },
+        "connected": {
+          "families": 62,
+          "infeasible_families": 31,
+          "feasible_families": 31,
+          "raw_pct": 50.04,
+          "class_balanced_pct": 50.04
+        },
+        "disconnected": {
+          "families": 4,
+          "infeasible_families": 2,
+          "feasible_families": 2
+        }
+      },
+      "correct_bits": [
+        "010111000010000011001011001110100100011011000000000011110001001101110101101011101011101110111000010010001001010111011010000010101011011111101100111011110011101001101110110000100111100010000100111001100100010110011010101001010110100000001110001000111111010111111101",
+        "111001100000000000110111100001011111100111111011101011010101110110111001010110010010010101111010110000000100000111100001101010000001000100011000101011001111100000000011011101110111110100110101011101001101001110001011101111011010010010010110000111111111111010000011",
+        "111001111101100010001111110110001011100000101010010100101110000010011100000110000110110011100001010101110001011101110101111101011010011000010111110010111100011110010011001000001001011101011101010010000100010101110100101101001001111110010110111101000000010001100011",
+        "101000111110101110100110010010000101000001000011010011010000001010100111100011100110000011010000011111101110001001001100010101101100101001011110110101000100110001100111110010101011010010000101110000000100010111100100101101100110001111101100001010000101010101100011",
+        "010111000001000011011111110111011001110000101010110111111010011110011100010110011001101010010100100000100001000001000101111111110111010111110110111100010000111011101111111101100011010011110111110000011101011010000000100000010010000111111111000101001101111011100101",
+        "010001110010000010011110011111110100011111011101100011010001001111111111011010110001101010001100110010001110011010011010100101011101111101101000110011000000001001101110110100100101000011111100100010110010000000000100110110111101000011101001011111000111010110010010",
+        "111001111111000000000010111000110111100000101011010110111010110000011100010111110111010101100010001100011010001000001100000010001001100000010001110101001000000100010001001011111100011101010000111001100000110111110100100000101001001010010111111001000001010001110001",
+        "110101111011010110000100100111011001101000101011001000101001011000001100010110010011101101110011000101111110001011110011010110011111111000011111101101001000011100001011001111011000001111011011011000001101110101010000101101011101101110010110000001000000110101100011",
+        "011101011111000011110110000111010110011010000000100001110000111100110100111000001010110111111101010000001110000000011000011001011000111111010101111101110100111011101111100101100010000010011101100010101010000010100100001011101011001001011110000100000001111110010000",
+        "110001001001010111010111110000110100001000111011011110101110000010011101011110010010010100010011000101001110100001100000010000001110101100010011110101000000110101011111000011111000011111011010011101100101000111011010111001001101101010010111111001000110000100101111"
+      ]
+    },
+    "original_masks": {
+      "raw_pct": 49.735,
+      "cycle4_balanced_pct": 46.058,
+      "included_rows_per_seed": 264,
+      "joint_balanced_pct": 49.227,
+      "joint_rows_per_seed": 264,
+      "strata": {
+        "beyond_one_edit": {
+          "families": 66,
+          "infeasible_families": 33,
+          "feasible_families": 33,
+          "raw_pct": 49.735,
+          "class_balanced_pct": 49.735
+        },
+        "connected": {
+          "families": 62,
+          "infeasible_families": 31,
+          "feasible_families": 31,
+          "raw_pct": 50.242,
+          "class_balanced_pct": 50.242
+        },
+        "disconnected": {
+          "families": 4,
+          "infeasible_families": 2,
+          "feasible_families": 2
+        }
+      },
+      "correct_bits": [
+        "011000110010001111100110001110100100011111000101000011010001011101100011101000101001101010111100001000001111001111011010000011101110101011101001111101000011001001101100110100100111000010101100110010110110101010001011100010110110010100101001000000111100010111100111",
+        "110101000101110000011010100001001111100110111010101100000011100010111100011110010010000101000101100000010000100111110011111001010001000000011110111100111100011000010111001111010100111100001011010000101101010110110100101111001001101010110110001100001110101010011100",
+        "110000111101000110011111110001011001100000110011010100111110000010000100000111010100010111101011000110000111001101100010101101011010001000010110100111011101011010111011001010011000110101000101011001110101010001000101101111101001100010010111110101000001110101110010",
+        "101000111010001110100110000101100101011100000101010011110000010110100001101101100101110011011000011111001110001001011010010011111100101001111100110101000111100001101100110110101011100010101000110011110110110011001100100110100110011111101001000010110100110101101011",
+        "010100100001100011100110110010011001011000101001110101111110011010110110010011001001111010101000110001110111001001100100111011110110010110011100111101000011111011011100111110110000001111101111111011111101011010010010100011000001001011010110000100001101010111100011",
+        "010010010011101010001110011110110110000111010100100011000001101011100010011011100000101110111010111010011010101110011010100011111000011001101100110000000011101001101111110101100111100111100000100010010010101000011011110010011110100111100001010100110101000110011001",
+        "110001001111010000100001111100010111100000111000011100101110110000010100010110110110010001000011001101111000110100000101010100011001110000010111100010111000010100010110001011011100011001100101110001000001010111110100101001001001100110011110111001000011100101011100",
+        "111000111010000110100101110110101011010101110101000000011001010000101010011000100001101001011101001111011110001011111010000110101110101001110011111101001010000000100100011111101011100011101001011110011111101001010011100100111100010010000001010010110001010101100011",
+        "011011101110111011110000000111100110110010000110101010010100010100110001110011101011001011101110010001011110110000101111011100111100110010010000111001010111100111010100100010110010001010000001101000111010100110111010000111001011101001111111000101010001101010101010",
+        "111000011000101111100110100100100100011101100101010011001010011110110010011001000011001000110000011110101110001001011010000011101110101001110000110101000000100001110001010010001011100011101000010110110110100011001011110010111110011110100001101010000101010100100001"
+      ]
+    },
+    "frozen": {
+      "raw_pct": 50.455,
+      "cycle4_balanced_pct": 51.704,
+      "included_rows_per_seed": 264,
+      "joint_balanced_pct": 51.125,
+      "joint_rows_per_seed": 264,
+      "strata": {
+        "beyond_one_edit": {
+          "families": 66,
+          "infeasible_families": 33,
+          "feasible_families": 33,
+          "raw_pct": 50.455,
+          "class_balanced_pct": 50.455
+        },
+        "connected": {
+          "families": 62,
+          "infeasible_families": 31,
+          "feasible_families": 31,
+          "raw_pct": 50.282,
+          "class_balanced_pct": 50.282
+        },
+        "disconnected": {
+          "families": 4,
+          "infeasible_families": 2,
+          "feasible_families": 2
+        }
+      },
+      "correct_bits": [
+        "100000110010101111100110001110100100011111000101100011010001011101100011101001101001101010011100111010001110001010011010001011101110101011101000110101000111100001101100110100100111100010101100100010111010101010001011010010110110010101101001000110110101010101100111",
+        "111011101101010000010001110001011011100100111011111101100110100110011001010110010110010101100011100101010101100101100101110010010011010100010111001011111000011100010011001011011000011101010011011101000101010101000101101101011011101010010110111001101011111010011110",
+        "111000110111101010001111000110101000100000101000100111011101000110011100010100000111111011100001010101110001011101110100111101011010011000010010110011111100011010011110010000101001011001010101110010000100010101110101101101001011111111000100101110010010010101100011",
+        "010111001101010001011001110001011011100000111010011100101110100010011100010110010110010101100011000101110001110101100101110100010011010100010111001010111000011110010011001011011000011101010011011101000101010101110100101101001001101010010110111001001010101010011100",
+        "010111001101010001011001110001011011100000111010011100101110100010011100010110010110010101100011000101110001110101100101110100010011010100010111001010111000011110010011001011011000011101010011011101000101010101110100101101001001101010010110111001001010101010011101",
+        "010001110010000010011110011111110100011111011101100011010001001111111111011010110001101010001100110010001110011010011010100101011101111101101000110011000000001001101110110100100101000011111100100010110010000000000100110110111101000011101001011111000111010110010010",
+        "110001111101000000000010110001110111100000101011010110110010110000111100010111110111010101100010101100010011101000001101100000001000100000010101110101001000000100010001001011111100011111010100111001100001110111110100100000001001001010010111111011000001010001100000",
+        "101000111010101110100110001110100101011110000101100011000001011101100011101001101001101011111100111010001110001011011111001011101100101001011011111101001111111101101100100100101111100110100000000011001111101010101011000000010100010100100010000101010101010101100011",
+        "101100111111111011100000000000001111111110001100000000010011011100100000101001101111111011111110110101111110011001100001001011101100110011111111110111000110100000000000100101101111111101010101011101001010001010101101001001100110010000000100000110111101010110100001",
+        "101000111011111110000111110110001000000010111010001110111110001010011101111111110010010100010000111111100100101001100000110110001100101000010111110101001111111111010011000011110000011111101100011101100101000110001010010010110100010010010010000100010111000000101011"
+      ]
+    },
+    "donor": {
+      "raw_pct": 49.924,
+      "cycle4_balanced_pct": 48.498,
+      "included_rows_per_seed": 264,
+      "joint_balanced_pct": 49.178,
+      "joint_rows_per_seed": 264,
+      "strata": {
+        "beyond_one_edit": {
+          "families": 66,
+          "infeasible_families": 33,
+          "feasible_families": 33,
+          "raw_pct": 49.924,
+          "class_balanced_pct": 49.924
+        },
+        "connected": {
+          "families": 62,
+          "infeasible_families": 31,
+          "feasible_families": 31,
+          "raw_pct": 50.121,
+          "class_balanced_pct": 50.121
+        },
+        "disconnected": {
+          "families": 4,
+          "infeasible_families": 2,
+          "feasible_families": 2
+        }
+      },
+      "correct_bits": [
+        "110001010011101111000110001110100100011111000101100011010001011101000011101110001001101010011100111110001010001010011110111011101100101111101000110101000111100101101100111100100111100011100100100000111010101011011011010000110110010101101001000110010111010101100011",
+        "010111001101010001011001110001011011100011111111011100101100000110011100000100000110010101100011000101110000000100100000110100010011010110110111000111000000011110000000001011011000011101011011101010111111111101111100101111111001101010010110111011001100101011111111",
+        "100100111001010010100010100000011011100000111010011110101110100010011101000110010110010101100111001111111110101101100101110100010010101001000010110001001000011010010011010001001000010101010011011101000101010101110100101100001000101011010110101001000001110010110111",
+        "101000110010101111100110011111100000011110100100100011010001010101100011101101111001111110011100111110011110001010001110001011101100111011101000110101000101100000101100110100000001100010101100100010011011001010001011010000010110010101101001101110110101010101000111",
+        "101100111010000110000110111100110101100011100011111100001001011010011100110110011101100010001100011000111110011001001010111110110100110110010111110101001000111010011110111111010100001010010101101010011101111110001000111100010001010011001111000000000111011101100001",
+        "001000001110001001011011001010001111111111000111000010001001111110110000011011001100000011011011111010000100101110011111000001001000010101001000110110010111110000011110011000111101101110101100000000010011101010001111111011111010010000011101000011110001101011110110",
+        "010111100101010001011101010001110111101000011001001100101110100000011100010110110110010001100011100101101001111101100000100001010001010100011011000011101000010010010011001011101000011101010011011101000101010101110100100101001001100000010110010001000011100011110100",
+        "111000110010100110100100000110101101011101000101100011000001011001101001101000101011101011111110111010011110101010010111001011101100101001101011110101001110001101101100011100100101100001100101110110101010100001001010011010100110000101110010010010110001010100100011",
+        "101100111010100111100110100111101111110011001101101001100011110011110110101000100001101110010101001010101011001001001000001000101100011110101110111001100111111010011100110101100100101010011001011011010011010110001000100000111011000011011001111011101011111011100001",
+        "001000101000001111110110111100000100001011010011101001100001011101111011001101100001101000000000101010001110001100010000011010101110101011100000110101000000100011000100110000101101110110011000110010110000100110001011011011100110010111001001010110110101000101100011"
+      ]
+    }
+  },
+  "adaptive_minus": {
+    "original_masks": {
+      "by_seed_pp": [
+        5.292,
+        2.125,
+        1.656,
+        -6.198,
+        3.198,
+        -0.531,
+        0.021,
+        -1.25,
+        -2.698,
+        1.771
+      ],
+      "mean_pp": 0.339,
+      "seed_ci95_pp": [
+        -1.636,
+        2.156
+      ],
+      "pair_ci95_pp": [
+        -2.173,
+        2.377
+      ],
+      "crossed_ci95_pp": [
+        -3.344,
+        3.522
+      ],
+      "missing_draws": 16972,
+      "mean_missing": 1.502
+    },
+    "frozen": {
+      "by_seed_pp": [
+        2.24,
+        -0.958,
+        -1.104,
+        -5.021,
+        1.792,
+        0.0,
+        -1.24,
+        -3.458,
+        -9.344,
+        1.5
+      ],
+      "mean_pp": -1.559,
+      "seed_ci95_pp": [
+        -3.772,
+        0.317
+      ],
+      "pair_ci95_pp": [
+        -3.565,
+        1.399
+      ],
+      "crossed_ci95_pp": [
+        -5.195,
+        2.485
+      ],
+      "missing_draws": 16972,
+      "mean_missing": 1.502
+    },
+    "donor": {
+      "by_seed_pp": [
+        2.167,
+        2.365,
+        9.052,
+        -5.198,
+        3.5,
+        -3.104,
+        2.156,
+        -0.542,
+        -5.854,
+        -0.667
+      ],
+      "mean_pp": 0.388,
+      "seed_ci95_pp": [
+        -2.159,
+        3.085
+      ],
+      "pair_ci95_pp": [
+        -2.792,
+        3.082
+      ],
+      "crossed_ci95_pp": [
+        -4.292,
+        4.401
+      ],
+      "missing_draws": 16972,
+      "mean_missing": 1.502
+    }
+  },
+  "flip_reduction": {
+    "by_seed_pp": [
+      8.167,
+      25.188,
+      -2.573,
+      2.385,
+      7.531,
+      5.469,
+      -1.208,
+      -19.188,
+      0.198,
+      -6.479
+    ],
+    "mean_pp": 1.949,
+    "seed_ci95_pp": [
+      -4.697,
+      8.902
+    ],
+    "pair_ci95_pp": [
+      -1.265,
+      4.733
+    ],
+    "crossed_ci95_pp": [
+      -5.843,
+      9.442
+    ],
+    "missing_draws": 16972,
+    "mean_missing": 1.502
+  },
+  "repeat": {
+    "runs": [
+      {
+        "seed": 47,
+        "prevented": 48,
+        "induced": 34,
+        "persistent": 52,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.415921,
+            "effective_constraint_coverage": 0.660784,
+            "off_path_letters": 2550,
+            "off_path_changes": 1180,
+            "off_path_rate": 0.462745,
+            "correct": 132,
+            "turnover": 0.259111,
+            "self_final": [
+              0.132272,
+              0.123849,
+              0.074958,
+              0.065565
+            ],
+            "self_except_first": [
+              0.142495,
+              0.152344,
+              0.15603,
+              0.144636
+            ],
+            "visible_odd": 1
+          },
+          "original_masks": {
+            "constraint_coverage": 0.421775,
+            "effective_constraint_coverage": 0.421775,
+            "off_path_letters": 2552,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.261714,
+            "self_final": [
+              0.296467,
+              0.244002,
+              0.187535,
+              0.164302
+            ],
+            "self_except_first": [
+              0.229567,
+              0.229857,
+              0.229394,
+              0.221575
+            ],
+            "visible_odd": 3,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.31118,
+            "effective_constraint_coverage": 0.472997,
+            "off_path_letters": 3352,
+            "off_path_changes": 909,
+            "off_path_rate": 0.271181,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.132272,
+              0.138325,
+              0.134559,
+              0.13269
+            ],
+            "self_except_first": [
+              0.142495,
+              0.165141,
+              0.200715,
+              0.213134
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.415921,
+            "effective_constraint_coverage": 0.415921,
+            "off_path_letters": 2550,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.259111,
+            "self_final": [
+              0.353731,
+              0.275184,
+              0.204892,
+              0.175237
+            ],
+            "self_except_first": [
+              0.250423,
+              0.247565,
+              0.24987,
+              0.243263
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.458161,
+            "effective_constraint_coverage": 0.713499,
+            "off_path_letters": 2326,
+            "off_path_changes": 1180,
+            "off_path_rate": 0.507309,
+            "correct": 136,
+            "turnover": 0.327853,
+            "self_final": [
+              0.020278,
+              0.069938,
+              0.046264,
+              0.035691
+            ],
+            "self_except_first": [
+              0.126391,
+              0.143358,
+              0.137328,
+              0.124773
+            ],
+            "visible_odd": 4
+          },
+          "original_masks": {
+            "constraint_coverage": 0.487345,
+            "effective_constraint_coverage": 0.487345,
+            "off_path_letters": 2173,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 148,
+            "turnover": 0.323914,
+            "self_final": [
+              0.375106,
+              0.182667,
+              0.11014,
+              0.138809
+            ],
+            "self_except_first": [
+              0.231189,
+              0.223162,
+              0.21145,
+              0.198138
+            ],
+            "visible_odd": 3,
+            "common": {
+              "rows": 3,
+              "adaptive": 0,
+              "control": 1
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.268767,
+            "effective_constraint_coverage": 0.450413,
+            "off_path_letters": 3494,
+            "off_path_changes": 1026,
+            "off_path_rate": 0.293646,
+            "correct": 126,
+            "turnover": 0.0,
+            "self_final": [
+              0.020278,
+              0.226747,
+              0.432906,
+              0.404327
+            ],
+            "self_except_first": [
+              0.126391,
+              0.173969,
+              0.21657,
+              0.219495
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.458161,
+            "effective_constraint_coverage": 0.458161,
+            "off_path_letters": 2326,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 143,
+            "turnover": 0.327853,
+            "self_final": [
+              0.424855,
+              0.192517,
+              0.132629,
+              0.158955
+            ],
+            "self_except_first": [
+              0.253611,
+              0.246526,
+              0.233311,
+              0.21777
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 48,
+        "prevented": 49,
+        "induced": 68,
+        "persistent": 53,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.592545,
+            "effective_constraint_coverage": 0.768595,
+            "off_path_letters": 1674,
+            "off_path_changes": 797,
+            "off_path_rate": 0.476105,
+            "correct": 132,
+            "turnover": 0.303124,
+            "self_final": [
+              0.077195,
+              0.109411,
+              0.085237,
+              0.109325
+            ],
+            "self_except_first": [
+              0.167557,
+              0.190681,
+              0.189416,
+              0.196227
+            ],
+            "visible_odd": 7
+          },
+          "original_masks": {
+            "constraint_coverage": 0.59662,
+            "effective_constraint_coverage": 0.59662,
+            "off_path_letters": 1682,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.299442,
+            "self_final": [
+              0.188253,
+              0.206044,
+              0.20564,
+              0.209527
+            ],
+            "self_except_first": [
+              0.248824,
+              0.257391,
+              0.250051,
+              0.245855
+            ],
+            "visible_odd": 9,
+            "common": {
+              "rows": 3,
+              "adaptive": 3,
+              "control": 3
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.372303,
+            "effective_constraint_coverage": 0.538022,
+            "off_path_letters": 2961,
+            "off_path_changes": 949,
+            "off_path_rate": 0.3205,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.077195,
+              0.214139,
+              0.338835,
+              0.324592
+            ],
+            "self_except_first": [
+              0.167557,
+              0.213051,
+              0.243142,
+              0.248812
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.592545,
+            "effective_constraint_coverage": 0.592545,
+            "off_path_letters": 1674,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.303124,
+            "self_final": [
+              0.202204,
+              0.223058,
+              0.24432,
+              0.241452
+            ],
+            "self_except_first": [
+              0.266355,
+              0.277311,
+              0.268981,
+              0.262675
+            ],
+            "visible_odd": 5,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.569789,
+            "effective_constraint_coverage": 0.778782,
+            "off_path_letters": 1718,
+            "off_path_changes": 884,
+            "off_path_rate": 0.514552,
+            "correct": 143,
+            "turnover": 0.401836,
+            "self_final": [
+              0.005789,
+              0.00422,
+              0.012105,
+              0.018761
+            ],
+            "self_except_first": [
+              0.157808,
+              0.160163,
+              0.167954,
+              0.181087
+            ],
+            "visible_odd": 5
+          },
+          "original_masks": {
+            "constraint_coverage": 0.578541,
+            "effective_constraint_coverage": 0.578541,
+            "off_path_letters": 1693,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 134,
+            "turnover": 0.400295,
+            "self_final": [
+              0.07676,
+              0.160888,
+              0.272355,
+              0.275352
+            ],
+            "self_except_first": [
+              0.251142,
+              0.239213,
+              0.228889,
+              0.237897
+            ],
+            "visible_odd": 6,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.358012,
+            "effective_constraint_coverage": 0.51541,
+            "off_path_letters": 3012,
+            "off_path_changes": 928,
+            "off_path_rate": 0.308101,
+            "correct": 140,
+            "turnover": 0.0,
+            "self_final": [
+              0.005789,
+              0.052146,
+              0.207514,
+              0.55005
+            ],
+            "self_except_first": [
+              0.157808,
+              0.19967,
+              0.263741,
+              0.299769
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.569789,
+            "effective_constraint_coverage": 0.569789,
+            "off_path_letters": 1718,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 131,
+            "turnover": 0.401836,
+            "self_final": [
+              0.07619,
+              0.178825,
+              0.307215,
+              0.337913
+            ],
+            "self_except_first": [
+              0.270506,
+              0.257982,
+              0.247366,
+              0.254103
+            ],
+            "visible_odd": 6,
+            "common": {
+              "rows": 3,
+              "adaptive": 3,
+              "control": 2
+            }
+          }
+        }
+      },
+      {
+        "seed": 49,
+        "prevented": 2,
+        "induced": 0,
+        "persistent": 3,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.277118,
+            "effective_constraint_coverage": 0.464331,
+            "off_path_letters": 3448,
+            "off_path_changes": 1110,
+            "off_path_rate": 0.321926,
+            "correct": 132,
+            "turnover": 0.2923,
+            "self_final": [
+              0.090702,
+              0.081443,
+              0.059445,
+              0.060594
+            ],
+            "self_except_first": [
+              0.135097,
+              0.144477,
+              0.146658,
+              0.147523
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.268882,
+            "effective_constraint_coverage": 0.268882,
+            "off_path_letters": 3471,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.292985,
+            "self_final": [
+              0.195108,
+              0.11009,
+              0.081767,
+              0.090929
+            ],
+            "self_except_first": [
+              0.202376,
+              0.210704,
+              0.204977,
+              0.199194
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.319444,
+            "effective_constraint_coverage": 0.479855,
+            "off_path_letters": 3272,
+            "off_path_changes": 928,
+            "off_path_rate": 0.283619,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.090702,
+              0.126205,
+              0.184485,
+              0.22598
+            ],
+            "self_except_first": [
+              0.135097,
+              0.163459,
+              0.198703,
+              0.223479
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.277118,
+            "effective_constraint_coverage": 0.277118,
+            "off_path_letters": 3448,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.2923,
+            "self_final": [
+              0.222286,
+              0.110531,
+              0.08285,
+              0.091473
+            ],
+            "self_except_first": [
+              0.219068,
+              0.227152,
+              0.219626,
+              0.213595
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.180183,
+            "effective_constraint_coverage": 0.313504,
+            "off_path_letters": 3990,
+            "off_path_changes": 931,
+            "off_path_rate": 0.233333,
+            "correct": 131,
+            "turnover": 0.214105,
+            "self_final": [
+              0.951518,
+              0.996065,
+              0.995589,
+              0.991876
+            ],
+            "self_except_first": [
+              0.196064,
+              0.191949,
+              0.184312,
+              0.184645
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.197515,
+            "effective_constraint_coverage": 0.197515,
+            "off_path_letters": 3934,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 133,
+            "turnover": 0.212495,
+            "self_final": [
+              0.967869,
+              0.997255,
+              0.996965,
+              0.994746
+            ],
+            "self_except_first": [
+              0.277557,
+              0.277781,
+              0.266668,
+              0.262873
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.143107,
+            "effective_constraint_coverage": 0.243199,
+            "off_path_letters": 4357,
+            "off_path_changes": 735,
+            "off_path_rate": 0.168694,
+            "correct": 131,
+            "turnover": 0.0,
+            "self_final": [
+              0.951518,
+              0.997142,
+              0.997162,
+              0.995159
+            ],
+            "self_except_first": [
+              0.196064,
+              0.204492,
+              0.219483,
+              0.239058
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.180183,
+            "effective_constraint_coverage": 0.180183,
+            "off_path_letters": 3990,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.214105,
+            "self_final": [
+              0.973452,
+              0.997661,
+              0.997378,
+              0.995558
+            ],
+            "self_except_first": [
+              0.300959,
+              0.303315,
+              0.286432,
+              0.281698
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 50,
+        "prevented": 36,
+        "induced": 44,
+        "persistent": 30,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.490444,
+            "effective_constraint_coverage": 0.720874,
+            "off_path_letters": 2114,
+            "off_path_changes": 1092,
+            "off_path_rate": 0.516556,
+            "correct": 132,
+            "turnover": 0.231813,
+            "self_final": [
+              0.224358,
+              0.191314,
+              0.167738,
+              0.144717
+            ],
+            "self_except_first": [
+              0.150727,
+              0.139582,
+              0.147297,
+              0.158505
+            ],
+            "visible_odd": 1
+          },
+          "original_masks": {
+            "constraint_coverage": 0.494691,
+            "effective_constraint_coverage": 0.494691,
+            "off_path_letters": 2091,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.228387,
+            "self_final": [
+              0.365899,
+              0.287161,
+              0.23599,
+              0.195814
+            ],
+            "self_except_first": [
+              0.221708,
+              0.210224,
+              0.215046,
+              0.221648
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.331468,
+            "effective_constraint_coverage": 0.48327,
+            "off_path_letters": 3100,
+            "off_path_changes": 916,
+            "off_path_rate": 0.295484,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.224358,
+              0.224403,
+              0.234511,
+              0.225169
+            ],
+            "self_except_first": [
+              0.150727,
+              0.146882,
+              0.168885,
+              0.192929
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.490444,
+            "effective_constraint_coverage": 0.490444,
+            "off_path_letters": 2114,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.231813,
+            "self_final": [
+              0.389852,
+              0.311652,
+              0.244786,
+              0.212117
+            ],
+            "self_except_first": [
+              0.239568,
+              0.22851,
+              0.231783,
+              0.239279
+            ],
+            "visible_odd": 4,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.476871,
+            "effective_constraint_coverage": 0.64437,
+            "off_path_letters": 2331,
+            "off_path_changes": 894,
+            "off_path_rate": 0.383526,
+            "correct": 136,
+            "turnover": 0.289594,
+            "self_final": [
+              0.026536,
+              0.048136,
+              0.092055,
+              0.090946
+            ],
+            "self_except_first": [
+              0.120968,
+              0.120936,
+              0.137307,
+              0.146191
+            ],
+            "visible_odd": 1
+          },
+          "original_masks": {
+            "constraint_coverage": 0.465335,
+            "effective_constraint_coverage": 0.465335,
+            "off_path_letters": 2402,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 142,
+            "turnover": 0.28819,
+            "self_final": [
+              0.232739,
+              0.318225,
+              0.309812,
+              0.265326
+            ],
+            "self_except_first": [
+              0.211397,
+              0.217497,
+              0.229554,
+              0.240093
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.186237,
+            "effective_constraint_coverage": 0.339446,
+            "off_path_letters": 4069,
+            "off_path_changes": 1037,
+            "off_path_rate": 0.254854,
+            "correct": 151,
+            "turnover": 0.0,
+            "self_final": [
+              0.026536,
+              0.049352,
+              0.157151,
+              0.24662
+            ],
+            "self_except_first": [
+              0.120968,
+              0.142303,
+              0.190813,
+              0.213485
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.476871,
+            "effective_constraint_coverage": 0.476871,
+            "off_path_letters": 2331,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 142,
+            "turnover": 0.289594,
+            "self_final": [
+              0.251628,
+              0.328059,
+              0.35388,
+              0.323971
+            ],
+            "self_except_first": [
+              0.232069,
+              0.241752,
+              0.260637,
+              0.270342
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 51,
+        "prevented": 35,
+        "induced": 56,
+        "persistent": 53,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.450786,
+            "effective_constraint_coverage": 0.68859,
+            "off_path_letters": 2345,
+            "off_path_changes": 1158,
+            "off_path_rate": 0.493817,
+            "correct": 132,
+            "turnover": 0.224397,
+            "self_final": [
+              0.119001,
+              0.220737,
+              0.259592,
+              0.249468
+            ],
+            "self_except_first": [
+              0.206628,
+              0.203603,
+              0.205122,
+              0.208649
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.433942,
+            "effective_constraint_coverage": 0.433942,
+            "off_path_letters": 2438,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.222993,
+            "self_final": [
+              0.31114,
+              0.460983,
+              0.516728,
+              0.489502
+            ],
+            "self_except_first": [
+              0.31627,
+              0.316075,
+              0.310372,
+              0.30238
+            ],
+            "visible_odd": 3,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.290174,
+            "effective_constraint_coverage": 0.447171,
+            "off_path_letters": 3291,
+            "off_path_changes": 922,
+            "off_path_rate": 0.280158,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.119001,
+              0.239033,
+              0.360324,
+              0.443907
+            ],
+            "self_except_first": [
+              0.206628,
+              0.220684,
+              0.248258,
+              0.270437
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.450786,
+            "effective_constraint_coverage": 0.450786,
+            "off_path_letters": 2345,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.224397,
+            "self_final": [
+              0.343418,
+              0.513011,
+              0.57886,
+              0.550842
+            ],
+            "self_except_first": [
+              0.348621,
+              0.347927,
+              0.34181,
+              0.329976
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.314537,
+            "effective_constraint_coverage": 0.478162,
+            "off_path_letters": 3294,
+            "off_path_changes": 1003,
+            "off_path_rate": 0.304493,
+            "correct": 136,
+            "turnover": 0.202254,
+            "self_final": [
+              0.144116,
+              0.127189,
+              0.133173,
+              0.141578
+            ],
+            "self_except_first": [
+              0.212589,
+              0.209503,
+              0.213475,
+              0.220135
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.310147,
+            "effective_constraint_coverage": 0.310147,
+            "off_path_letters": 3294,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 133,
+            "turnover": 0.201158,
+            "self_final": [
+              0.565861,
+              0.618725,
+              0.589155,
+              0.53929
+            ],
+            "self_except_first": [
+              0.332722,
+              0.33282,
+              0.333019,
+              0.332742
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.229741,
+            "effective_constraint_coverage": 0.354769,
+            "off_path_letters": 3833,
+            "off_path_changes": 890,
+            "off_path_rate": 0.232194,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.144116,
+              0.127522,
+              0.133636,
+              0.143746
+            ],
+            "self_except_first": [
+              0.212589,
+              0.223368,
+              0.247506,
+              0.270878
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.314537,
+            "effective_constraint_coverage": 0.314537,
+            "off_path_letters": 3294,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 135,
+            "turnover": 0.202254,
+            "self_final": [
+              0.649897,
+              0.712076,
+              0.667967,
+              0.601906
+            ],
+            "self_except_first": [
+              0.366862,
+              0.36815,
+              0.36516,
+              0.364147
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 52,
+        "prevented": 45,
+        "induced": 38,
+        "persistent": 51,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.521608,
+            "effective_constraint_coverage": 0.708936,
+            "off_path_letters": 2043,
+            "off_path_changes": 884,
+            "off_path_rate": 0.432697,
+            "correct": 132,
+            "turnover": 0.239656,
+            "self_final": [
+              0.06883,
+              0.039726,
+              0.020976,
+              0.017697
+            ],
+            "self_except_first": [
+              0.148753,
+              0.148679,
+              0.13394,
+              0.125596
+            ],
+            "visible_odd": 8
+          },
+          "original_masks": {
+            "constraint_coverage": 0.512856,
+            "effective_constraint_coverage": 0.512856,
+            "off_path_letters": 2108,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.242944,
+            "self_final": [
+              0.157447,
+              0.169304,
+              0.165815,
+              0.181147
+            ],
+            "self_except_first": [
+              0.221318,
+              0.225059,
+              0.204834,
+              0.188251
+            ],
+            "visible_odd": 4,
+            "common": {
+              "rows": 3,
+              "adaptive": 3,
+              "control": 3
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.384556,
+            "effective_constraint_coverage": 0.532312,
+            "off_path_letters": 2922,
+            "off_path_changes": 816,
+            "off_path_rate": 0.279261,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.06883,
+              0.042837,
+              0.030027,
+              0.029466
+            ],
+            "self_except_first": [
+              0.148753,
+              0.159637,
+              0.169939,
+              0.180689
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.521608,
+            "effective_constraint_coverage": 0.521608,
+            "off_path_letters": 2043,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.239656,
+            "self_final": [
+              0.171111,
+              0.195846,
+              0.202963,
+              0.211948
+            ],
+            "self_except_first": [
+              0.240745,
+              0.248269,
+              0.227786,
+              0.207799
+            ],
+            "visible_odd": 7,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.375803,
+            "effective_constraint_coverage": 0.598571,
+            "off_path_letters": 2771,
+            "off_path_changes": 1183,
+            "off_path_rate": 0.426922,
+            "correct": 131,
+            "turnover": 0.280895,
+            "self_final": [
+              0.867592,
+              0.226362,
+              0.03826,
+              0.022591
+            ],
+            "self_except_first": [
+              0.21565,
+              0.214082,
+              0.21569,
+              0.209811
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.37741,
+            "effective_constraint_coverage": 0.37741,
+            "off_path_letters": 2773,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 136,
+            "turnover": 0.282573,
+            "self_final": [
+              0.939774,
+              0.605207,
+              0.234175,
+              0.10549
+            ],
+            "self_except_first": [
+              0.320396,
+              0.337518,
+              0.33232,
+              0.313269
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.302571,
+            "effective_constraint_coverage": 0.481089,
+            "off_path_letters": 3287,
+            "off_path_changes": 985,
+            "off_path_rate": 0.299665,
+            "correct": 137,
+            "turnover": 0.0,
+            "self_final": [
+              0.867592,
+              0.398013,
+              0.077568,
+              0.045557
+            ],
+            "self_except_first": [
+              0.21565,
+              0.254142,
+              0.29598,
+              0.298817
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.375803,
+            "effective_constraint_coverage": 0.375803,
+            "off_path_letters": 2771,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 133,
+            "turnover": 0.280895,
+            "self_final": [
+              0.963696,
+              0.710117,
+              0.273727,
+              0.133697
+            ],
+            "self_except_first": [
+              0.35143,
+              0.37712,
+              0.371727,
+              0.349516
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 53,
+        "prevented": 53,
+        "induced": 49,
+        "persistent": 43,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.469238,
+            "effective_constraint_coverage": 0.70423,
+            "off_path_letters": 2283,
+            "off_path_changes": 1114,
+            "off_path_rate": 0.487954,
+            "correct": 132,
+            "turnover": 0.272983,
+            "self_final": [
+              0.042472,
+              0.047068,
+              0.050364,
+              0.051241
+            ],
+            "self_except_first": [
+              0.108023,
+              0.102075,
+              0.104136,
+              0.110219
+            ],
+            "visible_odd": 1
+          },
+          "original_masks": {
+            "constraint_coverage": 0.477273,
+            "effective_constraint_coverage": 0.477273,
+            "off_path_letters": 2264,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.272229,
+            "self_final": [
+              0.169501,
+              0.188214,
+              0.170467,
+              0.136856
+            ],
+            "self_except_first": [
+              0.16819,
+              0.159065,
+              0.154665,
+              0.157682
+            ],
+            "visible_odd": 4,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.320678,
+            "effective_constraint_coverage": 0.483213,
+            "off_path_letters": 3165,
+            "off_path_changes": 887,
+            "off_path_rate": 0.280253,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.042472,
+              0.057943,
+              0.067938,
+              0.068807
+            ],
+            "self_except_first": [
+              0.108023,
+              0.111227,
+              0.131697,
+              0.152147
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.469238,
+            "effective_constraint_coverage": 0.469238,
+            "off_path_letters": 2283,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.272983,
+            "self_final": [
+              0.18806,
+              0.218484,
+              0.201423,
+              0.157355
+            ],
+            "self_except_first": [
+              0.185272,
+              0.172532,
+              0.167778,
+              0.170545
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.403639,
+            "effective_constraint_coverage": 0.575241,
+            "off_path_letters": 2726,
+            "off_path_changes": 868,
+            "off_path_rate": 0.318415,
+            "correct": 119,
+            "turnover": 0.250993,
+            "self_final": [
+              0.413552,
+              0.011854,
+              0.004601,
+              0.011246
+            ],
+            "self_except_first": [
+              0.122004,
+              0.126287,
+              0.141887,
+              0.15108
+            ],
+            "visible_odd": 2
+          },
+          "original_masks": {
+            "constraint_coverage": 0.407427,
+            "effective_constraint_coverage": 0.407427,
+            "off_path_letters": 2722,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 129,
+            "turnover": 0.252637,
+            "self_final": [
+              0.727148,
+              0.423493,
+              0.347288,
+              0.357657
+            ],
+            "self_except_first": [
+              0.192714,
+              0.197581,
+              0.213971,
+              0.228639
+            ],
+            "visible_odd": 3,
+            "common": {
+              "rows": 2,
+              "adaptive": 2,
+              "control": 1
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.288941,
+            "effective_constraint_coverage": 0.432048,
+            "off_path_letters": 3408,
+            "off_path_changes": 769,
+            "off_path_rate": 0.225646,
+            "correct": 126,
+            "turnover": 0.0,
+            "self_final": [
+              0.413552,
+              0.065445,
+              0.012006,
+              0.018526
+            ],
+            "self_except_first": [
+              0.122004,
+              0.140945,
+              0.156846,
+              0.171448
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.403639,
+            "effective_constraint_coverage": 0.403639,
+            "off_path_letters": 2726,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 134,
+            "turnover": 0.250993,
+            "self_final": [
+              0.812954,
+              0.515218,
+              0.385256,
+              0.391544
+            ],
+            "self_except_first": [
+              0.210774,
+              0.215822,
+              0.230332,
+              0.246906
+            ],
+            "visible_odd": 3,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 54,
+        "prevented": 41,
+        "induced": 66,
+        "persistent": 55,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.521321,
+            "effective_constraint_coverage": 0.742826,
+            "off_path_letters": 2007,
+            "off_path_changes": 1021,
+            "off_path_rate": 0.508719,
+            "correct": 132,
+            "turnover": 0.276613,
+            "self_final": [
+              0.172661,
+              0.154663,
+              0.115121,
+              0.111724
+            ],
+            "self_except_first": [
+              0.159892,
+              0.16691,
+              0.178278,
+              0.18674
+            ],
+            "visible_odd": 4
+          },
+          "original_masks": {
+            "constraint_coverage": 0.51452,
+            "effective_constraint_coverage": 0.51452,
+            "off_path_letters": 2065,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.276476,
+            "self_final": [
+              0.315441,
+              0.329634,
+              0.361161,
+              0.382259
+            ],
+            "self_except_first": [
+              0.259705,
+              0.257177,
+              0.258588,
+              0.257931
+            ],
+            "visible_odd": 4,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.364354,
+            "effective_constraint_coverage": 0.536128,
+            "off_path_letters": 3013,
+            "off_path_changes": 927,
+            "off_path_rate": 0.307667,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.172661,
+              0.272325,
+              0.459035,
+              0.574661
+            ],
+            "self_except_first": [
+              0.159892,
+              0.190908,
+              0.23357,
+              0.258435
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.521321,
+            "effective_constraint_coverage": 0.521321,
+            "off_path_letters": 2007,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.276613,
+            "self_final": [
+              0.349491,
+              0.354449,
+              0.420005,
+              0.441138
+            ],
+            "self_except_first": [
+              0.286709,
+              0.282784,
+              0.281391,
+              0.27753
+            ],
+            "visible_odd": 7,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.571109,
+            "effective_constraint_coverage": 0.766185,
+            "off_path_letters": 1817,
+            "off_path_changes": 936,
+            "off_path_rate": 0.515135,
+            "correct": 141,
+            "turnover": 0.279679,
+            "self_final": [
+              0.007342,
+              5.2e-05,
+              9e-06,
+              1e-05
+            ],
+            "self_except_first": [
+              0.131796,
+              0.085653,
+              0.072484,
+              0.075852
+            ],
+            "visible_odd": 5
+          },
+          "original_masks": {
+            "constraint_coverage": 0.573204,
+            "effective_constraint_coverage": 0.573204,
+            "off_path_letters": 1825,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 140,
+            "turnover": 0.279285,
+            "self_final": [
+              0.147913,
+              0.056205,
+              0.031901,
+              0.04529
+            ],
+            "self_except_first": [
+              0.229665,
+              0.172498,
+              0.143529,
+              0.144353
+            ],
+            "visible_odd": 7,
+            "common": {
+              "rows": 4,
+              "adaptive": 4,
+              "control": 3
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.353794,
+            "effective_constraint_coverage": 0.519312,
+            "off_path_letters": 3027,
+            "off_path_changes": 958,
+            "off_path_rate": 0.316485,
+            "correct": 122,
+            "turnover": 0.0,
+            "self_final": [
+              0.007342,
+              0.000133,
+              0.000887,
+              0.006188
+            ],
+            "self_except_first": [
+              0.131796,
+              0.101227,
+              0.101998,
+              0.117131
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.571109,
+            "effective_constraint_coverage": 0.571109,
+            "off_path_letters": 1817,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 136,
+            "turnover": 0.279679,
+            "self_final": [
+              0.148246,
+              0.037821,
+              0.028672,
+              0.038769
+            ],
+            "self_except_first": [
+              0.253188,
+              0.187248,
+              0.157225,
+              0.157904
+            ],
+            "visible_odd": 6,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 55,
+        "prevented": 40,
+        "induced": 69,
+        "persistent": 45,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.512598,
+            "effective_constraint_coverage": 0.753099,
+            "off_path_letters": 1984,
+            "off_path_changes": 1075,
+            "off_path_rate": 0.541835,
+            "correct": 132,
+            "turnover": 0.241146,
+            "self_final": [
+              0.010339,
+              0.021726,
+              0.037918,
+              0.045134
+            ],
+            "self_except_first": [
+              0.140195,
+              0.170666,
+              0.201236,
+              0.22228
+            ],
+            "visible_odd": 5
+          },
+          "original_masks": {
+            "constraint_coverage": 0.511708,
+            "effective_constraint_coverage": 0.511708,
+            "off_path_letters": 1997,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.244075,
+            "self_final": [
+              0.042331,
+              0.04323,
+              0.062606,
+              0.083462
+            ],
+            "self_except_first": [
+              0.205173,
+              0.247375,
+              0.284523,
+              0.311313
+            ],
+            "visible_odd": 5,
+            "common": {
+              "rows": 2,
+              "adaptive": 2,
+              "control": 2
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.295225,
+            "effective_constraint_coverage": 0.480028,
+            "off_path_letters": 3319,
+            "off_path_changes": 1029,
+            "off_path_rate": 0.310033,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.010339,
+              0.031016,
+              0.111228,
+              0.227858
+            ],
+            "self_except_first": [
+              0.140195,
+              0.183818,
+              0.245217,
+              0.293748
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.512598,
+            "effective_constraint_coverage": 0.512598,
+            "off_path_letters": 1984,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.241146,
+            "self_final": [
+              0.042002,
+              0.040943,
+              0.05875,
+              0.088796
+            ],
+            "self_except_first": [
+              0.222343,
+              0.267514,
+              0.307136,
+              0.336647
+            ],
+            "visible_odd": 7,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.333506,
+            "effective_constraint_coverage": 0.565226,
+            "off_path_letters": 2907,
+            "off_path_changes": 1128,
+            "off_path_rate": 0.388029,
+            "correct": 128,
+            "turnover": 0.266321,
+            "self_final": [
+              0.040918,
+              0.159082,
+              0.62759,
+              0.700887
+            ],
+            "self_except_first": [
+              0.196359,
+              0.237962,
+              0.281025,
+              0.302523
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.347337,
+            "effective_constraint_coverage": 0.347337,
+            "off_path_letters": 2873,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 131,
+            "turnover": 0.266732,
+            "self_final": [
+              0.260121,
+              0.44701,
+              0.715867,
+              0.788377
+            ],
+            "self_except_first": [
+              0.28584,
+              0.351905,
+              0.398636,
+              0.415368
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.22007,
+            "effective_constraint_coverage": 0.368974,
+            "off_path_letters": 3787,
+            "off_path_changes": 812,
+            "off_path_rate": 0.214418,
+            "correct": 136,
+            "turnover": 0.0,
+            "self_final": [
+              0.040918,
+              0.193967,
+              0.716724,
+              0.837651
+            ],
+            "self_except_first": [
+              0.196359,
+              0.287983,
+              0.389373,
+              0.428336
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.333506,
+            "effective_constraint_coverage": 0.333506,
+            "off_path_letters": 2907,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 139,
+            "turnover": 0.266321,
+            "self_final": [
+              0.309841,
+              0.510991,
+              0.732532,
+              0.789406
+            ],
+            "self_except_first": [
+              0.312969,
+              0.385003,
+              0.432775,
+              0.452847
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      },
+      {
+        "seed": 56,
+        "prevented": 40,
+        "induced": 48,
+        "persistent": 46,
+        "before": {
+          "adaptive": {
+            "constraint_coverage": 0.496069,
+            "effective_constraint_coverage": 0.703512,
+            "off_path_letters": 2089,
+            "off_path_changes": 920,
+            "off_path_rate": 0.440402,
+            "correct": 132,
+            "turnover": 0.258083,
+            "self_final": [
+              0.198291,
+              0.130052,
+              0.065535,
+              0.045423
+            ],
+            "self_except_first": [
+              0.205093,
+              0.184232,
+              0.165614,
+              0.152482
+            ],
+            "visible_odd": 6
+          },
+          "original_masks": {
+            "constraint_coverage": 0.507547,
+            "effective_constraint_coverage": 0.507547,
+            "off_path_letters": 2074,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.259916,
+            "self_final": [
+              0.493367,
+              0.415687,
+              0.305992,
+              0.234998
+            ],
+            "self_except_first": [
+              0.305547,
+              0.280855,
+              0.249429,
+              0.225696
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.259326,
+            "effective_constraint_coverage": 0.450298,
+            "off_path_letters": 3521,
+            "off_path_changes": 1124,
+            "off_path_rate": 0.319227,
+            "correct": 132,
+            "turnover": 0.0,
+            "self_final": [
+              0.198291,
+              0.133244,
+              0.091678,
+              0.081688
+            ],
+            "self_except_first": [
+              0.205093,
+              0.199399,
+              0.202335,
+              0.20438
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.496069,
+            "effective_constraint_coverage": 0.496069,
+            "off_path_letters": 2089,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 132,
+            "turnover": 0.258083,
+            "self_final": [
+              0.565414,
+              0.463064,
+              0.334775,
+              0.261709
+            ],
+            "self_except_first": [
+              0.339394,
+              0.311514,
+              0.273462,
+              0.245272
+            ],
+            "visible_odd": 2,
+            "common": {
+              "rows": 1,
+              "adaptive": 1,
+              "control": 1
+            }
+          }
+        },
+        "after": {
+          "adaptive": {
+            "constraint_coverage": 0.222854,
+            "effective_constraint_coverage": 0.40427,
+            "off_path_letters": 3767,
+            "off_path_changes": 1213,
+            "off_path_rate": 0.322007,
+            "correct": 129,
+            "turnover": 0.294921,
+            "self_final": [
+              0.069873,
+              0.034482,
+              0.000521,
+              0.000586
+            ],
+            "self_except_first": [
+              0.196856,
+              0.188334,
+              0.184324,
+              0.185737
+            ],
+            "visible_odd": 0
+          },
+          "original_masks": {
+            "constraint_coverage": 0.220673,
+            "effective_constraint_coverage": 0.220673,
+            "off_path_letters": 3816,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 141,
+            "turnover": 0.296239,
+            "self_final": [
+              0.537818,
+              0.333819,
+              0.008131,
+              0.004547
+            ],
+            "self_except_first": [
+              0.314617,
+              0.298043,
+              0.286282,
+              0.276112
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "frozen": {
+            "constraint_coverage": 0.23657,
+            "effective_constraint_coverage": 0.44123,
+            "off_path_letters": 3638,
+            "off_path_changes": 1185,
+            "off_path_rate": 0.325728,
+            "correct": 129,
+            "turnover": 0.0,
+            "self_final": [
+              0.069873,
+              0.039691,
+              0.026969,
+              0.013796
+            ],
+            "self_except_first": [
+              0.196856,
+              0.213571,
+              0.239815,
+              0.25944
+            ],
+            "visible_odd": 0,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          },
+          "donor": {
+            "constraint_coverage": 0.222854,
+            "effective_constraint_coverage": 0.222854,
+            "off_path_letters": 3767,
+            "off_path_changes": 0,
+            "off_path_rate": 0.0,
+            "correct": 116,
+            "turnover": 0.294921,
+            "self_final": [
+              0.589459,
+              0.36108,
+              0.010465,
+              0.005571
+            ],
+            "self_except_first": [
+              0.351344,
+              0.335642,
+              0.316603,
+              0.307943
+            ],
+            "visible_odd": 1,
+            "common": {
+              "rows": 0,
+              "adaptive": 0,
+              "control": 0
+            }
+          }
+        }
+      }
+    ],
+    "scores": {
+      "adaptive": {
+        "raw_pct": 50.379,
+        "cycle4_balanced_pct": 50.786,
+        "included_rows_per_seed": 264,
+        "joint_balanced_pct": 50.645,
+        "joint_rows_per_seed": 264,
+        "strata": {
+          "beyond_one_edit": {
+            "families": 66,
+            "infeasible_families": 33,
+            "feasible_families": 33,
+            "raw_pct": 50.379,
+            "class_balanced_pct": 50.379
+          },
+          "connected": {
+            "families": 62,
+            "infeasible_families": 31,
+            "feasible_families": 31,
+            "raw_pct": 50.323,
+            "class_balanced_pct": 50.323
+          },
+          "disconnected": {
+            "families": 4,
+            "infeasible_families": 2,
+            "feasible_families": 2
+          }
+        },
+        "correct_bits": [
+          "010110000000000011111101001110111110011111001101001011010011000001101110011001111011101111111101010100011111010100010011111101011011010110010110110000000011011001101101110000100010001010110100010010000001000100110101111001010000111111011111001110011010100010011000",
+          "010110100010000010011111111101110100011111010111100011011010010011111011111111111001101010011100111110001110111110001110110110111101101011101000101001000000001001001100110101000101100011111101101010110000000000000001010110110100011101100001111111110100011110010100",
+          "101000111101010010100110110001011011100000111010011100101110100010011100010010010110010101100011000101111110001001100101111100011100101000010111110101001000011110010011001011011000011101010011011101000101010101110100100101001001101010010110111001000101010101100011",
+          "010111000010010101010011101110111100011111000101101011010001010111010100101101100001100010011100011100000001110110011010111011101011111110000110010010110011100001101110110000000111000010010101111010111000001010100011011011110110000111101101000110111010101010011100",
+          "010111000010000011011101111111110000011111001001101011010001001111111111001110111001101010011100010010010111110110011011111100010011110100001000101010100000000001111111110100000000000011111111100010110101000100000100110011010100011011101001111001001010111010011100",
+          "010011110001101111011111000010010001010000101100110011011001010011001000010010001001101010110100010110110001010111011110011111111011000011011100000110110111011010001100111001100111011011001100011000000000111001010101110000100000011111011100100110100101110011100010",
+          "110000011000010011101111011100100011100001000101100010010001001000110110000010011100101011100001000000011110101010011100011010111111100101101100111111111000000011000000101100000111100100000100100001100101100101111100101100001001001000010011011101110001010001100011",
+          "010010010011101000011011001011111100110111101101100010001101001011100011101000100111100010010101101111111011010001000110001111010011011000010011000010011100111010101110110000101001010011011100110101110110111010101011110100011110010101101000111100101010001011101111",
+          "000000000010000001111011010011110001111111001110000001011001100011001111111110011001010000000000111010010010001011001110010111011101111110001000111001000000100001101101101000101101001011111111100111000001010100000000110011100110100111101001011111000101010110110011",
+          "010111101000001101111001000110010100001101000000001000001011011100001000111000111101101010110100111011110011111101100101010010010011000101111110001011110010001001101100111101100111100010011111100100101011101010001011000000000110100101111001000111110010101010010000"
+        ]
+      },
+      "original_masks": {
+        "raw_pct": 51.78,
+        "cycle4_balanced_pct": 50.655,
+        "included_rows_per_seed": 264,
+        "joint_balanced_pct": 51.043,
+        "joint_rows_per_seed": 264,
+        "strata": {
+          "beyond_one_edit": {
+            "families": 66,
+            "infeasible_families": 33,
+            "feasible_families": 33,
+            "raw_pct": 51.78,
+            "class_balanced_pct": 51.78
+          },
+          "connected": {
+            "families": 62,
+            "infeasible_families": 31,
+            "feasible_families": 31,
+            "raw_pct": 51.935,
+            "class_balanced_pct": 51.935
+          },
+          "disconnected": {
+            "families": 4,
+            "infeasible_families": 2,
+            "feasible_families": 2
+          }
+        },
+        "correct_bits": [
+          "011111100000100111010111001110001101011111000101000011010111001001101011011101101001111011101100011110001011110100011010111111101011011111111000100010000011110001100100110001110011001110101100011010110010101000001011111111110010010111001101001110111001011110111000",
+          "011111000011010010010000111011010111000010011010101101111110110011111100110110011010010110100011100101111100110110100100110100111001010110000101101001100000011101010111100011010100011111010011101001000001010100100100011101000100101001010110111100000100101110011100",
+          "101000111101010010100110110001011011100000111010011100101110100010011100010110010110010101100011000101111110001001100101111100011100101000010111110101001000011110010011001011011000011101010011011101000101010101110100101101001001101010010110111001000101010101100011",
+          "010111010111001001011011101011001101011110001011100110100001111111001011101111110001111010001100001100010001110110110110111001101011010111001100000010110011100101101010110111100100111010101111110000001000100010001010011101010100100111101010000110101010101010011111",
+          "010111000111010011011001111011010011000010011010101101100111100011111100000110011010010110100011000001110001110110100101111100010011110100000101101010100000011101010111100011010000011111010011101001000101010100110100111001000101101011010110111001001010101010011100",
+          "010111010000000011110110000000100001001101101111110011011001011111101010010000101001111010010100000111000111001011010111001111101110000011111000010100000110111110111100111101100111000011100000011010110010101101011111110011100000000111100000101111010101100111101001",
+          "110111001100010011010000011111010011000000011010101110100101101000111100000110011101000011110010000001101000110110100111011100011011110100000111101110101000011111000110111001010100000100010111100101010111010101110100101101001001100000010110001101000010111001011101",
+          "010011000111010000011011011001011111000010111010101000101101100011010100101111010110110110101011110101111001110101100101011100010010000000010111000010011100011110010011100010111000011111010011110101010101010110110110111001001101101001010110111101001010101011011001",
+          "001111000111010101110001010011010000000010011011000111101111010011110101110111011011010100100011100000100000110111000100010100001101010110000101101010100000011101010111101001011100011011010011101001000001010100110101111101000101001011010010011111000110111110011100",
+          "011000111100100101100101000110010110011100000111001001011001110100100011111101101101111010011101110001110111010101011010000101110111110001111010011101000011100001110110111100000101100010101110100011111011101010001010000010110110010101111101000111110011011110000100"
+        ]
+      },
+      "frozen": {
+        "raw_pct": 50.379,
+        "cycle4_balanced_pct": 50.494,
+        "included_rows_per_seed": 264,
+        "joint_balanced_pct": 50.562,
+        "joint_rows_per_seed": 264,
+        "strata": {
+          "beyond_one_edit": {
+            "families": 66,
+            "infeasible_families": 33,
+            "feasible_families": 33,
+            "raw_pct": 50.379,
+            "class_balanced_pct": 50.379
+          },
+          "connected": {
+            "families": 62,
+            "infeasible_families": 31,
+            "feasible_families": 31,
+            "raw_pct": 50.363,
+            "class_balanced_pct": 50.363
+          },
+          "disconnected": {
+            "families": 4,
+            "infeasible_families": 2,
+            "feasible_families": 2
+          }
+        },
+        "correct_bits": [
+          "010111001101010001011001110001011011100000111010011101100111010000011100010110011000101001100011000101110001110101100101111100110011010111010110001010111000011100110011001011011000001101110011011101000011010101010000000100001001100010010100111001001010101010001100",
+          "011111111001000010101111001110100100011111000101100011010001011111100011000000001001101001111011000000001110011010110010001011111111111110101000111111110000000000100100110100101111100000000000000010111000101011111111101101001111101111101001111011110011110101100011",
+          "101000111101010010100110110001011011100000111010011100101110100000011100010010010110010101100011000101111110001001100101111100011100101000010111110101001000011110010011001011011000011101010011011101000101010101110100100101001001101010010110111001010101010101100011",
+          "010110001101010001011001001110001111001110000111001011000001110111110100111011110010000011111111010100000001110110011010110111010011111110010111011010111011110001110111111000011001011010110011011101111001001011110101011011110010001110000111100110111010101011011110",
+          "010111000000000001011101111111110000011111001001101011010001001111111111001110111001100010001100010010010111110110011011111100010011110100001000101010100000000001111111110100000000000011111111100010110101000100000100110001010101011011101001111001001010111010011100",
+          "101000110010101110101111001110101100010011001101100011011001011101100011001011101001101010011100111010001110001010011110001011101101001011101000110101110111100000001100110100100111100010101100101010101010101010011011010010110100010111101100000110110101010101100011",
+          "100000111010101110100110101100100100011011000111100010010001011100100010101010101000101010011100111010011110001010011110001010101100100001001000110101000111100011101000110100100111100110101100100001101010100010001011010010110110010101111001001100110101010101100011",
+          "010011000001000101011001001000011100110011111110000000001100000010001000110100010110100100110001000101110001110000100111011100010011110000010111001010110001001110000011000000101001011011011111010101100101111101101010001101011110000111010100111000101010101110001111",
+          "000000000010101101111111001111110100011111000111000011011001011011101011111100011001100010010000111010000010001010001110011111011101111111101000111001000001100001101100100100100111001011111111100010110011000110000011010010100110110111101001001110000101010110110011",
+          "101100110010100110100111000110100100011111000001101011000001011101100000111000111001101010011100111010001110001010010010001011101100000011101010010001010111100001101100110100100111100010111100100010111010101010001011000000110110010101111001000110111101110110100011"
+        ]
+      },
+      "donor": {
+        "raw_pct": 50.795,
+        "cycle4_balanced_pct": 48.377,
+        "included_rows_per_seed": 264,
+        "joint_balanced_pct": 48.98,
+        "joint_rows_per_seed": 264,
+        "strata": {
+          "beyond_one_edit": {
+            "families": 66,
+            "infeasible_families": 33,
+            "feasible_families": 33,
+            "raw_pct": 50.795,
+            "class_balanced_pct": 50.795
+          },
+          "connected": {
+            "families": 62,
+            "infeasible_families": 31,
+            "feasible_families": 31,
+            "raw_pct": 51.129,
+            "class_balanced_pct": 51.129
+          },
+          "disconnected": {
+            "families": 4,
+            "infeasible_families": 2,
+            "feasible_families": 2
+          }
+        },
+        "correct_bits": [
+          "011101000001100111010111000100100110011011011101000011010001011101110111101001101001101010011110111011011001010000111110011111100100110101101100111010011111100011100100111100110110010011111110110010111010111011101001010000100000010101101100000110101011101010100100",
+          "010111011101100010011001110111011000010010011011011110100011000010111100010110010011010100001000000111011001010101010101111100110011111100000101000010011000011110110011101111011000001001011011111011000101000101100100101101001001101010000100111011001000101110011100",
+          "101000111101010010100110110001011011100000111010011100101110100010011100010110010110010101100011000101111110001001100101110100011100101000010111110101001000011110010011001011011000011101010011011101000101010101110100101101001001101010010110111001000101010101100011",
+          "010101000010111101111101000111100110111010001001001010010010111111010111000001110000000111111110110011100001110110011000101011010011011111001010001011110110000001101110111110000011101001100111000010111011101110111011010011010110010110111011011010100000101010011100",
+          "010111001101010001011001110011011011100011111010011100101110100010011100010110010110010101100011000111110001110101100101110100010011010100010111001010111000011110010011001011011000011001010011011101000101010101110100101101001001101010010110111001001010101010011100",
+          "001111110000100110010111001110110100101100000101110011010001010111111011001011100001111010011000110110001101001100111000101011111010010111101010100100010010101000011010110100100110010010011110111000111010010010111100011010110110010011001000000110010101111000100011",
+          "010011001100000000011000110011011010101000111011010100111110110110010100010111111110100111100111000000110100001111100101100101010001101100110110001010111100111010011111001001010010011111011101111001000000000100001101100100111011101010010010011010011101101000011101",
+          "010111001101010001011011110000011101100011111010011101101111100010111000010000110110010101100011000101110001110101100101010100010011010101010101000000101100011110110011000011011000111101010111111101000101010100010100101101001001011010110110111101101010101010011100",
+          "010111001001101101011011110111111001100011010010111110111001101010011100110101111110000100000010010111101000010101001000111100110111110100011101001011111000011010010011101111001010010001010011111111010101000101110000111101000101101010010000111010001010001010011100",
+          "010011101010001100100001001110110100011011001011101001110001000100100001101001101000101010011001110010100101111010001010000011000011100011100001000000100110011001001100010001000101000011101101101010011010100110111001000010110010011101001001000010110101111101100000"
+        ]
+      }
+    },
+    "adaptive_minus": {
+      "original_masks": {
+        "by_seed_pp": [
+          -6.99,
+          4.042,
+          -1.25,
+          -0.646,
+          -0.844,
+          -0.583,
+          6.521,
+          -1.333,
+          0.333,
+          -3.229
+        ],
+        "mean_pp": -0.398,
+        "seed_ci95_pp": [
+          -2.53,
+          1.816
+        ],
+        "pair_ci95_pp": [
+          -3.624,
+          1.708
+        ],
+        "crossed_ci95_pp": [
+          -4.668,
+          3.034
+        ],
+        "missing_draws": 16972,
+        "mean_missing": 1.502
+      },
+      "frozen": {
+        "by_seed_pp": [
+          2.177,
+          -3.719,
+          -1.094,
+          -7.125,
+          1.302,
+          -2.406,
+          4.646,
+          2.052,
+          2.062,
+          2.927
+        ],
+        "mean_pp": 0.082,
+        "seed_ci95_pp": [
+          -2.168,
+          2.017
+        ],
+        "pair_ci95_pp": [
+          -1.972,
+          2.549
+        ],
+        "crossed_ci95_pp": [
+          -3.423,
+          3.943
+        ],
+        "missing_draws": 16972,
+        "mean_missing": 1.502
+      },
+      "donor": {
+        "by_seed_pp": [
+          -1.625,
+          8.26,
+          -0.625,
+          -2.188,
+          -1.396,
+          1.594,
+          1.438,
+          -0.021,
+          -1.99,
+          13.198
+        ],
+        "mean_pp": 1.665,
+        "seed_ci95_pp": [
+          -0.907,
+          4.984
+        ],
+        "pair_ci95_pp": [
+          -1.549,
+          3.388
+        ],
+        "crossed_ci95_pp": [
+          -3.114,
+          5.549
+        ],
+        "missing_draws": 16972,
+        "mean_missing": 1.502
+      }
+    },
+    "flip_reduction": {
+      "by_seed_pp": [
+        5.531,
+        -10.979,
+        1.25,
+        -3.25,
+        -9.115,
+        3.312,
+        4.667,
+        -4.688,
+        -13.438,
+        -2.021
+      ],
+      "mean_pp": -2.873,
+      "seed_ci95_pp": [
+        -6.919,
+        1.008
+      ],
+      "pair_ci95_pp": [
+        -5.192,
+        -0.494
+      ],
+      "crossed_ci95_pp": [
+        -8.091,
+        1.807
+      ],
+      "missing_draws": 16972,
+      "mean_missing": 1.502
+    }
+  }
+}

@@ -253,6 +253,11 @@ class ExperimentTests(unittest.TestCase):
             self.check_shared(check, inner, objective, shared, 480, 650)
             self.check_shared(check, inner, objective["repeat"], shared["repeat"], 495, 696)
 
+            routes = json.loads((root / "examples/name-routes.json").read_text())
+            self.assertEqual(routes["donors"], donors(check))
+            self.check_name_routes(check, inner, objective, shared, routes)
+            self.check_name_routes(check, inner, objective["repeat"], shared["repeat"], routes["repeat"])
+
             # Equal weight on 1240/2480 and 81/160 gives exactly 50.3125%.
             # Rounding to nearest even must not depend on BLAS.
             sparse = labels["transfer"]["scores"]["true"]
@@ -307,6 +312,32 @@ class ExperimentTests(unittest.TestCase):
                              dict(delta=round(a-b, 4), crossed_ci95=interval))
         binary = result["agreement"]["binary_true"]
         self.assertEqual((binary["mixed"], binary["minimum_changes"]), (mixed, minimum))
+
+    def check_name_routes(self, rows, metrics, objective, shared, report):
+        hits = self.check_label_contrasts(
+            rows, metrics, report["scores"], report["adaptive_minus"], "adaptive")
+        self.assertEqual(report["scores"]["adaptive"]["correct_bits"],
+                         shared["fixed_weights"]["correct_bits"])
+        original = np.array([list(map(int, s))
+                             for s in objective["binary"]["scores"]["true"]["correct_bits"]])
+        fresh = hits["adaptive"] != original
+        kept = hits["original_masks"] != original
+        reduction = fresh.astype(int) - kept.astype(int)
+        self.assertEqual(intervals(*pair_deltas(reduction, rows, metrics)), report["flip_reduction"])
+        for i, run in enumerate(report["runs"]):
+            self.assertEqual(run["seed"], shared["runs"][i]["seed"])
+            self.assertEqual(run["prevented"], (reduction[i] == 1).sum())
+            self.assertEqual(run["induced"], (reduction[i] == -1).sum())
+            self.assertEqual(run["persistent"], (fresh[i] & kept[i]).sum())
+            for mode in hits:
+                self.assertEqual(run["after"][mode]["correct"], hits[mode][i].sum())
+            for stage in ("before", "after"):
+                audit = run[stage]
+                self.assertEqual(audit["adaptive"]["constraint_coverage"],
+                                 audit["donor"]["constraint_coverage"])
+                self.assertEqual(audit["frozen"]["turnover"], 0)
+                self.assertEqual(audit["original_masks"]["off_path_changes"], 0)
+                self.assertEqual(audit["donor"]["off_path_changes"], 0)
 
     def check_objective(self, rows, metrics, report, first_seed):
         self.assertEqual([r["seed"] for r in report["runs"]], list(range(first_seed, first_seed+10)))
