@@ -1,4 +1,4 @@
-"""Regression tests for issues #1, #5, #6, #8 and #9."""
+"""Regression tests for issues #1, #5, #6, #8, #9 and #14."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +13,7 @@ import numpy as np
 from evaluation import (Evaluation, access, access_summary, common_witness,
                         donors, one_edit_labels)
 from influence import measure
+from naming import agreement, audit, shared_training
 from power import intervals, pair_deltas
 from presentations import compare as stress, reorient
 import probe
@@ -162,6 +163,30 @@ class ExperimentTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "orientation"):
                     stress(TRAIN, VALID, seeds=[17], orientations=[1801])
 
+    def test_renaming_preserves_vertex_identity_at_every_byte(self):
+        row = TRAIN[1]
+        stats = audit([row], ["04DCCBBA?"])
+        self.assertEqual(stats["graphs_per_family"], {1: 1})
+        # Reversing just the middle edge preserves both graph and label.
+        with self.assertRaisesRegex(ValueError, "bijection"):
+            audit([row], ["04ABCBCD?"])
+        with self.assertRaisesRegex(ValueError, "label"):
+            audit([dict(row, label=0)], [row["text"]])
+
+    def test_chance_agreement_counts_pairs_of_views(self):
+        rows = TRAIN * 4
+        # Two yes votes on each family. Four of six view pairs disagree.
+        stats, value, draws = agreement(rows, [[1, 0, 1, 0, 0, 1, 0, 1]])
+        self.assertEqual((stats["mixed"], stats["minimum_changes"]), (2, 4))
+        self.assertEqual(stats["expected_mixed"], 1.75)
+        self.assertAlmostEqual(value, -1/3)
+        np.testing.assert_allclose(draws, value)
+        self.assertEqual(agreement(rows, [[1]*8])[1], 1)
+        with self.assertRaisesRegex(ValueError, "undefined"):
+            agreement(rows, [[1, 0]*4])
+        with self.assertRaisesRegex(ValueError, "quartets"):
+            agreement(rows[:-1], [[1]*7])
+
     def test_joint_benchmark(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as target:
@@ -216,6 +241,17 @@ class ExperimentTests(unittest.TestCase):
             self.check_objective(check, inner, objective, 37)
             self.check_objective(check, inner, objective["repeat"], 47)
 
+            shared = json.loads((root / "examples/shared.json").read_text())
+            with patch("naming.joint_rows", return_value=train):
+                renamed, stats = shared_training()
+            self.assertEqual(json.loads(json.dumps(stats)), shared["audit"])
+            self.assertEqual(stats["first"]["graphs_per_family"], {4: 334})
+            self.assertEqual(stats["shared"]["graphs_per_family"], {1: 334})
+            self.assertEqual(stats["shared"]["duplicates"], 0)
+            self.assertEqual(sum(r == t for r, t in zip(train, renamed)), 334)
+            self.check_shared(check, inner, objective, shared, 480, 650)
+            self.check_shared(check, inner, objective["repeat"], shared["repeat"], 495, 696)
+
             # Equal weight on 1240/2480 and 81/160 gives exactly 50.3125%.
             # Rounding to nearest even must not depend on BLAS.
             sparse = labels["transfer"]["scores"]["true"]
@@ -231,6 +267,32 @@ class ExperimentTests(unittest.TestCase):
                 self.assertEqual(list(metrics.neighbors), sorted(metrics.neighbors))
                 self.assertFalse(any(metrics.neighbors.values()))
                 self.assertGreaterEqual(len(metrics.neighbors), 60)
+
+    def check_shared(self, rows, metrics, original, result, mixed, minimum):
+        report = result["shared"]
+        hits = self.check_label_contrasts(
+            rows, metrics, report["scores"], {"shuffled": report["true_minus_shuffled"]}, "true")
+        old = {}
+        for loss in ("full", "binary"):
+            for arm, score in original[loss]["scores"].items():
+                bits = np.array([list(map(int, b)) for b in score["correct_bits"]])
+                old[loss + "_" + arm] = bits
+        fixed = result["fixed_weights"]
+        bits = np.array([list(map(int, b)) for b in fixed["correct_bits"]])
+        self.assertEqual(metrics.score(bits), {k: fixed[k] for k in metrics.score(bits)})
+        self.assertEqual((bits != old["binary_true"]).sum(1).tolist(),
+                         [r["flips"] for r in result["runs"]])
+        true, shuffled = hits["true"] - old["binary_true"], hits["shuffled"] - old["binary_shuffled"]
+        for delta, expected in [(true, result["shared_minus_original"]),
+                                (true - shuffled, result["label_interaction"]),
+                                (bits - old["binary_true"], fixed["minus_original"])]:
+            self.assertEqual(intervals(*pair_deltas(delta, rows, metrics)), expected)
+        for name, matrix in dict(old, fixed_weights=bits, shared_true=hits["true"],
+                                 shared_shuffled=hits["shuffled"]).items():
+            stats = agreement(rows, matrix)[0]
+            self.assertEqual(stats, result["agreement"][name])
+        binary = result["agreement"]["binary_true"]
+        self.assertEqual((binary["mixed"], binary["minimum_changes"]), (mixed, minimum))
 
     def check_objective(self, rows, metrics, report, first_seed):
         self.assertEqual([r["seed"] for r in report["runs"]], list(range(first_seed, first_seed+10)))
