@@ -168,12 +168,16 @@ def sample_pairs(n, rng, *, joint=False):
 
 
 def render(n, edges, rng):
+    return render_with_names(n, edges, rng)[0]
+
+
+def render_with_names(n, edges, rng):
     names = list("ABCDEFGHIJKLM"[:n])
     rng.shuffle(names)
     constraints = [names[a] + names[b] for a, b in edges]
     constraints = [pair if rng.getrandbits(1) else pair[::-1] for pair in constraints]
     rng.shuffle(constraints)
-    return f"{n:02d}" + "".join(constraints) + "?"
+    return f"{n:02d}" + "".join(constraints) + "?", "".join(names)
 
 
 def parse(text):
@@ -186,7 +190,8 @@ def parse(text):
     return n, edges
 
 
-def generate(seed=17, views=4, *, joint=False):
+def named_splits(seed, views, *, joint):
+    """Retain the source vertex to letter map alongside each shuffled row."""
     if views < 1:
         raise ValueError("Need at least one view")
     rng = random.Random(seed)
@@ -208,17 +213,21 @@ def generate(seed=17, views=4, *, joint=False):
             planned["train"].extend(bucket[2 * hold:])
 
     # All splitting is complete before any presentation is generated.
-    data = {}
     for split, pairs in planned.items():
         rows = []
         for index, (n, pair) in enumerate(pairs):
             for fid, answer, edges in pair:
                 for _ in range(views):
-                    rows.append(dict(text=render(n, edges, rng), label=int(answer),
-                                     family=fid, pair=f"{split}-{index:04d}"))
+                    text, names = render_with_names(n, edges, rng)
+                    row = dict(text=text, label=int(answer), family=fid, pair=f"{split}-{index:04d}")
+                    rows.append((row, names))
         rng.shuffle(rows)
-        data[split] = rows
-    return data
+        yield split, rows
+
+
+def generate(seed=17, views=4, *, joint=False):
+    return {split: [row for row, _ in rows]
+            for split, rows in named_splits(seed, views, joint=joint)}
 
 
 def audit(data, views, *, joint=False):

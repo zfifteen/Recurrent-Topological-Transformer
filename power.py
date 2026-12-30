@@ -68,13 +68,17 @@ def pair_deltas(difference, validation, metrics):
     return delta[:, ids].mean(2), groups
 
 
+def resamples(n, m):
+    """Paired draws of seed indices and sorted whole-pair indices."""
+    rng = np.random.default_rng(1701)
+    return rng.integers(n, size=(DRAWS, n)), rng.integers(m, size=(DRAWS, m))
+
+
 def intervals(delta, groups):
     n, m = delta.shape
     seeds, pairs = np.arange(n)[None, :], np.arange(m)[None, :]
     estimate = balanced_draws(delta, groups, seeds, pairs)[0].item()
-    rng = np.random.default_rng(1701)
-    s = rng.integers(n, size=(DRAWS, n))
-    p = rng.integers(m, size=(DRAWS, m))
+    s, p = resamples(n, m)
 
     def bounds(scores):
         return np.quantile(scores, [0.025, 0.975]).round(3).tolist()
