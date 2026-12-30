@@ -35,6 +35,13 @@ jobs:
           python rtt.py --k 0
           python scheduling.py --seed 17 --views 4
           diff -u examples/scheduling-manifest.json runs/scheduling/manifest.json
+      - name: Reproduce the triangle policy comparison and permutation bands
+        if: matrix.python == '3.12'
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python routing_comparison.py > runs/routing-comparison.json
+          diff -u examples/routing-comparison.json runs/routing-comparison.json
       - name: Reproduce the joint pilot power calculation
         if: matrix.python == '3.13'
         env:
