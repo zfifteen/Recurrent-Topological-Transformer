@@ -2,6 +2,20 @@
 
 ## 2026-12-29
 
+### The same scheduling graph usually received both answers
+
+For #1 and #11 we [changed the training loss](docs/paired-training.md#most-graphs-received-both-answers) while keeping the two valid answer choices fixed at evaluation. With two-answer training, the four presentations of a graph gave conflicting answers in 480 of 660 graph and seed combinations, then 495 of 660 with fresh weights. Even choosing the majority answer would require changing 650 and 696 predictions respectively for consistency. The views vary names, endpoint direction and conflict order together.
+
+Two-answer training gained 2.589 and 2.690 percentage points over full-vocabulary training on true labels. Both crossed 95% intervals included zero. The leads over shuffled labels were 2.299 and 3.154 points, below five. Neither group advances to validation. Next isolate naming by assigning letters in order of first occurrence. This preserves lengths and the order of conflicts. Test for both consistency and accuracy before increasing depth or width. The held-out test split stays locked.
+
+The [first 40 fits](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/da89ed64094745708303330bc8e34c13cf12d9eb) used seeds 37 through 46. The [combined run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/cc97563cbe39607f2dc2b94bcc14c31af89b8f5c) reproduced those fits and added seeds 47 through 56. Run `python scheduling.py --joint --seed 17 --views 4` then `OPENBLAS_NUM_THREADS=1 python -m rtt_train.objective`. Each fit used 134 updates. The same 33 training pairs were excluded from all fits. Metal matched all 561,280 masks and 5,280 answers from the 20 true-label two-answer checkpoints.
+
+We started at 95e8f5e in a detached worktree on an Apple M1 Max with 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. All 85 tests passed. Energy and joules per correct answer were unmeasured because `powermetrics` required superuser access.
+
+For #10 and #11 the [examiner's Linux reproduction](docs/reproductions/e1a-tiny-training.md) agreed on all 1,913 recorded non-float values. Applying the 28 floating-point differences to the Mac report reproduced the published Linux digest. The local `python -m rtt_train` and `python power.py` reports matched the originals byte for byte. CI now checks both tiny batches with the declared tolerances. [E1b](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/10#issuecomment-8205590558) covers Linux retraining of the first validation comparison.
+
+For #12, exact interpolation in 96b7118 also affected the [policy comparison](docs/triangle-routing.md#reproduce-on-a-cpu). Run `python scheduling.py --seed 17 --views 4` and `OPENBLAS_NUM_THREADS=1 python routing_comparison.py` for seeds 17 through 21. The gain-zero expansion null's lower jointly balanced endpoint changed from 44.813% to 44.812%. Every other value and both pilot reports matched. CI now regenerates the full comparison.
+
 ### Invalid outputs accounted for most of the replay gap
 
 For #1 and #11 we [replayed donor routes](docs/trained-routing.md#the-apparent-replay-advantage-depends-on-invalid-outputs) while matching the original attention each position gave itself. Adaptive led by 4.36 points. Restricting the same logits to the two valid answers recovered 172 of 334 invalid bytes and cut the gap to 0.08 points. Both 95% intervals included zero. The shared block still showed no reliable reasoning gain.
