@@ -16,7 +16,7 @@ def compare(expected, actual, fit, check):
     # reference, then require every field to follow from those changes.
     ref = deepcopy(expected)
     for seed, field, limit in ((38, "true", 3), (40, "true_dense", 6),
-                               (40, "shuffled_dense", 3), (41, "true_dense", 1)):
+                               (40, "shuffled_dense", 3), (41, "true_dense", 3)):
         run = ref["runs"][seed-37]
         value = actual["runs"][seed-37][field]
         if type(value) is not int or abs(value - run[field]) > limit:

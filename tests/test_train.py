@@ -156,6 +156,10 @@ class DecoderTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "Seed 38"):
                 compare_paired(expected, actual, [], [])
             actual["runs"][1]["true"] -= 1
+            actual["runs"][4]["true_dense"] -= 4
+            with self.assertRaisesRegex(AssertionError, "Seed 41"):
+                compare_paired(expected, actual, [], [])
+            actual["runs"][4]["true_dense"] += 1
             bits = actual["dense_transfer"]["scores"]["true"]["correct_bits"]
             flipped = bits[3].translate(str.maketrans("01", "10"))
             bits[3] = flipped[:45] + bits[3][45:]
