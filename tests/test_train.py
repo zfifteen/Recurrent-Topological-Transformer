@@ -142,6 +142,23 @@ class DecoderTests(unittest.TestCase):
         with torch.no_grad():
             self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
 
+    def test_two_answer_loss_updates_only_the_answer_columns(self):
+        cfg = Config(steps=1)
+        model = Decoder(cfg, initial_parameters(cfg))
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"]
+        targets = torch.tensor([49, 48])
+        with patch("rtt_train.validation.cross_entropy", wraps=torch.nn.functional.cross_entropy) as loss:
+            train(model, texts, targets, binary_loss=True)
+        self.assertEqual(loss.call_count, 2)
+        for call in loss.call_args_list:
+            logits, labels = call.args
+            self.assertEqual(logits.shape, (2, 2))
+            self.assertEqual(labels.tolist(), [1, 0])
+        self.assertEqual(model.head.any(0).nonzero().flatten().tolist(), [48, 49])
+        self.assertTrue(model.q.grad.abs().sum() > 0)
+        with self.assertRaises(IndexError):
+            train(model, texts, torch.tensor([47, 49]), binary_loss=True)
+
     def test_training_checkpoint_and_edit_counts(self):
         cfg = Config()
         texts = ["05ABBCCDDA?", "05ABBCCADE?"]

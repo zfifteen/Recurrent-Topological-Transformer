@@ -15,7 +15,8 @@ from rtt_train import Decoder
 from rtt_train.__main__ import audit, verify
 
 
-def train(model, texts, targets):
+def train(model, texts, targets, *, binary_loss=False):
+    """Fit the shared block and return unrestricted training hits for reproduction."""
     optimizer = torch.optim.Adam(model.parameters(), lr=0.005)
     batches = range(0, len(texts), 16)
     for epoch in range(2):
@@ -24,7 +25,10 @@ def train(model, texts, targets):
                 optimizer.param_groups[0]["lr"] = 0.005 * ((len(batches) - i) / len(batches))
             optimizer.zero_grad()
             logits, _ = model(texts[start:start+16])
-            cross_entropy(logits, targets[start:start+16]).backward()
+            y = targets[start:start+16]
+            if binary_loss:
+                logits, y = logits[:, 48:50], y - 48
+            cross_entropy(logits, y).backward()
             optimizer.step()
     with torch.no_grad():
         logits = torch.cat([model(texts[i:i+16])[0] for i in batches])
