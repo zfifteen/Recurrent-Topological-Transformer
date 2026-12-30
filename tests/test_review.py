@@ -212,27 +212,9 @@ class ExperimentTests(unittest.TestCase):
                                            {"shuffled": report["true_minus_shuffled"]}, "true")
 
             objective = json.loads((root / "examples/objective.json").read_text())
-            self.assertEqual([r["seed"] for r in objective["runs"]], list(range(37, 47)))
             self.assertEqual(objective["full"], labels["transfer"])
-            binary = objective["binary"]
-            self.check_label_contrasts(check, inner, binary["scores"],
-                                       {"shuffled": binary["true_minus_shuffled"]}, "true")
-            effects = {}
-            for arm in ("true", "shuffled"):
-                outcomes = {}
-                for name in ("binary", "full"):
-                    bits = objective[name]["scores"][arm]["correct_bits"]
-                    hits = np.array([list(map(int, row)) for row in bits])
-                    outcomes[name] = hits
-                    yes = (hits == inner.y).sum(axis=1)
-                    self.assertEqual(yes.tolist(), [r[name][arm]["yes"] for r in objective["runs"]])
-                    self.assertEqual(sum(r[name][arm]["invalid"] for r in objective["runs"]), 0)
-                effects[arm] = outcomes["binary"] - outcomes["full"]
-            self.assertEqual(intervals(*pair_deltas(effects["true"], check, inner)),
-                             objective["binary_minus_full"])
-            interaction = effects["true"] - effects["shuffled"]
-            self.assertEqual(intervals(*pair_deltas(interaction, check, inner)),
-                             objective["label_interaction"])
+            self.check_objective(check, inner, objective, 37)
+            self.check_objective(check, inner, objective["repeat"], 47)
 
             # Equal weight on 1240/2480 and 81/160 gives exactly 50.3125%.
             # Rounding to nearest even must not depend on BLAS.
@@ -250,6 +232,24 @@ class ExperimentTests(unittest.TestCase):
                 self.assertFalse(any(metrics.neighbors.values()))
                 self.assertGreaterEqual(len(metrics.neighbors), 60)
 
+    def check_objective(self, rows, metrics, report, first_seed):
+        self.assertEqual([r["seed"] for r in report["runs"]], list(range(first_seed, first_seed+10)))
+        hits = {}
+        for name in ("full", "binary"):
+            arm = report[name]
+            self.assertEqual((arm["fit_rows"], arm["check_rows"]), (1072, 264))
+            hits[name] = self.check_label_contrasts(
+                rows, metrics, arm["scores"], {"shuffled": arm["true_minus_shuffled"]}, "true")
+            for targets, correct in hits[name].items():
+                # With binary answers, a yes is a hit on label 1 or a miss on label 0.
+                yes = (correct == metrics.y).sum(axis=1)
+                self.assertEqual(yes.tolist(), [r[name][targets]["yes"] for r in report["runs"]])
+        true = hits["binary"]["true"] - hits["full"]["true"]
+        shuffled = hits["binary"]["shuffled"] - hits["full"]["shuffled"]
+        self.assertEqual(intervals(*pair_deltas(true, rows, metrics)), report["binary_minus_full"])
+        self.assertEqual(intervals(*pair_deltas(true - shuffled, rows, metrics)),
+                         report["label_interaction"])
+
     def check_label_contrasts(self, rows, metrics, scores, contrasts, baseline):
         hits = {}
         for mode, score in scores.items():
@@ -261,6 +261,7 @@ class ExperimentTests(unittest.TestCase):
         for mode, expected in contrasts.items():
             difference = hits[baseline] - hits[mode]
             self.assertEqual(intervals(*pair_deltas(difference, rows, metrics)), expected)
+        return hits
 
     def test_row_hash_in_manifest(self):
         root = Path(__file__).resolve().parents[1]

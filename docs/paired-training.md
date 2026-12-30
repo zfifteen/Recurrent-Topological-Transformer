@@ -89,8 +89,133 @@ The interval over pairs alone excluded zero for the primary comparison. Across s
 
 Predict a positive mean two-answer advantage on true labels. Use the same positive crossed lower bound to call an improvement. Retain the same above-chance, five-point and positive crossed lower bound requirements against shuffled labels. Report the new group separately regardless of direction. No pooling, selection, additional groups or validation scoring. This isolates sensitivity to weight initialization on inspected families. Even a pass here would require fresh evidence before a reasoning claim.
 
+### A similar mean gain with ten fresh initializations
+
+Seeds 47 through 56 gave a **2.690-point** gain on true labels, positive on eight of ten seeds. The true-label two-answer fit beat its shuffled control by **3.154 points**. Both crossed intervals included zero and the latter estimate was below five. The same direction in both groups supports checking the representation under this objective. Neither group earned a validation comparison.
+
+| Loss | Targets | Raw | Square balanced | Joint balanced |
+| --- | --- | ---: | ---: | ---: |
+| Full | True | 49.659% | 46.603% | 49.017% |
+| Full | Shuffled | 50.530% | 49.698% | 49.932% |
+| Two answers | True | 51.364% | 51.603% | 51.706% |
+| Two answers | Shuffled | 48.598% | 45.746% | 48.552% |
+
+| Joint difference in points | Mean | Seed 95% | Pair 95% | Crossed 95% |
+| --- | ---: | ---: | ---: | ---: |
+| Two answers minus full, true | +2.690 | +1.002 to +4.445 | -0.427 to +4.819 | -1.550 to +6.450 |
+| True minus shuffled, two answers | +3.154 | -0.128 to +6.270 | +0.823 to +4.601 | -1.607 to +6.879 |
+| True minus shuffled, full | -0.916 | -3.995 to +2.498 | -3.678 to +1.978 | -5.426 to +4.085 |
+| Change in true minus shuffled | +4.070 | -0.827 to +9.003 | -0.241 to +7.110 | -2.948 to +10.431 |
+
+Each difference uses paired observations before rounding. The same 16,972 draws omitted at least one stratum. Every unrestricted answer on the omitted prompts was valid. The original group reproduced exactly. Both groups used the same inspected families and permutation columns, so changing seeds checks repeatability across initial weights only.
+
+We started from 95e8f5e on an Apple M1 Max with 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. The combined command took 165.41 seconds and 631 MiB peak resident memory, partly overlapping other checks. Across the two commands we ran 120 fits, including 40 repeats, with no parameter search. Each arm computed the full projection but used a different number of classes in the loss. There was no inference cost comparison. Energy was unmeasured.
+
+Metal matched all 561,280 real query masks and 5,280 two-answer decisions from the 20 reloaded true-label checkpoints. The maximum absolute difference across all 256 logits was below 1.58e-7. The check took 4.39 seconds and 550 MiB. This checks inference across precision and device. Training used CPU float64 throughout.
+
 ### Do four presentations of one graph get one answer? (#11)
 
 The four views of a family change meeting names, endpoint orientation and conflict order. They share one label. On these inspected training families, test the exploratory prediction that **more than half** the family and seed combinations give both answers under two-answer training with true labels. Compare with the matched full-vocabulary model. Repeat separately for each seed group above. A constant predictor is perfectly consistent, so interpret this diagnostic alongside accuracy.
 
 Use the stored correctness bits in omitted-pair order. For each seed mark all four rows of each family if any two bits differ. Report the raw number of mixed families out of 660 and the jointly balanced percentage. Compare the latter against 50% and report the paired two-answer minus full difference, with the same crossed 95% intervals from 1701. Require a positive lower bound on the excess over half in both groups for a persistent majority. Count the minimum number of individual answers that must change to achieve family agreement, summing the minority count within each quartet. This count makes no assumption about which answer is correct. No additional fits, scoring, hyperparameter choices or splits. Budget one CPU minute and 2 GiB.
+
+### Most graphs received both answers
+
+**Four presentations of the same problem produced conflicting answers in 480 of 660 family and seed combinations, then 495 of 660.** Each group contains 66 graphs evaluated on ten seeds. For the two-answer loss the jointly balanced proportion exceeded half in both groups, even at the lower crossed 95% bounds. This identifies a failure of consistency on these presentations. A correct scheduling rule must give all four views the same answer.
+
+| Seeds | Loss on true labels | Mixed out of 660 | Joint mixed | Crossed 95% | Minimum changes out of 2,640 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 37 to 46 | Full | 490 | 74.954% | 66.587 to 83.395% | 667 |
+| 37 to 46 | Two answers | 480 | 72.479% | 64.552 to 80.654% | 650 |
+| 47 to 56 | Full | 482 | 72.583% | 59.992 to 81.995% | 675 |
+| 47 to 56 | Two answers | 495 | 75.092% | 57.544 to 88.036% | 696 |
+
+The paired change from the full loss was -2.475 points (crossed 95% interval -12.586 to +7.330), then +2.508 (-18.261 to +22.524). A reduction in disagreement remains unresolved. The minimum changes count gives the fewest predictions that would have to flip for consistency, even allowing every graph to keep its majority answer. The check took 1.92 seconds and 298 MiB.
+
+The four presentations vary three things together. Next change just the meeting names. Rename meetings A, B, C and so on in order of first occurrence within each prompt. Preserve byte length, conflict order and endpoint orientation. Check family identity, label and any duplicate views before fitting. Compare the original and renamed prompts with the same two-answer loss, true and shuffled targets and 134 updates on this partition. Require both improved accuracy and a learning signal over shuffled labels. A constant answer would remove all disagreement without solving scheduling.
+
+### Reproduce both groups
+
+The [repeat plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/33b21b98660c70269b10bcbfd7ccf3b7326b09a8) preceded the [combined command](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/cc97563cbe39607f2dc2b94bcc14c31af89b8f5c). Start from a clean worktree with the [training dependencies](tiny-training.md#reproduce). The original group appears at the top level of the report and the second under `repeat`. The command replaces the 20 local true-label two-answer state dictionaries in `runs/objective/`.
+
+```sh
+python scheduling.py --joint --seed 17 --views 4
+diff -u examples/joint-manifest.json runs/joint/manifest.json
+OPENBLAS_NUM_THREADS=1 python -m rtt_train.objective > runs/objective.json
+diff -u examples/objective.json runs/objective.json
+```
+
+The [presentation check](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/1c08a71f987e3f539e0e14e7ed8be46c01154c5b) groups by verified family ID within the omitted training rows. It prints each percentage and intervals for its excess over half in points, then the paired difference.
+
+```sh
+python - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+from evaluation import Evaluation
+from power import intervals, joint_rows, pair_deltas
+from rtt_train.paired import grouped
+
+rows, _, held = grouped(joint_rows("train"))
+fit = [r for r, h in zip(rows, held) if not h]
+check = [r for r, h in zip(rows, held) if h]
+metrics = Evaluation(fit, check)
+_, family, sizes = np.unique(metrics.families, return_inverse=True, return_counts=True)
+assert len(sizes) == 66 and (sizes == 4).all()
+report = json.loads(Path("runs/objective.json").read_text())
+for group in (report, report["repeat"]):
+    print(group["runs"][0]["seed"])
+    mixed = {}
+    for name in ("full", "binary"):
+        bits = group[name]["scores"]["true"]["correct_bits"]
+        hits = np.array([list(map(int, row)) for row in bits])
+        counts = np.stack([hits[:, family == i].sum(1) for i in range(66)], axis=1)
+        minority = np.minimum(counts, 4 - counts)
+        mixed[name] = (minority[:, family] > 0).astype(int)
+        print(name, np.count_nonzero(minority), minority.sum(), metrics.score(mixed[name])["joint_balanced_pct"])
+        print(intervals(*pair_deltas(mixed[name] - 0.5, check, metrics)))
+    print(intervals(*pair_deltas(mixed["binary"] - mixed["full"], check, metrics)))
+PY
+```
+
+For the separate Metal inference check, reload each true-label two-answer fit on the CPU and verify the saved bits before comparing devices.
+
+```sh
+python - <<'PY'
+import json
+from pathlib import Path
+import torch
+from power import joint_rows
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+from rtt_train.paired import grouped
+
+torch.set_num_threads(1)
+rows, _, held = grouped(joint_rows("train"))
+check = [r for r, h in zip(rows, held) if h]
+texts = [r["text"] for r in check]
+answers = torch.tensor([r["label"] for r in check])
+report = json.loads(Path("runs/objective.json").read_text())
+bits = [row for group in (report, report["repeat"])
+        for row in group["binary"]["scores"]["true"]["correct_bits"]]
+queries = moves = flips = 0
+error = 0.
+with torch.no_grad():
+    for seed, expected in enumerate(bits, 37):
+        cfg = Config(seed=seed)
+        model = Decoder(cfg, initial_parameters(cfg))
+        model.load_state_dict(torch.load(f"runs/objective/{seed}.pt", weights_only=True))
+        cpu, a = model(texts)
+        gpu, b = model.to(device="mps", dtype=torch.float32)(texts)
+        pred = cpu[:, 48:50].argmax(1)
+        assert "".join(map(str, (pred == answers).int().tolist())) == expected
+        flips += (gpu.cpu()[:, 48:50].argmax(1) != pred).sum().item()
+        assert cpu.isfinite().all() and gpu.cpu().isfinite().all()
+        error = max(error, (cpu - gpu.cpu()).abs().max().item())
+        for x, y in zip(a, b, strict=True):
+            queries += sum(map(len, texts))
+            moves += (x["support"] != y["support"].cpu()).any(-1).sum().item()
+print(queries, moves, len(bits) * len(texts), flips, error)
+assert moves == flips == 0 and error <= 1e-4
+PY
+```
