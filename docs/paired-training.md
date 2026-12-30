@@ -49,7 +49,13 @@ The Mac reproduced both reports byte for byte. [Linux CI](https://github.com/zfi
 
 Linux gave +0.808 points on the full training set (seed interval -0.362 to +1.979) and +0.280 on dense transfer (crossed -4.158 to +4.669). Neither cleared the learning criterion. The source of the training divergence remains unresolved. The Mac used CPython 3.13.0 on arm64 and the runner used CPython 3.13.18 on Ubuntu 26.04 x86-64, NumPy 2.3.5 and PyTorch 2.10.0+cpu. Both ran with one thread.
 
-For Linux use the same commands above with one thread each for OpenBLAS, OMP and MKL. The paired report comparison against the Mac file should show those differences. CI requires the complete verified Linux file, SHA-256 `2ba9e62665fbc33b105f4e78b9f5b44bfdfc90c5879cdbacdfce8bef953cbe58`, and an empty diff for the objective report. The allowed change within each reference is zero. The observed 44-bit discrepancy is specific to this comparison. It supplies no general tolerance for future runs or the examiner's grouped training reproduction.
+For Linux use the same commands above with one thread each for OpenBLAS, OMP and MKL. The first CI run gave SHA-256 `2ba9e62665fbc33b105f4e78b9f5b44bfdfc90c5879cdbacdfce8bef953cbe58` for the paired report and an empty diff for the objective report. The observed 44-bit discrepancy is specific to this comparison. It supplies no general tolerance for future runs or the examiner's grouped training reproduction.
+
+### A second Linux runner missed the exact digest (#14)
+
+The [next CI run](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52757941480) reproduced the objective report again, but its paired digest differed. The first runner was on AWS and the second on Azure. The failed check did not capture the second report, so we cannot attribute the difference to a specific field or to the hardware. Treat the first Linux digest as a measured result, not a portable target.
+
+The [revised plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/079845d6d82db4411770ecac17b3b6565b78a4f6) replaces the single paired digest check with an explicit discrepancy test against the Mac. Run `python -m rtt_train.check_paired` after producing `runs/paired.json`. Require exact structure, seeds and the entire sparse transfer result. Use the first Linux run's absolute differences as maximum deviations for this report alone. Allow three training hits at seed 38 on true full-set labels, six and three dense fitting hits at seed 40 on true and shuffled labels respectively, one dense true hit at seed 41 and 44 dense true correctness bits at seed 40. Require zero changes to other counts or bits. Print every discrepancy, recompute the affected summaries, and require the dense and full learning decisions to remain negative. Keep the byte comparison for the objective report. These are observed regression limits on a previously inspected benchmark, not scientific equivalence margins.
 
 ## Does full access suffice? (#11)
 
@@ -234,9 +240,3 @@ print(queries, moves, len(bits) * len(texts), flips, error)
 assert moves == flips == 0 and error <= 1e-4
 PY
 ```
-
-### A second Linux runner missed the exact digest (#14)
-
-The [next CI run](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52757941480) reproduced the objective report again, but its paired digest differed. The first runner was on AWS and the second on Azure. The failed check did not capture the second report, so we cannot attribute the difference to a specific field or to the hardware. Treat the first Linux digest as a measured result, not a portable target.
-
-Before the next reproduction, replace the single paired digest check with an explicit discrepancy test against the Mac. Require exact structure, seeds, sparse scores, counts and bits. Use the first Linux run's absolute differences as maximum deviations for this report alone. Allow three training hits at seed 38 on true full-set labels, six and three dense fitting hits at seed 40 on true and shuffled labels respectively, one dense true hit at seed 41 and 44 dense true correctness bits at seed 40. Require zero changes to other counts or bits. Print every discrepancy, recompute the affected summaries, and require the dense and full learning decisions to remain negative. Keep the byte comparison for the objective report. These are observed regression limits on a previously inspected benchmark, not scientific equivalence margins.

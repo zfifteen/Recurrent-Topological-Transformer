@@ -1,7 +1,9 @@
 """Equivalence and gradient checks for the optional PyTorch decoder."""
+from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
 from importlib.util import find_spec
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,6 +20,7 @@ from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, diagnostics, experiment
+from rtt_train.check_paired import compare as compare_paired
 from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.validation import train
 from rtt_train.paired import grouped
@@ -143,6 +146,21 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(updates, [0.005, 0.005, 0.005, 0.0025])
         with torch.no_grad():
             self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
+
+    def test_paired_report_rejects_excess_count_and_bit_drift(self):
+        saved = Path(__file__).resolve().parents[1] / "examples/paired-training.json"
+        expected = json.loads(saved.read_text())
+        actual = deepcopy(expected)
+        with patch("builtins.print"):
+            actual["runs"][1]["true"] += 4
+            with self.assertRaisesRegex(AssertionError, "Seed 38"):
+                compare_paired(expected, actual, [], [])
+            actual["runs"][1]["true"] -= 1
+            bits = actual["dense_transfer"]["scores"]["true"]["correct_bits"]
+            flipped = bits[3].translate(str.maketrans("01", "10"))
+            bits[3] = flipped[:45] + bits[3][45:]
+            with self.assertRaisesRegex(AssertionError, "44"):
+                compare_paired(expected, actual, [], [])
 
     def test_tiny_report_requires_exact_discrete_values_and_bounded_drift(self):
         ref = dict(before=[Decimal("0.123456")], loss=Decimal("0.001"), correct=1)
