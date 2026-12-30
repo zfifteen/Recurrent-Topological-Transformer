@@ -73,7 +73,13 @@ diff -u examples/joint-manifest.json runs/joint/manifest.json
 diff -u examples/tiny-training.json runs/tiny.json
 ```
 
-The byte diff checks an exact repeat in the recorded Mac environment. For a Linux reproduction, require the same row hashes, prompts, order, seed assignments and settings. Record any differences in discrete outcomes and floating-point diagnostics separately, with acceptance criteria declared before retraining. [Issue #11](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/11) reports numerical drift. The independent [E1a reproduction](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/10#issuecomment-8186354337) is pending. Do not infer a cross-platform loss tolerance from the largest reported difference.
+The byte diff above checks a repeat on the original Mac. For a cross-platform run use `python -m rtt_train.check_tiny` in place of that last diff. The [E1a criteria](reproductions/e1a-tiny-training.md#4-acceptance-criteria-declared-before-execution) require matching inputs, order, settings and outcomes. The checker requires identical JSON structure and discrete values, including correct row IDs and batch decisions. It prints any accepted numerical differences. The absolute limits on the reported decimals are 0.000001 before training and 0.001 for post-update diagnostic fractions and losses in nats. Use the manifest diff and the original command for the input and checkpoint checks.
+
+### Linux reproduced both training decisions (#10, #11)
+
+In the [Linux CPU reproduction](reproductions/e1a-tiny-training.md), the two runs matched byte for byte. Against the Mac report, all 1,913 non-float values and every pre-update diagnostic agreed. The 28 differences among 1,520 floats affected seeds 20, 25, 34 and 36. The largest attention difference was 0.000005. Seed 34's tapered loss moved from 0.000895 to 0.001024 nats. These differences passed the bounds committed at a831b9e. The reports omit the full trained masks and the identity of wrong answer bytes. The agreement covers the recorded outcomes.
+
+### Original Mac checks
 
 The [command](../rtt_train/__main__.py) verifies the training file digest. It runs both batches below and replaces 40 local checkpoints under `runs/tiny/`. Each stores the config and model parameters. The batch lengths are 25 and 27 bytes. Each reload reproduced all 256 logits exactly. The top-level `passed` is false for the original constant rate. The second batch is under `repeat`. Both `taper_passed` fields are true. Small backend differences near a selection boundary can alter subsequent training.
 

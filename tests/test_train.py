@@ -1,5 +1,6 @@
 """Equivalence and gradient checks for the optional PyTorch decoder."""
 from dataclasses import replace
+from decimal import Decimal
 from importlib.util import find_spec
 from pathlib import Path
 import tempfile
@@ -17,6 +18,7 @@ from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, diagnostics, experiment
+from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
@@ -141,6 +143,16 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(updates, [0.005, 0.005, 0.005, 0.0025])
         with torch.no_grad():
             self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
+
+    def test_tiny_report_requires_exact_discrete_values_and_bounded_drift(self):
+        ref = dict(before=[Decimal("0.123456")], loss=Decimal("0.001"), correct=1)
+        with patch("builtins.print") as changes:
+            compare_tiny(ref, dict(before=[Decimal("0.123457")], loss=Decimal("0.002"), correct=1))
+            self.assertEqual(changes.call_count, 2)
+        for change in (dict(before=[Decimal("0.123458")]), dict(loss=Decimal("0.002001")),
+                       dict(correct=True), dict(correct=0), dict(before=[]), dict(extra=0)):
+            with self.assertRaises(AssertionError):
+                compare_tiny(ref, ref | change)
 
     def test_two_answer_loss_updates_only_the_answer_columns(self):
         cfg = Config(steps=1)

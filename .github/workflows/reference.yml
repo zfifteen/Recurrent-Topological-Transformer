@@ -51,3 +51,12 @@ jobs:
           diff -u examples/joint-manifest.json runs/joint/manifest.json
           python power.py > runs/power.json
           diff -u examples/power.json runs/power.json
+      - name: Reproduce tiny training against the E1a tolerances
+        if: matrix.python == '3.13'
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          python -m rtt_train > runs/tiny.json
+          python -m rtt_train.check_tiny
