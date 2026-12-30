@@ -19,7 +19,7 @@ The [grouped batches](trained-routing.md#a-training-only-follow-up-for-1) restor
 | True | 52.552% | 50.038% | 50.312% | 50.207% |
 | Shuffled | 51.766% | 49.697% | 51.300% | 49.625% |
 
-The first column of scores comes from separate full fits. All ten true counts reproduced [the previous run](trained-routing.md#a-training-only-follow-up-for-1). The mean paired training difference was +0.786 points, sample SD 1.593, 95% interval -0.354 to +1.926. On the 1,072 rows used for the smaller fits, the models scored 51.502% on true targets and 53.284% on shuffled targets. Each smaller fit used 56,160 real bytes and 1,088 padding positions against 70,192 and 1,312 in the full fits.
+The first column of scores comes from separate full fits. On the Mac, all ten true counts reproduced [the previous run](trained-routing.md#a-training-only-follow-up-for-1). The mean paired training difference was +0.786 points, sample SD 1.593, 95% interval -0.354 to +1.926. On the 1,072 rows used for the smaller fits, the models scored 51.502% on true targets and 53.284% on shuffled targets. Each smaller fit used 56,160 real bytes and 1,088 padding positions against 70,192 and 1,312 in the full fits.
 
 For transfer the seed-only interval was -1.362 to +2.321 points and the pair-only interval was -0.958 to +2.580. Three of ten joint strata contained one pair each. In 16,972 of 20,000 draws at least one stratum was absent, averaging 1.502 missing per draw. The four disconnected families are too few for a separate score. The [report](../examples/paired-training.json) lists fit counts by seed, both sets of paired differences, and correctness bits in omitted-pair order, seeds 37 through 46. Each initialization is coupled to a single label permutation.
 
@@ -35,6 +35,21 @@ diff -u examples/joint-manifest.json runs/joint/manifest.json
 OPENBLAS_NUM_THREADS=1 python -m rtt_train.paired > runs/paired.json
 diff -u examples/paired-training.json runs/paired.json
 ```
+
+### Linux and Mac retraining differ on four fit counts (#10, #14)
+
+The Mac reproduced both reports byte for byte. [Linux CI](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52755435809) at 86776ab reproduced the full [objective report](../examples/objective.json) and every sparse transfer field. Linux retraining gave **25 changed fields** in the paired report. The affected fit counts are below. One additional string changed, the dense true-label correctness bits on seed 40, with 44 of 264 bits different. The other 20 differences are derived quantities. Recalculating both Linux transfer reports from those bits with the Mac evaluator reproduced every score and interval.
+
+| Seed and fit | Mac | Linux |
+| --- | ---: | ---: |
+| 38, full training set, true | 729 | 732 |
+| 40, dense subset, true | 549 | 543 |
+| 40, dense subset, shuffled | 533 | 536 |
+| 41, dense subset, true | 574 | 573 |
+
+Linux gave +0.808 points on the full training set (seed interval -0.362 to +1.979) and +0.280 on dense transfer (crossed -4.158 to +4.669). Neither cleared the learning criterion. The source of the training divergence remains unresolved. The Mac used CPython 3.13.0 on arm64 and the runner used CPython 3.13.18 on Ubuntu 26.04 x86-64, NumPy 2.3.5 and PyTorch 2.10.0+cpu. Both ran with one thread.
+
+For Linux use the same commands above with one thread each for OpenBLAS, OMP and MKL. The paired report comparison against the Mac file should show those differences. CI requires the complete verified Linux file, SHA-256 `2ba9e62665fbc33b105f4e78b9f5b44bfdfc90c5879cdbacdfce8bef953cbe58`, and an empty diff for the objective report. The allowed change within each reference is zero. The observed 44-bit discrepancy is specific to this comparison. It supplies no general tolerance for future runs or the examiner's grouped training reproduction.
 
 ## Does full access suffice? (#11)
 
@@ -121,7 +136,7 @@ Use the stored correctness bits in omitted-pair order. For each seed mark all fo
 
 ### Most graphs received both answers
 
-**Four presentations of the same problem produced conflicting answers in 480 of 660 family and seed combinations, then 495 of 660.** Each group contains 66 graphs evaluated on ten seeds. For the two-answer loss the jointly balanced proportion exceeded half in both groups, even at the lower crossed 95% bounds. This identifies a failure of consistency on these presentations. A correct scheduling rule must give all four views the same answer.
+**Four presentations of the same problem produced conflicting answers in 480 of 660 family and seed combinations, then 495 of 660.** Each group contains 66 graphs evaluated on ten seeds. For the two-answer loss the jointly balanced proportion exceeded half in both groups, even at the lower crossed 95% bounds. A correct scheduling rule must give all four views the same answer. Both counts were below the independence expectations of 528.8 and 547.0 based on each seed’s yes rate. [Chance-corrected agreement](naming.md#agreement-relative-to-each-models-answer-frequency) was 0.101 and 0.094. Shuffled-label models also showed positive estimates.
 
 | Seeds | Loss on true labels | Mixed out of 660 | Joint mixed | Crossed 95% | Minimum changes out of 2,640 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -132,7 +147,7 @@ Use the stored correctness bits in omitted-pair order. For each seed mark all fo
 
 The paired change from the full loss was -2.475 points (crossed 95% interval -12.586 to +7.330), then +2.508 (-18.261 to +22.524). A reduction in disagreement remains unresolved. The minimum changes count gives the fewest predictions that would have to flip for consistency, even allowing every graph to keep its majority answer. The check took 1.92 seconds and 298 MiB.
 
-The four presentations vary three things together. Next change just the meeting names. Rename meetings A, B, C and so on in order of first occurrence within each prompt. Preserve byte length, conflict order and endpoint orientation. Check family identity, label and any duplicate views before fitting. Compare the original and renamed prompts with the same two-answer loss, true and shuffled targets and 134 updates on this partition. Require both improved accuracy and a learning signal over shuffled labels. A constant answer would remove all disagreement without solving scheduling.
+We proposed assigning meeting names in order of first occurrence. The [follow-up audit](naming.md#the-first-conflict-became-ab-on-every-row) showed this left four different labeled graphs in every family. We used the original generator maps to hold names fixed across views. Agreement increased while the accuracy criterion failed.
 
 ### Reproduce both groups
 

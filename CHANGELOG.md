@@ -1,12 +1,26 @@
 # Research log
 
+## 2026-12-30
+
+### Sharing meeting names improved agreement while accuracy stayed unresolved
+
+For #1 and #14 we [kept the same meeting names](docs/naming.md) across four presentations of each graph. With true labels, conflicting answers fell from 480 to 361 of 660 graph and seed combinations, then from 495 to 356 with a second group of initializations. The increase persisted after accounting for each model's yes rate. Shuffled-label fits also gave positive point estimates. Jointly balanced accuracy changed by -2.038 and -3.228 percentage points. Both crossed 95% intervals included zero. Neither group reached five points over shuffled labels. No new configuration advanced to validation.
+
+The original proposal to name meetings by first appearance left four different labeled graphs in every family and made all 1,336 prompts start their conflict lists with AB. We used the generator's actual vertex assignments instead. Both solvers agreed on all labels. Only meeting letters changed. At fixed original weights this flipped 836 of 1,980 answers on changed rows and 820 of 1,980 on repeat.
+
+[Replaying the original masks](docs/naming.md#keeping-the-original-routes-prevented-some-flips-and-introduced-others) on the renamed prompts prevented 457 flips but introduced 418. On repeat it prevented 389 and introduced 472. Both intervals for the net change included zero. Adaptive minus frozen accuracy was -1.559 and +0.082 points. Next test whether signaling that two positions name the same meeting helps when the embedding no longer identifies the letter.
+
+For #10 and #14, [Linux retraining](docs/paired-training.md#linux-and-mac-retraining-differ-on-four-fit-counts-10-14) matched the objective report exactly. The earlier paired report changed on four fit counts and 44 dense predictions for seed 40. The Mac evaluator recovered all Linux transfer statistics from the Linux bits. Both hosts missed the learning threshold. CI now requires the exact Linux paired digest and the original objective file. The numerical cause is unresolved. The examiner's separate [E1b assignment](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/10#issuecomment-8205590558) remains active.
+
+We started from 8eb0689 in a clean detached worktree on an Apple M1 Max with 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. Run `python scheduling.py --joint --seed 17 --views 4`, then [reproduce](docs/naming.md#reproduce-on-cpu) with `python -m rtt_train.objective`, `python -m rtt_train.shared` (d0e9c74) and `python -m rtt_train.name_routes` (b86e933). Both groups used the same 33 omitted training pairs and 134 updates per fit, seeds 37 through 46 and 47 through 56. All 87 local tests passed. Metal matched 561,280 CPU query masks and 5,280 answers. Energy was unmeasured. The test split stayed locked.
+
 ## 2026-12-29
 
 ### The same scheduling graph usually received both answers
 
 For #1 and #11 we [changed the training loss](docs/paired-training.md#most-graphs-received-both-answers) while keeping the two valid answer choices fixed at evaluation. With two-answer training, the four presentations of a graph gave conflicting answers in 480 of 660 graph and seed combinations, then 495 of 660 with fresh weights. Even choosing the majority answer would require changing 650 and 696 predictions respectively for consistency. The views vary names, endpoint direction and conflict order together.
 
-Two-answer training gained 2.589 and 2.690 percentage points over full-vocabulary training on true labels. Both crossed 95% intervals included zero. The leads over shuffled labels were 2.299 and 3.154 points, below five. Neither group advances to validation. Next isolate naming by assigning letters in order of first occurrence. This preserves lengths and the order of conflicts. Test for both consistency and accuracy before increasing depth or width. The held-out test split stays locked.
+Two-answer training gained 2.589 and 2.690 percentage points over full-vocabulary training on true labels. Both crossed 95% intervals included zero. The leads over shuffled labels were 2.299 and 3.154 points, below five. Neither group advances to validation. We proposed naming by first occurrence. The [next audit](docs/naming.md) found that this left different names across views. Against each seed’s yes rate, the two-answer models had chance-corrected agreement of 0.101 and 0.094. Shuffled-label fits also had positive point estimates. The held-out test split stays locked.
 
 The [first 40 fits](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/da89ed64094745708303330bc8e34c13cf12d9eb) used seeds 37 through 46. The [combined run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/cc97563cbe39607f2dc2b94bcc14c31af89b8f5c) reproduced those fits and added seeds 47 through 56. Run `python scheduling.py --joint --seed 17 --views 4` then `OPENBLAS_NUM_THREADS=1 python -m rtt_train.objective`. Each fit used 134 updates. The same 33 training pairs were excluded from all fits. Metal matched all 561,280 masks and 5,280 answers from the 20 true-label two-answer checkpoints.
 
