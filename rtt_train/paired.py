@@ -58,15 +58,18 @@ def main():
                     hits[arm].append((fresh(prompts)[0].argmax(1) == answers).int().numpy())
         runs.append(record)
 
-    gains = np.array([r["true"] - r["shuffled"] for r in runs]) * 100 / len(rows)
-    sd = gains.std(ddof=1)
-    half = 2.262157 * sd / np.sqrt(10)  # two-sided 95%, 9 degrees of freedom
-    training = dict(rows=len(rows), by_seed_pp=gains.round(3).tolist(),
-                    mean_pp=round(gains.mean(), 3), sd_pp=round(sd, 3),
-                    seed_ci95_pp=np.round([gains.mean()-half, gains.mean()+half], 3).tolist())
-    print(json.dumps(dict(energy=ENERGY, runs=runs, training=training,
+    print(json.dumps(dict(energy=ENERGY, runs=runs, training=training_summary(runs, len(rows)),
                           transfer=transfer(sparse, fit, check, metrics),
                           dense_transfer=transfer(dense, fit, check, metrics)), indent=2))
+
+
+def training_summary(runs, count):
+    gains = np.array([r["true"] - r["shuffled"] for r in runs]) * 100 / count
+    sd = gains.std(ddof=1)
+    half = 2.262157 * sd / np.sqrt(10)  # two-sided 95%, 9 degrees of freedom
+    return dict(rows=count, by_seed_pp=gains.round(3).tolist(),
+                mean_pp=round(gains.mean(), 3), sd_pp=round(sd, 3),
+                seed_ci95_pp=np.round([gains.mean()-half, gains.mean()+half], 3).tolist())
 
 
 def transfer(hits, fit, check, metrics):

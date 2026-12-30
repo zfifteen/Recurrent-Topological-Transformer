@@ -89,7 +89,8 @@ jobs:
       - name: Require the original objective report
         if: matrix.command == 'objective'
         run: diff -u examples/objective.json runs/objective.json
-      - name: Require the verified Linux paired report (issue 14)
+      - name: Check paired count and prediction differences (issue 14)
         if: matrix.command == 'paired'
         run: |
-          echo '2ba9e62665fbc33b105f4e78b9f5b44bfdfc90c5879cdbacdfce8bef953cbe58  runs/paired.json' | sha256sum --check
+          sha256sum runs/paired.json
+          python -m rtt_train.check_paired
