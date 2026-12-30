@@ -234,3 +234,9 @@ print(queries, moves, len(bits) * len(texts), flips, error)
 assert moves == flips == 0 and error <= 1e-4
 PY
 ```
+
+### A second Linux runner missed the exact digest (#14)
+
+The [next CI run](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52757941480) reproduced the objective report again, but its paired digest differed. The first runner was on AWS and the second on Azure. The failed check did not capture the second report, so we cannot attribute the difference to a specific field or to the hardware. Treat the first Linux digest as a measured result, not a portable target.
+
+Before the next reproduction, replace the single paired digest check with an explicit discrepancy test against the Mac. Require exact structure, seeds, sparse scores, counts and bits. Use the first Linux run's absolute differences as maximum deviations for this report alone. Allow three training hits at seed 38 on true full-set labels, six and three dense fitting hits at seed 40 on true and shuffled labels respectively, one dense true hit at seed 41 and 44 dense true correctness bits at seed 40. Require zero changes to other counts or bits. Print every discrepancy, recompute the affected summaries, and require the dense and full learning decisions to remain negative. Keep the byte comparison for the objective report. These are observed regression limits on a previously inspected benchmark, not scientific equivalence margins.
