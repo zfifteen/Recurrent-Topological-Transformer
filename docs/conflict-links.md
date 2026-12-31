@@ -95,6 +95,30 @@ to the pooled point estimate. The initial difference of 1.617 points between
 the two six-key rules is smaller than five. The learning criterion compares
 each trained model with shuffled training at that same budget.
 
+### What the link comparison holds fixed
+
+Both six-key models have 17,280 stored parameters and 4,248 available to the
+binary objective. Each fit uses 56,160 real input bytes, 1,088 padding slots
+and 1,167,744 selected earlier links over two epochs. Both add one offset at
+11,360 locations per epoch. Each inference pass over the 264 prompts uses
+36,552 earlier links. Dense identity uses 2,833,920 per fit and 89,808 per
+inference pass. It skips sorting and has no second bonus. Every implementation
+still forms dense scores and triangle tensors. None uses topology to decide
+a route. The key indices stay fixed during backpropagation.
+
+Only the preceding link can also be a same-name match. This happened at 735
+of 11,360 locations in the fitting set and 172 of 2,848 on omitted prompts.
+Those positions receive +2 on one score, whereas the same-conflict link
+always adds to a different score from any same-name match. The controls
+also differ in distance. Their contrast measures the whole placement rule.
+
+There are 66 omitted families, four presentations each and 132 prompts of
+each label. All 33 pairs remain intact. Each seed group uses the same ten
+joint strata. Of 20,000 ten-seed draws, 16,972 miss at least one stratum
+(mean 1.502 missing). The initial 20-seed audit has 17,094 such draws
+(mean 1.513). Missing strata get zero weight. Repeating initializations
+does not supply fresh families.
+
 ## Fixed-weight intervention plan (#1, #16)
 
 The initial endpoint masks exposed 456 witnesses with six keys, up from 88
