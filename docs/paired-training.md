@@ -252,3 +252,13 @@ PY
 **Plan before repeating.** Replace independent limits with exact joint observations. The prior check allowed combinations of counts and bit positions never measured together. Record only the Mac report and three reconstructed Linux outcomes. Require each set of fit counts and changed row indices to occur together, rebuild the summaries from the pinned training split, and check the complete report against the recorded digest. Verify all three reconstructions locally. Reject an unobserved combination, a one-bit move, a changed summary or an unrelated field. Preserve the five-point decision check. Keep the full objective exact. This is a regression check on inspected results, with no claim of cross-host equivalence.
 
 Repeat the existing paired command once on the Mac at 9d8075c. Require the original Mac bytes. Keep the existing seeds 37 through 46, 168 and 134 updates, single-thread float64, training rows and label permutations. Budget 20 CPU minutes and 4 GiB. Use the unchanged Linux CI jobs to check the revised instrument. No new model selection or data.
+
+The Mac rerun matched the original report byte for byte (130.15 seconds, 616 MiB, same M1 Max and Python environment as the [identity study](meeting-identity.md#reproduce-on-the-mac)). All four measured reports reconstructed exactly using the [recorded counts and changed indices](../examples/paired-hosts.json). The [checker](../rtt_train/check_paired.py) requires one of those complete results. Each entry records the four potentially varying counts and zero-based seed 40 flip positions relative to the Mac in both dense arms. The unit test checks every reconstruction against its recorded SHA-256. It also rejects a mixture of observed counts, a new prediction bit, a changed mean and an energy status change. An unseen report requires investigation even if its differences are smaller. This supersedes the independent limits above for this experiment alone.
+
+Reproduce with the pinned joint files and single-thread settings above.
+
+```sh
+python -m rtt_train.paired > runs/paired.json
+python -m rtt_train.check_paired
+python -m unittest discover -s tests -p test_train.py -k paired -v
+```

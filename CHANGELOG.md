@@ -12,6 +12,12 @@ We started from 0aee32c in a detached worktree on an Apple M1 Max with 32 GiB, m
 
 For #10 we [requested changes on examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15#pullrequestreview-6568527173). The recorded digests match the reference. The checker accepted 16,536 of 16,960 bits as complete, missed a diagnostic within tolerance and interpreted changed seeds or donors. Correctness bits leave wrong byte identities unknown. E1b remains active until the revised comparison and integrated result pass review.
 
+### The Linux paired check found a third result
+
+For #14, [Linux CI at 9d8075c](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52876950436) failed the prior bound. Seed 40 changed 47 true and three shuffled dense predictions. We reconstructed the logged report exactly and recomputed its dense lead of 0.171 points (crossed 95% interval -4.182 to +4.440). The sparse and objective reports matched. On the same M1 Max, `python -m rtt_train.paired` at 9d8075c reproduced the Mac bytes for seeds 37 through 46. Energy remained unmeasured.
+
+The [revised check](docs/paired-training.md#a-third-linux-result-changed-both-dense-label-arms-14) at 2055549 reconstructs complete observed reports. The old limits allowed mixtures of counts and predictions never seen together. All four reports reconstructed exactly. Any new combination still fails. The numerical cause remains open. For a new discrepancy, identify the first diverging dense seed 40 update before changing the accepted evidence. E1c keeps its own criteria.
+
 ### Sharing meeting names improved agreement while accuracy stayed unresolved
 
 For #1 and #14 we [kept the same meeting names](docs/naming.md) across four presentations of each graph. With true labels, conflicting answers fell from 480 to 361 of 660 graph and seed combinations, then from 495 to 356 with a second group of initializations. The increase persisted after accounting for each model's yes rate. Shuffled-label fits also gave positive point estimates. Jointly balanced accuracy changed by -2.038 and -3.228 percentage points. Both crossed 95% intervals included zero. Neither group reached five points over shuffled labels. No new configuration advanced to validation.
