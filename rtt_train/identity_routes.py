@@ -52,20 +52,19 @@ def audit(model, texts, answers, ids):
     return report, hits
 
 
-def comparison(seeds, check, metrics, ids):
+def comparison(seeds, check, metrics, ids, checkpoint):
     texts = [r["text"] for r in check]
     answers = torch.tensor(metrics.y)
     runs = []
     hits = {name: [] for name in ("adaptive", "frozen", "forced", "replay", "early")}
     for seed in seeds:
-        cfg = Config(seed=seed)
-        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)
+        model, path = checkpoint(seed)
         before, _ = audit(model, texts, answers, ids)
-        model.load_state_dict(torch.load(f"runs/identity/{cfg.seed}.pt", weights_only=True))
+        model.load_state_dict(torch.load(path, weights_only=True))
         after, correct = audit(model, texts, answers, ids)
         for name in hits:
             hits[name].append(correct[name])
-        runs.append(dict(seed=cfg.seed, before=before, after=after))
+        runs.append(dict(seed=seed, before=before, after=after))
     scores = {name: dict(**metrics.score(rows), correct_bits=["".join(map(str, b)) for b in rows])
               for name, rows in hits.items()}
     contrasts = {name: intervals(*pair_deltas(np.subtract(hits["adaptive"], rows), check, metrics))
@@ -73,7 +72,12 @@ def comparison(seeds, check, metrics, ids):
     return dict(runs=runs, scores=scores, adaptive_minus=contrasts)
 
 
-if __name__ == "__main__":
+def identity(seed):
+    cfg = Config(seed=seed)
+    return Decoder(cfg, initial_parameters(cfg), meeting_bias=1), f"runs/identity/{seed}.pt"
+
+
+def interventions(checkpoint):
     torch.set_num_threads(1)
     rows, _, held = grouped(joint_rows("train"))
     fit = [r for r, h in zip(rows, held) if not h]
@@ -81,5 +85,9 @@ if __name__ == "__main__":
     seeds = check_inputs(fit, check, range(37, 57))
     metrics = Evaluation(fit, check)
     ids = donors(check)
-    print(json.dumps(dict(energy=ENERGY, donors=ids, **comparison(seeds[:10], check, metrics, ids),
-                          repeat=comparison(seeds[10:], check, metrics, ids)), indent=2))
+    return dict(energy=ENERGY, donors=ids, **comparison(seeds[:10], check, metrics, ids, checkpoint),
+                repeat=comparison(seeds[10:], check, metrics, ids, checkpoint))
+
+
+if __name__ == "__main__":
+    print(json.dumps(interventions(identity), indent=2))
