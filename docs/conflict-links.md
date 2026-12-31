@@ -146,3 +146,64 @@ of the original three-key report to check evaluator reuse. For CPU timing use
 one warmup and four order-alternated repetitions per seed and policy, including
 the selector and binary answer, excluding donor construction and diagnostics.
 Use two actual passes for the intermediate timing. Budget five minutes and 4 GiB.
+
+## Full coverage did not produce a learning gain
+
+**The dense decoder scored 48.695% and 49.597% while the offline solver
+got every answer right.** Every endpoint of every conflict was reachable.
+This rules out missing selected paths as the sole explanation for the
+dense result. The solver receives original meeting identities and a
+two-coloring algorithm. The decoder must learn to combine the relations
+carried by its scores. Neither representation nor optimization is isolated
+by the dense control.
+
+At matched six-key budgets, linking within the same conflict exposed more
+odd cycles after training than linking to the preceding conflict. The decoder
+did not turn that into higher accuracy. With true targets, same minus preceding
+was **-0.199 points** (crossed 95% interval -2.643 to +2.530), then **-0.729**
+(-3.754 to +2.455). The intervals include zero. Neither link rule nor dense
+identity met the learning criterion. No new model advanced to validation.
+
+| Seeds | Links | Joint true % | Joint shuffled % | Difference in points | Crossed 95% |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 37 to 46 | Same | 50.965 | 50.780 | +0.184 | -3.080 to +3.548 |
+| 47 to 56 | Same | 49.232 | 50.126 | -0.894 | -3.889 to +2.939 |
+| 37 to 46 | Preceding | 51.164 | 48.356 | +2.807 | -1.217 to +5.646 |
+| 47 to 56 | Preceding | 49.961 | 50.016 | -0.054 | -3.229 to +2.899 |
+| 37 to 46 | Dense | 48.695 | 49.612 | -0.918 | -5.855 to +3.125 |
+| 47 to 56 | Dense | 49.597 | 49.728 | -0.131 | -1.836 to +1.707 |
+
+Differences use unrounded scores. [Each fit](../examples/conflict-links.json)
+includes the number of hits on its own targets, mixed families, yes count,
+mean absolute difference between the two logits on the omitted rows and the
+witness indices. Each group includes separate seed and pair intervals and
+the crossed estimate. The first preceding-link group had nine positive
+differences over shuffled labels. Its seed interval was +1.400 to +4.385,
+but the crossed interval included zero and the sign changed on repeat.
+
+### What the same masks exposed to the solver after fitting
+
+One answer per size means every omitted prediction is determined by meeting
+count on these rows. A dash in the last column means no such seed. The
+preceding link was unstable by the prespecified rule on repeat. All results
+include all ten seeds per group. The solver uses the real labels for scoring
+even when fitting used shuffled targets.
+
+| Seeds | Links | Targets | Fit hits / 10,720 | Path % | Odd / 1,320 | Solver joint % | One answer per size |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 37 to 46 | Same | True | 5,448 | 71.72 | 273 | 60.700 | 37 |
+| 37 to 46 | Same | Shuffled | 5,460 | 69.96 | 289 | 60.171 | 37, 43 |
+| 47 to 56 | Same | True | 5,454 | 65.25 | 232 | 58.507 | 54 |
+| 47 to 56 | Same | Shuffled | 5,450 | 69.34 | 291 | 60.865 | - |
+| 37 to 46 | Preceding | True | 5,463 | 66.44 | 206 | 57.972 | - |
+| 37 to 46 | Preceding | Shuffled | 5,468 | 68.94 | 238 | 58.846 | 37, 41 |
+| 47 to 56 | Preceding | True | 5,466 | 57.62 | 133 | 54.901 | 47, 48, 49, 51, 54 |
+| 47 to 56 | Preceding | Shuffled | 5,533 | 60.84 | 137 | 55.321 | 54, 56 |
+| 37 to 46 | Dense | True | 5,393 | 100 | 1,320 | 100 | 41, 43 |
+| 37 to 46 | Dense | Shuffled | 5,362 | 100 | 1,320 | 100 | - |
+| 47 to 56 | Dense | True | 5,366 | 100 | 1,320 | 100 | 49, 55 |
+| 47 to 56 | Dense | Shuffled | 5,414 | 100 | 1,320 | 100 | 47, 51, 53, 55 |
+
+The solver can see more odd cycles with shuffled fits despite training on
+the wrong targets. Seeing the evidence is a diagnostic. Using it correctly
+is a separate outcome.
