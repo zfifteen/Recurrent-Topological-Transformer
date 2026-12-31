@@ -23,7 +23,7 @@ Use all 20 true-label +1 fits regardless of the learning result. Predict that le
 
 ## Renaming stopped changing the answer. Accuracy stayed near chance.
 
-**All 80 fits kept every logit and route under cyclic renaming.** Across 21,120 prompt and fit combinations, the model could use repeated letters without relying on which letters they were. Accuracy on omitted families with the +1 bonus was 49.444% and 50.397% jointly balanced. The leads over shuffled labels were below one point. Neither group met the five-point criterion. No new model advanced to validation.
+**All 80 fits kept every logit and route under cyclic renaming.** These 21,120 checks verify a property imposed by the tied lookup and equality matrix for any weights. Accuracy on omitted families with the +1 bonus was 49.444% and 50.397% jointly balanced. The leads over shuffled labels were below one point. Neither group met the five-point criterion. No new model advanced to validation.
 
 | Seeds | Input signal | Fit targets | Fit hits / 10,720 | Raw % | Square balanced % | Joint % | Mixed / 660 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -73,10 +73,10 @@ Four passes took 81.73 ms per 264 prompts versus 41.30 ms for two. Reading the s
 | 47 to 56 | Forced change | 50.824 | -0.427 | -2.535 to +1.374 | 264 |
 | 37 to 46 | Donor replay | 50.207 | -0.764 | -3.695 to +2.508 | 673 |
 | 47 to 56 | Donor replay | 49.911 | +0.485 | -2.747 to +3.547 | 443 |
-| 37 to 46 | Stop at two | 49.595 | -0.151 | -2.534 to +2.116 | 1,079 |
-| 47 to 56 | Stop at two | 50.000 | +0.397 | -1.386 to +2.155 | 837 |
+| 37 to 46 | Pass-four head at pass two | 49.595 | -0.151 | -2.534 to +2.116 | 1,079 |
+| 47 to 56 | Pass-four head at pass two | 50.000 | +0.397 | -1.386 to +2.155 | 837 |
 
-Neither the reconfiguration criterion nor the extra-depth criterion passed. The intervals include zero. These near-chance fits leave open whether a decoder that learned the task would benefit from more passes or from preserving particular routes.
+The pass-four head gave one answer per meeting count on [17 of 20 seeds](#five-fits-reduced-to-one-decision-per-size-on-the-omitted-rows) at pass two. Neither the reconfiguration criterion nor the extra-depth criterion passed. The intervals include zero. These near-chance fits leave open whether a decoder that learned the task would benefit from more passes or from preserving particular routes.
 
 ### What reached the final question mark
 
@@ -111,7 +111,9 @@ The baseline took 174.97 seconds and 630 MiB peak resident memory. Two initial 8
 
 The route audit used the first saved weights in a separate worktree while retraining ran. It took 362.65 seconds and 649 MiB, including edits and offline diagnostics. All 5,280 adaptive bits matched the corrected fits. The separate CPU timing check took 39.53 seconds and 446 MiB. Metal float32 matched CPU float64 on all 561,280 real query masks and 5,280 binary answers. Maximum absolute logit difference was below 5.07e-8. That check took 4.79 seconds and 556 MiB. Energy and joules per correct answer were unmeasured because the power meter required superuser access.
 
-### Next test
+### Follow-up
+
+The [conflict-link study](conflict-links.md) checks this proposal after measuring how much of each graph the selected routes expose.
 
 The bias identifies repeated meetings. It does not explicitly link the two endpoints that form a conflict. Test a second fixed +1 from each second endpoint to its own first endpoint. Compare with a +1 to the first endpoint of the preceding conflict at the same queries. Skip the first conflict in both arms so that every control key exists. Keep the current repeated-name signal, tied inputs, original order, shuffled-label controls and 134 updates. The preceding key is two positions farther away, so a difference would still include distance. Check learning on omitted training pairs before increasing width, depth or routing budget.
 
@@ -234,3 +236,80 @@ For the two reported examples of sign reversal (seeds 37 and 38, true targets)
 inspect the unrounded yes minus no logits after the original 134 updates.
 Expect a single sign per size matching the Mac decisions. Report their ranges
 without a tolerance or change of argmax. Budget one CPU minute and 2 GiB.
+
+### Five fits reduced to one decision per size on the omitted rows
+
+We recovered the binary answers from all saved correctness bits using the
+true labels. The table lists every seed where **all** 11-meeting prompts
+received one answer and **all** 12-meeting prompts received one answer. The
+two answers can coincide. Each such vector scores 50% under joint balancing
+because size matches within every pair. This describes predictions on these
+264 prompts. Hidden states and margins can still vary across graphs.
+
+| Fit or intervention | Seeds 37 to 46 | Seeds 47 to 56 |
+| --- | --- | --- |
+| Zero bonus, true or shuffled | All | All |
+| +1 true, adaptive | 46 | 51, 54, 55, 56 |
+| +1 shuffled, adaptive | 38 | 47, 54 |
+| Frozen | 37, 39, 41, 43, 44, 45 | 47, 48, 49, 51, 52, 55, 56 |
+| Forced change | 46 | 51, 54, 55, 56 |
+| Donor replay | 46 | 51, 54, 55, 56 |
+| Pass-four head at pass two | 37, 39, 40, 41, 43, 44, 46 | All |
+
+All five true adaptive cases had 536 fitting hits and zero mixed families.
+[The review](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/16)
+correctly identified the five seeds. None of their vectors equaled its
+same-seed zero-bonus Mac vector. For instance seed 46 switched from zero yes
+answers to 264. This distinguishes a shared accuracy and failure pattern from
+identical decisions. Across 17 of 20 seeds the intermediate readout made no
+distinctions within a size. Its head trained on final states. The measured
+950 corrections and 966 losses leave the value of a trained exit unresolved.
+
+### The zero-bonus signs depend on the host
+
+The original exact repeats used the same Mac. On that Mac the objective and
+identity reports reproduced again from ac84aef. In a separate check at a4d7f77
+the minimum and maximum margins for each row of this table were identical.
+Positive means yes. The Linux values below are rounded observations
+[reported in #16](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/16),
+not a local measurement.
+
+| Seed | Meetings | Rows | Mac margin | Reported Linux margin |
+| --- | ---: | ---: | ---: | ---: |
+| 37 | 11 | 56 | +0.000442551 | -0.000183 |
+| 37 | 12 | 208 | -0.000506706 | +0.000123 |
+| 38 | 11 | 56 | +0.000168634 | -0.0000428 |
+| 38 | 12 | 208 | +0.000210148 | -0.000271 |
+
+The predictions change when the margins cross zero. This does not identify
+the numerical operation that first differed between hosts. Keep the answers
+and verify the invariant directly with `python -m rtt_train.check_identity`
+after the objective and identity commands. CI checks the identity report in
+the objective job. The reference includes the original Mac bytes.
+
+To reproduce the margin check, after generating the joint data run the
+following with the same single-thread settings (7.48 seconds, 541 MiB).
+
+```sh
+python - <<'PY'
+from power import joint_rows
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+from rtt_train.paired import grouped
+from rtt_train.validation import train
+import torch
+torch.set_num_threads(1)
+rows, targets, held = grouped(joint_rows("train"))
+texts = [r["text"] for r, h in zip(rows, held) if not h]
+prompts = [r["text"] for r, h in zip(rows, held) if h]
+for seed in (37, 38):
+    cfg = Config(seed=seed)
+    model = Decoder(cfg, initial_parameters(cfg), meeting_bias=0)
+    train(model, texts, targets[~held, 0], binary_loss=True)
+    with torch.no_grad():
+        out = model(prompts)[0]
+    for n in ("11", "12"):
+        gap = (out[:, 49] - out[:, 48])[[t[:2] == n for t in prompts]]
+        print(seed, n, len(gap), gap.min().item(), gap.max().item())
+PY
+```
