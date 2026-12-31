@@ -1,7 +1,7 @@
 """Equivalence and gradient checks for the optional PyTorch decoder."""
-from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
+from hashlib import sha256
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -20,13 +20,14 @@ from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
-from rtt_train.check_paired import compare as compare_paired
+from rtt_train.check_paired import compare as compare_paired, reconstruct
 from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.identity import evaluate as evaluate_identity
 from rtt_train.identity_routes import audit as audit_identity
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
+from scheduling import named_splits
 
 
 TEXTS = ["A", "A\0é?", "A\0é?BCDEF", "09FIFAEBHEEDDIEAAGCIGI?"]
@@ -234,24 +235,31 @@ class DecoderTests(unittest.TestCase):
         with torch.no_grad():
             self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
 
-    def test_paired_report_rejects_excess_count_and_bit_drift(self):
-        saved = Path(__file__).resolve().parents[1] / "examples/paired-training.json"
-        expected = json.loads(saved.read_text())
-        actual = deepcopy(expected)
-        with patch("builtins.print"):
-            actual["runs"][1]["true"] += 4
-            with self.assertRaisesRegex(AssertionError, "Seed 38"):
-                compare_paired(expected, actual, [], [])
-            actual["runs"][1]["true"] -= 1
-            actual["runs"][4]["true_dense"] -= 4
-            with self.assertRaisesRegex(AssertionError, "Seed 41"):
-                compare_paired(expected, actual, [], [])
-            actual["runs"][4]["true_dense"] += 1
-            bits = actual["dense_transfer"]["scores"]["true"]["correct_bits"]
-            flipped = bits[3].translate(str.maketrans("01", "10"))
-            bits[3] = flipped[:45] + bits[3][45:]
-            with self.assertRaisesRegex(AssertionError, "44"):
-                compare_paired(expected, actual, [], [])
+    def test_paired_reports_require_complete_measured_outcomes(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        raw = (examples / "paired-training.json").read_text()
+        expected = json.loads(raw)
+        hosts = json.loads((examples / "paired-hosts.json").read_text())
+        _, views = next(named_splits(17, 4, joint=True))
+        rows, _, held = grouped([row for row, _ in views])
+        fit = [r for r, h in zip(rows, held) if not h]
+        check = [r for r, h in zip(rows, held) if h]
+        for digest, changes in hosts.items():
+            report = reconstruct(expected, changes, fit, check)
+            text = json.dumps(report, indent=2) + "\n"
+            self.assertEqual(sha256(text.encode()).hexdigest(), digest)
+            compare_paired(expected, text, fit, check)
+
+        # Each count occurs on Linux, but this combination never did.
+        counts, changed, summary, energy = [json.loads(raw) for _ in range(4)]
+        counts["runs"][3].update(true_dense=540, shuffled_dense=536)
+        bits = changed["dense_transfer"]["scores"]["true"]["correct_bits"]
+        bits[3] = str(1 - int(bits[3][0])) + bits[3][1:]
+        summary["training"]["mean_pp"] += 0.001
+        energy["energy"] = "unknown"
+        for actual in (counts, changed, summary, energy):
+            with self.assertRaisesRegex(AssertionError, "Unverified"):
+                compare_paired(expected, json.dumps(actual, indent=2) + "\n", fit, check)
 
     def test_tiny_report_requires_exact_discrete_values_and_bounded_drift(self):
         ref = dict(before=[Decimal("0.123456")], loss=Decimal("0.001"), correct=1)
