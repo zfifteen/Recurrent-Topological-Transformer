@@ -7,9 +7,10 @@ from torch.nn.functional import layer_norm
 
 
 class Decoder(nn.Module):
-    def __init__(self, cfg, parameters):
+    def __init__(self, cfg, parameters, *, meeting_bias=None):
         super().__init__()
         self.cfg = cfg
+        self.meeting_bias = meeting_bias
         (self.embedding, self.positions, self.q, self.k, self.v, self.o,
          self.up, self.down) = (nn.Parameter(torch.tensor(a)) for a in parameters)
         self.head = nn.Parameter(self.embedding.new_zeros(cfg.width, 256))
@@ -32,11 +33,18 @@ class Decoder(nn.Module):
         valid = pos < lengths[:, None]
         earlier = (pos[:, None] > pos) & valid[:, :, None]
         diagonal = pos[:, None] == pos
+        if self.meeting_bias is not None:
+            letters = (ids >= ord("A")) & (ids <= ord("M"))
+            matches = earlier & letters[:, :, None] & (ids[:, :, None] == ids[:, None, :])
+            bias = matches.to(self.embedding.dtype) * self.meeting_bias
+            ids = ids.masked_fill(letters, ord("A"))
         x = (self.embedding[ids] + 0.25 * self.positions[:size]) * valid[:, :, None]
         trace = []
         for step in range(cfg.steps):
             h = layer_norm(x, (cfg.width,))
             scores = ((h @ self.q) @ (h @ self.k).transpose(1, 2)) / sqrt(cfg.width)
+            if self.meeting_bias is not None:
+                scores = scores + bias
             support = earlier
             if cfg.k:
                 # Select on detached scores. Ties go to the earliest byte.

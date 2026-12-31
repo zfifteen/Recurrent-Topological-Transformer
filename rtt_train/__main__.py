@@ -33,7 +33,7 @@ def verify(model, texts):
     for depth, step in enumerate(trace, 1):
         cfg = replace(model.cfg, steps=depth)
         for i, text in enumerate(texts):
-            x, ref = run(text, cfg, capture=True, diagnostics="edges")
+            x, ref = run(text, cfg, capture=True, diagnostics="edges", meeting_bias=model.meeting_bias)
             n = len(x)
             np.testing.assert_array_equal(step["support"][i, :n, :n], ref[-1]["support"])
             np.testing.assert_allclose(step["states"][i, :n], x, atol=1e-10, rtol=0)

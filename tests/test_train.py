@@ -19,7 +19,7 @@ import torch
 from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
-from rtt_train.__main__ import crossed_losses, diagnostics, experiment
+from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
 from rtt_train.check_paired import compare as compare_paired
 from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.validation import train
@@ -63,6 +63,36 @@ class DecoderTests(unittest.TestCase):
             for gain in (0, 1):
                 with self.subTest(k=k, gain=gain):
                     self.compare(Config(k=k, gain=gain))
+
+    @torch.no_grad()
+    def test_meeting_identity_is_causal_and_invariant_to_renaming(self):
+        cfg = Config()
+        texts = ["11ABBA", "11ABBAMAM?", "11MBBMAMA?"]
+        for bias in (0, 1):
+            model = Decoder(cfg, initial_parameters(cfg), meeting_bias=bias)
+            model.head.copy_(model.embedding.T)
+            verify(model, texts)
+            logits, steps = model(texts)
+            self.assertTrue(torch.equal(logits[1], logits[2]))
+            for step in steps:
+                for key in ("states", "support", "scores"):
+                    self.assertTrue(torch.equal(step[key][1], step[key][2]))
+                self.assertTrue(torch.equal(step["states"][0, :6], step["states"][1, :6]))
+                self.assertFalse(step["states"][0, 6:].any())
+                self.assertFalse(step["support"][0, 6:].any())
+
+    def test_meeting_bonus_and_embedding_gradients(self):
+        cfg = Config(steps=1)
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)
+        with torch.no_grad():
+            model.q.zero_()
+        _, (step,) = model(["11MBMAM?"])
+        self.assertEqual(step["scores"][0].nonzero().tolist(), [[4, 2], [6, 2], [6, 4]])
+        self.assertEqual(step["support"][0, 6].nonzero().flatten().tolist(), [0, 2, 4])
+        self.assertAlmostEqual(step["self_mass"][0, 6].item(), 1 / (2 + 2 * np.e))
+        step["states"].square().sum().backward()
+        self.assertTrue(model.embedding.grad[65].abs().sum() > 0)
+        self.assertFalse(model.embedding.grad[66:78].any())
 
     @unittest.skipUnless(torch.backends.mps.is_available(), "requires Apple Metal")
     def test_metal_reference(self):

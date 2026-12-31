@@ -200,9 +200,17 @@ def match_self_mass(scores, support, target):
 
 
 def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
-        replay_routes=None, self_mass=None, capture=False, diagnostics="full"):
+        replay_routes=None, self_mass=None, capture=False, diagnostics="full",
+        meeting_bias=None):
     """Return final byte states and per-step diagnostics. All weights are frozen."""
+    if meeting_bias is not None:
+        # Tie A through M, retaining only strictly earlier matches of the original name.
+        ids = np.frombuffer(text.encode(), dtype=np.uint8)
+        text = text.translate(str.maketrans("ABCDEFGHIJKLM", "A" * 13))
     x, (q, k, v, o, up, down) = initialize(text, cfg)
+    if meeting_bias is not None:
+        letters = (ids >= ord("A")) & (ids <= ord("M"))
+        matches = np.tril(np.equal.outer(ids, ids) & letters, -1)
     if diagnostics not in ("full", "edges"):
         raise ValueError("Expected full or edges diagnostics")
     if replay_routes is not None and (freeze_routes or len(replay_routes) != cfg.steps):
@@ -215,6 +223,8 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
     for step in range(1, cfg.steps + 1):
         h = normalize(x)
         scores = attention_scores(h, q, k)
+        if meeting_bias is not None:
+            scores += meeting_bias * matches
         support = select_support(scores, cfg.k, policy)
         if freeze_routes and previous is not None:
             # Keep selection work in the control, but discard its proposed routes.
