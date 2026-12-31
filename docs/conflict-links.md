@@ -94,3 +94,31 @@ Proceed with both six-key fits and the dense control. The threshold applied
 to the pooled point estimate. The initial difference of 1.617 points between
 the two six-key rules is smaller than five. The learning criterion compares
 each trained model with shuffled training at that same budget.
+
+## Fixed-weight intervention plan (#1, #16)
+
+The initial endpoint masks exposed 456 witnesses with six keys, up from 88
+with three. At six keys, does adapting the masks preserve more witnesses and
+give better answers than freezing them? Apply the [original intervention
+protocol](meeting-identity.md#plan-for-interventions-at-fixed-weights-1)
+to all 20 true endpoint checkpoints, regardless of the training result.
+Keep the original two groups and omitted prompts, four passes, six keys,
+same binary readout and unchanged 1702 donors. Include compulsory change,
+same-length replay and the pass-four head at pass two. The latter measures
+depth sensitivity. It provides no trained early exit. Count one-answer-per-size
+vectors under each policy. Require exact adaptive bits and initial and
+fitted odd-cycle indices from the link reports, identical replay coverage,
+zero off-path replay changes and all eligible compulsory changes. Compute
+the visible solver score directly from each policy's odd-cycle indices.
+
+The primary contrast is adaptive minus frozen joint accuracy. Require the
+learning gate and five points with a positive crossed lower bound in both
+groups versus each four-pass control before pursuing a routing benefit.
+Report witness overlap, errors on common witnesses, next-name edit sensitivity,
+attention to self and turnover before and after fitting. Treat discrepancies
+between witness counts and accuracy as descriptive. No training or model
+selection. Budget 30 CPU minutes and 4 GiB per audit including one reproduction
+of the original three-key report to check evaluator reuse. For CPU timing use
+one warmup and four order-alternated repetitions per seed and policy, including
+the selector and binary answer, excluding donor construction and diagnostics.
+Use two actual passes for the intermediate timing. Budget five minutes and 4 GiB.
