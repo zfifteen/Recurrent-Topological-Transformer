@@ -1,7 +1,7 @@
 """Equivalence and gradient checks for the optional PyTorch decoder."""
-from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
+from hashlib import sha256
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -16,15 +16,20 @@ if find_spec("torch") is None:
 
 import torch
 
+from evaluation import visible_conflicts
 from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
-from rtt_train.__main__ import crossed_losses, diagnostics, experiment
-from rtt_train.check_paired import compare as compare_paired
+from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
+from rtt_train.check_identity import compare as compare_identity
+from rtt_train.check_paired import compare as compare_paired, reconstruct
 from rtt_train.check_tiny import compare as compare_tiny
+from rtt_train.identity import evaluate as evaluate_identity
+from rtt_train.identity_routes import audit as audit_identity
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
+from scheduling import named_splits
 
 
 TEXTS = ["A", "A\0é?", "A\0é?BCDEF", "09FIFAEBHEEDDIEAAGCIGI?"]
@@ -64,6 +69,120 @@ class DecoderTests(unittest.TestCase):
                 with self.subTest(k=k, gain=gain):
                     self.compare(Config(k=k, gain=gain))
 
+    @torch.no_grad()
+    def test_meeting_identity_is_causal_and_invariant_to_renaming(self):
+        cfg = Config()
+        texts = ["11ABBA", "11ABBAMAM?", "11MBBMAMA?"]
+        renamed = [t.translate(str.maketrans("AM", "MA")) for t in texts]
+        for bias in (0, 1):
+            model = Decoder(cfg, initial_parameters(cfg), meeting_bias=bias)
+            model.head.copy_(model.embedding.T)
+            verify(model, texts)
+            logits, steps = model(texts)
+            # Isolate renaming from moving the same input to another batch row.
+            other, swapped = model(renamed)
+            torch.testing.assert_close(logits, other, rtol=0, atol=0)
+            self.assertEqual(texts[1], renamed[2])
+            torch.testing.assert_close(logits[1], other[2], rtol=0, atol=1e-10)
+            _, extended = model([texts[1], *texts[1:]])
+            for step, swap, longer in zip(steps, swapped, extended, strict=True):
+                for key in ("states", "support", "scores"):
+                    torch.testing.assert_close(step[key], swap[key], rtol=0, atol=0)
+                self.assertTrue(torch.equal(step["support"][1], swap["support"][2]))
+                for key in ("states", "scores"):
+                    torch.testing.assert_close(step[key][1], swap[key][2], rtol=0, atol=1e-10)
+                self.assertTrue(torch.equal(step["states"][0, :6], longer["states"][0, :6]))
+                self.assertTrue(torch.equal(step["support"][0, :6], longer["support"][0, :6]))
+                self.assertFalse(step["states"][0, 6:].any())
+                self.assertFalse(step["support"][0, 6:].any())
+
+    @torch.no_grad()
+    def test_conflict_scores_skip_first_and_add_to_same_name(self):
+        texts = ["11ABCA", "11ABCABC?"]
+        cfg = Config(k=6)
+        for offset in (1, 3):
+            model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, conflict_offset=offset)
+            verify(model, texts)
+            _, steps = model(texts)
+            _, extended = model([texts[1], texts[1]])
+            _, renamed = model([t.translate(str.maketrans("ABC", "CAB")) for t in texts])
+            for a, b, c in zip(steps, extended, renamed, strict=True):
+                self.assertTrue(torch.equal(a["states"][0, :6], b["states"][0, :6]))
+                self.assertFalse(a["support"][0, 6:].any())
+                for name in ("states", "support", "scores"):
+                    self.assertTrue(torch.equal(a[name], c[name]))
+            model.q.zero_()
+            _, steps = model(texts)
+            expected = torch.zeros_like(steps[0]["scores"])
+            expected[:, 5, 2] = expected[1, 6, 3] = expected[1, 7, 4] = 1
+            expected[:, 5, 5-offset] += 1
+            expected[1, 7, 7-offset] += 1
+            for step in steps:
+                self.assertTrue(torch.equal(step["scores"], expected))
+        for bias, offset in ((None, 1), (1, 2), (1, 0), (1, -1)):
+            with self.assertRaises(ValueError):
+                Decoder(cfg, initial_parameters(cfg), meeting_bias=bias, conflict_offset=offset)
+            with self.assertRaises(ValueError):
+                run(texts[1], cfg, meeting_bias=bias, conflict_offset=offset)
+
+    def test_odd_cycle_requires_both_bytes_of_every_visible_conflict(self):
+        text = "03ABBCCA?"
+        mask = np.zeros((len(text), len(text)), dtype=bool)
+        mask[-1, 2:-1] = True
+        self.assertEqual(visible_conflicts(text, [mask])[1:], (1, True))
+        mask[-1, 7] = False
+        self.assertEqual(visible_conflicts(text, [mask])[1:], (2/3, False))
+
+    def test_meeting_bonus_and_embedding_gradients(self):
+        cfg = Config(steps=1)
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)
+        with torch.no_grad():
+            model.q.zero_()
+        _, (step,) = model(["11MBMAM?"])
+        self.assertEqual(step["scores"][0].nonzero().tolist(), [[4, 2], [6, 2], [6, 4]])
+        self.assertEqual(step["support"][0, 6].nonzero().flatten().tolist(), [0, 2, 4])
+        self.assertAlmostEqual(step["self_mass"][0, 6].item(), 1 / (2 + 2 * np.e))
+        step["states"].square().sum().backward()
+        self.assertTrue(model.embedding.grad[65].abs().sum() > 0)
+        self.assertFalse(model.embedding.grad[66:78].any())
+
+    def test_tied_predictions_cannot_separate_size_matched_graphs(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=0)
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"] * 4
+        answers = np.array([1, 0] * 4)
+        targets = torch.tensor(answers + 48)
+        with torch.no_grad():
+            model.head.copy_(model.embedding.T)
+        bits, counts = evaluate_identity(model, texts, targets, texts, answers,
+                                         np.arange(8).reshape(4, 2).T)
+        self.assertEqual(bits.sum(), 4)
+        self.assertEqual(counts["fit_correct"], 4)
+        self.assertIn(counts["yes"], (0, 8))
+        self.assertEqual(counts["mixed"], 0)
+        self.assertEqual(json.loads(json.dumps(counts)), counts)
+
+    @torch.no_grad()
+    def test_identity_audit_uses_the_same_head_and_replays_fixed_donor_routes(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)
+        model.head.copy_(model.embedding.T)
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"]
+        answers = torch.tensor([1, 0])
+        report, hits = audit_identity(model, texts, answers, [1, 0])
+        self.assertEqual(json.loads(json.dumps(report)), report)
+        early = Decoder(replace(cfg, steps=2), initial_parameters(cfg), meeting_bias=1)
+        early.load_state_dict(model.state_dict())
+        pred = early(texts)[0][:, 48:50].argmax(1)
+        np.testing.assert_array_equal(hits["early"], pred == answers)
+        for mode, stats in report.items():
+            self.assertEqual(stats["correct"], int(hits[mode].sum()))
+        self.assertEqual(report["frozen"]["turnover"], 0)
+        self.assertGreater(report["forced"]["turnover"], 0)
+        self.assertEqual(report["replay"]["off_path_changes"], 0)
+        self.assertEqual(report["replay"]["constraint_coverage"],
+                         report["adaptive"]["constraint_coverage"])
+
     @unittest.skipUnless(torch.backends.mps.is_available(), "requires Apple Metal")
     def test_metal_reference(self):
         self.compare(Config(), device="mps", dtype=torch.float32, atol=1e-4)
@@ -80,6 +199,24 @@ class DecoderTests(unittest.TestCase):
         for texts in ([], [""], ["é"*33]):
             with self.assertRaises(ValueError):
                 model(texts)
+
+    @torch.no_grad()
+    def test_force_change_swaps_only_when_the_winners_repeat(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg))
+        model.q.zero_()
+        texts = ["abcd", "abcdef", "abcdefghi"]
+        _, steps = model(texts, force_change=True)
+        for i, step in enumerate(steps):
+            mask = step["support"]
+            self.assertEqual(mask[1, 5].nonzero().flatten().tolist(), [0, 1, 2 + i % 2])
+            self.assertEqual(mask[1].sum(1).tolist(), [0, 1, 2, 3, 3, 3, 0, 0, 0])
+            self.assertFalse(mask.triu().any())
+            self.assertTrue(torch.equal(step["states"][1, :6], step["states"][2, :6]))
+            self.assertTrue(torch.equal(mask[0], steps[0]["support"][0]))
+        for options in (dict(freeze=True), dict(replay=[s["support"] for s in steps])):
+            with self.assertRaises(ValueError):
+                model(texts, force_change=True, **options)
 
     def test_fixed_index_gradients(self):
         cfg = Config(steps=1)
@@ -147,24 +284,62 @@ class DecoderTests(unittest.TestCase):
         with torch.no_grad():
             self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
 
-    def test_paired_report_rejects_excess_count_and_bit_drift(self):
-        saved = Path(__file__).resolve().parents[1] / "examples/paired-training.json"
-        expected = json.loads(saved.read_text())
-        actual = deepcopy(expected)
-        with patch("builtins.print"):
-            actual["runs"][1]["true"] += 4
-            with self.assertRaisesRegex(AssertionError, "Seed 38"):
-                compare_paired(expected, actual, [], [])
-            actual["runs"][1]["true"] -= 1
-            actual["runs"][4]["true_dense"] -= 4
-            with self.assertRaisesRegex(AssertionError, "Seed 41"):
-                compare_paired(expected, actual, [], [])
-            actual["runs"][4]["true_dense"] += 1
-            bits = actual["dense_transfer"]["scores"]["true"]["correct_bits"]
-            flipped = bits[3].translate(str.maketrans("01", "10"))
-            bits[3] = flipped[:45] + bits[3][45:]
-            with self.assertRaisesRegex(AssertionError, "44"):
-                compare_paired(expected, actual, [], [])
+    def test_identity_check_allows_only_consistent_zero_bonus_size_flips(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        raw = (examples / "identity.json").read_text()
+        expected = json.loads(raw)
+        _, views = next(named_splits(17, 4, joint=True))
+        rows, _, held = grouped([row for row, _ in views])
+        check = [r for r, h in zip(rows, held) if h]
+        self.assertEqual(compare_identity(expected, raw, check), [])
+
+        changed = json.loads(raw)
+        bits = changed["repeat"]["tied"]["scores"]["shuffled"]["correct_bits"]
+        row = bits[0]
+        bits[0] = "".join(str(1-int(b)) if r["text"][:2] == "11" else b
+                          for r, b in zip(check, row, strict=True))
+        with self.assertRaisesRegex(AssertionError, "Unexpected"):
+            compare_identity(expected, json.dumps(changed, indent=2) + "\n", check)
+        count = sum(int(b) == r["label"] for b, r in zip(bits[0], check, strict=True))
+        changed["repeat"]["runs"][0]["tied"]["shuffled"]["yes"] = count
+        changes = compare_identity(expected, json.dumps(changed, indent=2) + "\n", check)
+        self.assertEqual(changes, [(47, "shuffled", 264, count)])
+
+        for bad in (row[:-1], "x" + row[1:], str(1-int(row[0])) + row[1:]):
+            bits[0] = bad
+            with self.assertRaises(AssertionError):
+                compare_identity(expected, json.dumps(changed, indent=2) + "\n", check)
+        for name in ("tied", "match"):
+            bad = json.loads(raw)
+            bad["runs"][0][name]["true"]["fit_correct"] += 1
+            with self.assertRaisesRegex(AssertionError, "Unexpected"):
+                compare_identity(expected, json.dumps(bad, indent=2) + "\n", check)
+
+    def test_paired_reports_require_complete_measured_outcomes(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        raw = (examples / "paired-training.json").read_text()
+        expected = json.loads(raw)
+        hosts = json.loads((examples / "paired-hosts.json").read_text())
+        _, views = next(named_splits(17, 4, joint=True))
+        rows, _, held = grouped([row for row, _ in views])
+        fit = [r for r, h in zip(rows, held) if not h]
+        check = [r for r, h in zip(rows, held) if h]
+        for digest, changes in hosts.items():
+            report = reconstruct(expected, changes, fit, check)
+            text = json.dumps(report, indent=2) + "\n"
+            self.assertEqual(sha256(text.encode()).hexdigest(), digest)
+            compare_paired(expected, text, fit, check)
+
+        # Each count occurs on Linux, but this combination never did.
+        counts, changed, summary, energy = [json.loads(raw) for _ in range(4)]
+        counts["runs"][3].update(true_dense=540, shuffled_dense=536)
+        bits = changed["dense_transfer"]["scores"]["true"]["correct_bits"]
+        bits[3] = str(1 - int(bits[3][0])) + bits[3][1:]
+        summary["training"]["mean_pp"] += 0.001
+        energy["energy"] = "unknown"
+        for actual in (counts, changed, summary, energy):
+            with self.assertRaisesRegex(AssertionError, "Unverified"):
+                compare_paired(expected, json.dumps(actual, indent=2) + "\n", fit, check)
 
     def test_tiny_report_requires_exact_discrete_values_and_bounded_drift(self):
         ref = dict(before=[Decimal("0.123456")], loss=Decimal("0.001"), correct=1)

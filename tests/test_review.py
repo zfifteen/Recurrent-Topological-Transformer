@@ -1,4 +1,4 @@
-"""Regression tests for issues #1, #5, #6, #8, #9 and #14."""
+"""Regression tests for issues #1, #5, #6, #8, #9, #14 and #16."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -243,6 +243,30 @@ class ExperimentTests(unittest.TestCase):
             self.check_objective(check, inner, objective, 37)
             self.check_objective(check, inner, objective["repeat"], 47)
 
+            identity = json.loads((root / "examples/identity.json").read_text())
+            policies = json.loads((root / "examples/identity-routes.json").read_text())
+            self.assertEqual(policies["donors"], donors(check))
+            self.check_identity(check, inner, objective, identity, policies)
+            self.check_identity(check, inner, objective["repeat"], identity["repeat"], policies["repeat"])
+
+            visibility = json.loads((root / "examples/visibility.json").read_text())
+            prior = visibility["k6_endpoint"]["runs"]
+            self.assertEqual([r["seed"] for r in prior], list(range(37, 57)))
+            for name in ("k6_endpoint", "k6_preceding"):
+                arm = visibility[name]
+                hits = np.tile(inner.y, (20, 1))
+                for hit, run in zip(hits, arm["runs"], strict=True):
+                    self.assertFalse(hit[run["odd_ids"]].any())
+                    hit[run["odd_ids"]] = 1
+                self.assertEqual(inner.score(hits)["joint_balanced_pct"], arm["joint_pct"])
+                self.assertEqual(intervals(*pair_deltas(hits - inner.y, check, inner)), arm["over_always_yes"])
+                self.assertGreaterEqual(arm["joint_pct"], 55)
+            links = json.loads((root / "examples/conflict-links.json").read_text())
+            interventions = json.loads((root / "examples/conflict-routes.json").read_text())
+            self.assertEqual(interventions["donors"], donors(check))
+            self.check_links(check, inner, links, interventions, prior[:10])
+            self.check_links(check, inner, links["repeat"], interventions["repeat"], prior[10:])
+
             shared = json.loads((root / "examples/shared.json").read_text())
             renamed, stats = shared_training(train)
             self.assertEqual(json.loads(json.dumps(stats)), shared["audit"])
@@ -273,6 +297,87 @@ class ExperimentTests(unittest.TestCase):
                 self.assertEqual(list(metrics.neighbors), sorted(metrics.neighbors))
                 self.assertFalse(any(metrics.neighbors.values()))
                 self.assertGreaterEqual(len(metrics.neighbors), 60)
+
+    def check_identity(self, rows, metrics, original, identity, routes):
+        seeds = [r["seed"] for r in original["runs"]]
+        self.assertEqual([r["seed"] for r in identity["runs"]], seeds)
+        self.assertEqual([r["seed"] for r in routes["runs"]], seeds)
+        families = np.argsort(metrics.families).reshape(-1, 4)
+        true = {}
+        for name in ("tied", "match"):
+            arm = identity[name]
+            hits = self.check_label_contrasts(
+                rows, metrics, arm["scores"], {"shuffled": arm["true_minus_shuffled"]}, "true")
+            true[name] = hits["true"]
+            for labels, bits in hits.items():
+                predictions = bits == metrics.y
+                counts = [r[name][labels] for r in identity["runs"]]
+                self.assertEqual(predictions.sum(1).tolist(), [r["yes"] for r in counts])
+                yes = predictions[:, families].sum(-1)
+                self.assertEqual(((yes > 0) & (yes < 4)).sum(1).tolist(), [r["mixed"] for r in counts])
+                if name == "tied":
+                    self.assertTrue((bits.reshape(10, -1, 8).sum(-1) == 4).all())
+                    self.assertEqual([r["fit_correct"] for r in counts], [536] * 10)
+        true["original"] = np.array([list(map(int, b)) for b in
+                                     original["binary"]["scores"]["true"]["correct_bits"]])
+        for control in ("tied", "original"):
+            delta = true["match"] - true[control]
+            self.assertEqual(intervals(*pair_deltas(delta, rows, metrics)), identity["match_minus"][control])
+        self.check_interventions(rows, metrics, routes, true["match"])
+
+    def check_links(self, rows, metrics, report, routes, prior):
+        self.assertEqual([r["seed"] for r in report["runs"]], [r["seed"] for r in prior])
+        self.assertEqual([r["seed"] for r in routes["runs"]], [r["seed"] for r in prior])
+        sizes = np.array([r["text"][:2] for r in rows])
+        true = {}
+        for name in ("endpoint", "preceding", "dense"):
+            arm = report[name]
+            hits = self.check_label_contrasts(
+                rows, metrics, arm["scores"], {"shuffled": arm["true_minus_shuffled"]}, "true")
+            true[name] = hits["true"]
+            for target, bits in hits.items():
+                for pred, run in zip(bits == metrics.y, report["runs"], strict=True):
+                    stats = run[name][target]
+                    self.assertEqual(stats["yes"], int(pred.sum()))
+                    self.assertEqual(stats["size_only"], all(
+                        len(set(pred[sizes == n])) == 1 for n in ("11", "12")))
+                    visible = stats["visible"]
+                    odd = visible["odd_ids"]
+                    self.assertEqual(odd, sorted(set(odd)))
+                    self.assertFalse(metrics.y[odd].any())
+                    solver = metrics.y.copy()
+                    solver[odd] = 1
+                    self.assertEqual(visible["joint_pct"], metrics.score(solver)["joint_balanced_pct"])
+                    if name == "dense":
+                        self.assertTrue(solver.all())
+                        self.assertEqual(visible["coverage"], 1)
+        delta = true["endpoint"] - true["preceding"]
+        self.assertEqual(intervals(*pair_deltas(delta, rows, metrics)), report["endpoint_minus_preceding"])
+        self.check_interventions(rows, metrics, routes, true["endpoint"])
+        for old, run, audit in zip(prior, report["runs"], routes["runs"], strict=True):
+            for stage, stats in (("before", old), ("after", run["endpoint"]["true"]["visible"])):
+                adaptive = audit[stage]["adaptive"]
+                self.assertEqual(adaptive["odd_ids"], stats["odd_ids"])
+                self.assertEqual(adaptive["constraint_coverage"], stats["coverage"])
+
+    def check_interventions(self, rows, metrics, routes, expected):
+        hits = self.check_label_contrasts(
+            rows, metrics, routes["scores"], routes["adaptive_minus"], "adaptive")
+        np.testing.assert_array_equal(hits["adaptive"], expected)
+        for i, run in enumerate(routes["runs"]):
+            for stage in ("before", "after"):
+                audit = run[stage]
+                self.assertEqual(audit["adaptive"]["constraint_coverage"], audit["replay"]["constraint_coverage"])
+                self.assertEqual(audit["replay"]["off_path_changes"], 0)
+                self.assertEqual(audit["frozen"]["turnover"], 0)
+                for name, stats in audit.items():
+                    bits = hits[name][i] if stage == "after" else 1 - metrics.y
+                    self.assertEqual(stats["correct"], bits.sum())
+                    if name != "adaptive":
+                        ids = sorted(set(stats["odd_ids"]) & set(audit["adaptive"]["odd_ids"]))
+                        adaptive = hits["adaptive"][i] if stage == "after" else 1 - metrics.y
+                        self.assertEqual(stats["common"], dict(rows=len(ids), adaptive=adaptive[ids].sum(),
+                                                               control=bits[ids].sum()))
 
     def check_shared(self, rows, metrics, original, result, mixed, minimum):
         report = result["shared"]

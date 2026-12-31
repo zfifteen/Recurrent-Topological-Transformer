@@ -26,20 +26,24 @@ def donors(rows):
     return ids
 
 
+def visible_conflicts(text, supports):
+    """Residual and selected paths, share of complete conflicts and odd-cycle flag."""
+    n, edges = parse(text)
+    seen = dependency_set(supports)
+    if len(seen) != len(text):
+        raise ValueError("Trace length differs from prompt")
+    complete = seen[2:-1].reshape(-1, 2).all(axis=1)
+    visible = [e for e, keep in zip(edges, complete, strict=True) if keep]
+    return seen, len(visible) / len(edges) if edges else 1.0, not feasible(n, visible)
+
+
 def access(text, trace):
     """Inspect selected paths from run(..., capture=True), including residuals."""
     if not trace or any(not {"support", "ordinary_norm", "triangle_norm"} <= t.keys()
                         for t in trace):
         raise ValueError("access requires a capture=True trace with supports and norms")
-    n, edges = parse(text)
-    seen = dependency_set([t["support"] for t in trace])
-    if len(seen) != len(text):
-        raise ValueError("Trace length differs from prompt")
-    complete = seen[2:-1].reshape(-1, 2).all(axis=1)
-    visible = [e for e, keep in zip(edges, complete) if keep]
-    return dict(reachable_bytes=int(seen.sum()),
-                coverage=len(visible) / len(edges) if edges else 1.0,
-                odd=not feasible(n, visible),
+    seen, coverage, odd = visible_conflicts(text, [t["support"] for t in trace])
+    return dict(reachable_bytes=int(seen.sum()), coverage=coverage, odd=odd,
                 norms=[(t["ordinary_norm"], t["triangle_norm"]) for t in trace])
 
 

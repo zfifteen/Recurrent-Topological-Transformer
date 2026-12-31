@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Run record](run-template.md) · [Roadmap](roadmap.md)
 
-The current code runs the structural checks in Stage 0 and generates the [Stage 2 scheduling data](scheduling.md). The [readout pilot](routing-pilot.md) compares routes on validation examples with a frozen RTT block. The [trainable block check](tiny-training.md) uses training rows exclusively. The [trained validation comparison](trained-routing.md) overrides routes at fixed learned weights. The eight-cell training study remains open. Record decisions before evaluating on the held-out set.
+The current code runs the structural checks in Stage 0 and generates the [Stage 2 scheduling data](scheduling.md). The [readout pilot](routing-pilot.md) compares routes on validation examples with a frozen RTT block. The [trainable block check](tiny-training.md) uses training rows exclusively. The [trained validation comparison](trained-routing.md) overrides routes at fixed learned weights. The [six-key comparison](conflict-links.md) checks whether seeing more conflicts improves learning on omitted training pairs. The eight-cell training study remains open. Record decisions before evaluating on the held-out set.
 
 ## Stage 0. Verify the instrument
 

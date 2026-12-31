@@ -1,6 +1,65 @@
 # Research log
 
+## 2026-12-31
+
+### Adaptive routing exposed more odd cycles without a reliable accuracy gain
+
+For #1 and #16 we [linked the two meetings in a conflict](docs/conflict-links.md)
+and compared routing policies with the same six-key weights. Reselecting
+exposed a complete odd cycle in 505 of 2,640 infeasible observations,
+up from 293 when we froze the first routes. The decoder answered correctly
+on 206 of the 505. Across all 5,280 attempts it corrected 809 frozen
+answers and lost 817. Jointly balanced gains were +0.933 and -0.230
+points, with crossed 95% intervals of -1.880 to +3.041 and -3.146
+to +2.527. Both took about 82 ms per 264 prompts. Neither forcing a
+change nor replaying donor routes established a benefit. The final head
+at pass two gave one answer per size on 19 of 20 seeds.
+
+The [120 fits](examples/conflict-links.json) kept all validation and test
+families out. Linking within a conflict missed the five-point target against
+shuffled labels and against a link to the preceding conflict. With all
+earlier keys available, an offline solver using the original letters got
+every answer right. The dense decoder scored 48.695% and 49.597% on
+the same 33 omitted training pairs. More access alone did not solve the
+task. Next put the same-name attention mass directly into one message
+coordinate and compare with a zero multiplier at the same cost. Keep
+the test split locked.
+
+For #16, [five earlier fits](docs/meeting-identity.md#five-fits-reduced-to-one-decision-per-size-on-the-omitted-rows)
+gave one answer per size. None matched the corresponding zero-bonus Mac
+vector. The CI check now permits only consistent zero-bonus changes by
+size and checks every other field exactly. For #10, [examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15#pullrequestreview-6568527173)
+remained at f6a3aa0 with the checker revisions outstanding. E1b stays active.
+
+We started from ac84aef in isolated worktrees on an Apple M1 Max with 32 GiB,
+macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch
+2.10.0. Run `python scheduling.py --joint --seed 17 --views 4`, then
+`python -m rtt_train.visibility` (8e42231), `python -m rtt_train.conflict_links`
+(273fab7) and `python -m rtt_train.conflict_routes` (d4a6a21) with the
+[specified output paths](docs/conflict-links.md#reproduce-on-the-mac).
+Seeds 37 through 46 and 47 through 56 used 134 updates. All 96 local
+tests passed at 36dfcd1. Metal matched all 1,683,840 CPU query masks and
+15,840 answers checked. Energy was unmeasured.
+
 ## 2026-12-30
+
+### Changing every meeting name left every route and logit intact
+
+For #1 we [marked earlier occurrences of the same meeting](docs/meeting-identity.md) and gave all meeting letters the same embedding. Cyclic renaming preserved routes and logits on all 21,120 comparisons across 80 fits. With the signal turned off, each matched pair looked identical across labels and scored exactly half. With it turned on, true targets led shuffled targets by 0.839 and 0.576 percentage points on the same 33 omitted training pairs. Both crossed 95% intervals included zero. Neither reached five points.
+
+At fixed weights, adaptive routing differed from frozen routing on 2,052 of 5,280 predictions, with 1,018 corrections and 1,034 losses. Forcing a new set of three earlier keys wherever possible also gave no reliable advantage. Four passes corrected 950 answers and lost 966 relative to stopping at two, taking 81.73 versus 41.30 ms per batch of 264. These near-chance fits leave useful stopping unresolved. Next compare an explicit link within each conflict with a link to the preceding conflict. No new model advanced to validation. The held-out test split stayed locked.
+
+We started from 0aee32c in a detached worktree on an Apple M1 Max with 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. Run `python scheduling.py --joint --seed 17 --views 4`, then `python -m rtt_train.objective`, `python -m rtt_train.identity` (27d32af) and `python -m rtt_train.identity_routes` (362bccb). Seeds 37 through 46 and 47 through 56 used 134 updates each. The two initial reports failed JSON encoding after fitting. Both corrected reports matched byte for byte and all saved weights matched across the four runs. All 93 local tests passed. Metal matched 561,280 query masks and 5,280 answers. Energy was unmeasured.
+
+For #10 we [requested changes on examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15#pullrequestreview-6568527173). The recorded digests match the reference. The checker accepted 16,536 of 16,960 bits as complete, missed a diagnostic within tolerance and interpreted changed seeds or donors. Correctness bits leave wrong byte identities unknown. E1b remains active until the revised comparison and integrated result pass review.
+
+For #1 a [Linux unit check](docs/meeting-identity.md#keep-the-batch-position-fixed-when-testing-renaming) failed at 07a5807 when both the name and the batch row changed. We separated those changes. Renaming must preserve every logit and route exactly in the same row. Moving the same bytes between rows uses the existing CPU numerical tolerance and still requires exact routes. The original experiment already held the row fixed.
+
+### The Linux paired check found a third result
+
+For #14, [Linux CI at 9d8075c](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52876950436) failed the prior bound. Seed 40 changed 47 true and three shuffled dense predictions. We reconstructed the logged report exactly and recomputed its dense lead of 0.171 points (crossed 95% interval -4.182 to +4.440). The sparse and objective reports matched. On the same M1 Max, `python -m rtt_train.paired` at 9d8075c reproduced the Mac bytes for seeds 37 through 46. Energy remained unmeasured.
+
+The [revised check](docs/paired-training.md#a-third-linux-result-changed-both-dense-label-arms-14) at 2055549 reconstructs complete observed reports. The old limits allowed mixtures of counts and predictions never seen together. All four reports reconstructed exactly. Any new combination still fails. The numerical cause remains open. For a new discrepancy, identify the first diverging dense seed 40 update before changing the accepted evidence. E1c keeps its own criteria.
 
 ### Sharing meeting names improved agreement while accuracy stayed unresolved
 

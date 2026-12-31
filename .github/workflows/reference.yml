@@ -63,7 +63,7 @@ jobs:
 
   retrain:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -89,6 +89,11 @@ jobs:
       - name: Require the original objective report
         if: matrix.command == 'objective'
         run: diff -u examples/objective.json runs/objective.json
+      - name: Refit identity and check zero-bonus predictions by meeting count (issue 16)
+        if: matrix.command == 'objective'
+        run: |
+          python -m rtt_train.identity > runs/identity.json
+          python -m rtt_train.check_identity
       - name: Check paired count and prediction differences (issue 14)
         if: matrix.command == 'paired'
         run: |
