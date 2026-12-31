@@ -21,6 +21,7 @@ from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
+from rtt_train.check_identity import compare as compare_identity
 from rtt_train.check_paired import compare as compare_paired, reconstruct
 from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.identity import evaluate as evaluate_identity
@@ -282,6 +283,37 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(updates, [0.005, 0.005, 0.005, 0.0025])
         with torch.no_grad():
             self.assertEqual(correct, int((model(texts)[0].argmax(1) == targets).sum()))
+
+    def test_identity_check_allows_only_consistent_zero_bonus_size_flips(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        raw = (examples / "identity.json").read_text()
+        expected = json.loads(raw)
+        _, views = next(named_splits(17, 4, joint=True))
+        rows, _, held = grouped([row for row, _ in views])
+        check = [r for r, h in zip(rows, held) if h]
+        self.assertEqual(compare_identity(expected, raw, check), [])
+
+        changed = json.loads(raw)
+        bits = changed["repeat"]["tied"]["scores"]["shuffled"]["correct_bits"]
+        row = bits[0]
+        bits[0] = "".join(str(1-int(b)) if r["text"][:2] == "11" else b
+                          for r, b in zip(check, row, strict=True))
+        with self.assertRaisesRegex(AssertionError, "Unexpected"):
+            compare_identity(expected, json.dumps(changed, indent=2) + "\n", check)
+        count = sum(int(b) == r["label"] for b, r in zip(bits[0], check, strict=True))
+        changed["repeat"]["runs"][0]["tied"]["shuffled"]["yes"] = count
+        changes = compare_identity(expected, json.dumps(changed, indent=2) + "\n", check)
+        self.assertEqual(changes, [(47, "shuffled", 264, count)])
+
+        for bad in (row[:-1], "x" + row[1:], str(1-int(row[0])) + row[1:]):
+            bits[0] = bad
+            with self.assertRaises(AssertionError):
+                compare_identity(expected, json.dumps(changed, indent=2) + "\n", check)
+        for name in ("tied", "match"):
+            bad = json.loads(raw)
+            bad["runs"][0][name]["true"]["fit_correct"] += 1
+            with self.assertRaisesRegex(AssertionError, "Unexpected"):
+                compare_identity(expected, json.dumps(bad, indent=2) + "\n", check)
 
     def test_paired_reports_require_complete_measured_outcomes(self):
         examples = Path(__file__).resolve().parents[1] / "examples"
