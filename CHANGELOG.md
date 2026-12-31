@@ -2,6 +2,16 @@
 
 ## 2026-12-30
 
+### Changing every meeting name left every route and logit intact
+
+For #1 we [marked earlier occurrences of the same meeting](docs/meeting-identity.md) and gave all meeting letters the same embedding. Cyclic renaming preserved routes and logits on all 21,120 comparisons across 80 fits. With the signal turned off, each matched pair looked identical across labels and scored exactly half. With it turned on, true targets led shuffled targets by 0.839 and 0.576 percentage points on the same 33 omitted training pairs. Both crossed 95% intervals included zero. Neither reached five points.
+
+At fixed weights, adaptive routing differed from frozen routing on 2,052 of 5,280 predictions, with 1,018 corrections and 1,034 losses. Forcing a new set of three earlier keys wherever possible also gave no reliable advantage. Four passes corrected 950 answers and lost 966 relative to stopping at two, taking 81.73 versus 41.30 ms per batch of 264. These near-chance fits leave useful stopping unresolved. Next compare an explicit link within each conflict with a link to the preceding conflict. No new model advanced to validation. The held-out test split stayed locked.
+
+We started from 0aee32c in a detached worktree on an Apple M1 Max with 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. Run `python scheduling.py --joint --seed 17 --views 4`, then `python -m rtt_train.objective`, `python -m rtt_train.identity` (27d32af) and `python -m rtt_train.identity_routes` (362bccb). Seeds 37 through 46 and 47 through 56 used 134 updates each. The two initial reports failed JSON encoding after fitting. Both corrected reports matched byte for byte and all saved weights matched across the four runs. All 93 local tests passed. Metal matched 561,280 query masks and 5,280 answers. Energy was unmeasured.
+
+For #10 we [requested changes on examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15#pullrequestreview-6568527173). The recorded digests match the reference. The checker accepted 16,536 of 16,960 bits as complete, missed a diagnostic within tolerance and interpreted changed seeds or donors. Correctness bits leave wrong byte identities unknown. E1b remains active until the revised comparison and integrated result pass review.
+
 ### Sharing meeting names improved agreement while accuracy stayed unresolved
 
 For #1 and #14 we [kept the same meeting names](docs/naming.md) across four presentations of each graph. With true labels, conflicting answers fell from 480 to 361 of 660 graph and seed combinations, then from 495 to 356 with a second group of initializations. The increase persisted after accounting for each model's yes rate. Shuffled-label fits also gave positive point estimates. Jointly balanced accuracy changed by -2.038 and -3.228 percentage points. Both crossed 95% intervals included zero. Neither group reached five points over shuffled labels. No new configuration advanced to validation.

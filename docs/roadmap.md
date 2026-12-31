@@ -34,7 +34,9 @@ The [first trained comparison](trained-routing.md) changed three of 4,240 valida
 
 [Keeping the same name for each meeting](naming.md) improved agreement above the level expected from each seed's yes rate. The jointly balanced accuracy changes were -2.038 and -3.228 points, both unresolved. Replaying the pre-renaming routes prevented hundreds of answer flips and induced hundreds more. Neither group showed a reliable stability benefit or a five-point adaptive advantage against the fixed and donor controls.
 
-**Next.** Tie the meeting embeddings and mark earlier occurrences of the same meeting in the attention scores. Compare with the original letters and tied embeddings without that signal. First verify prefix causality and exact invariance to changing every name consistently. Require a learning signal against shuffled labels before scaling depth or testing trained expansion. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
+[Tying the letter embeddings and marking repeated names](meeting-identity.md) preserved every route and logit under cyclic renaming. The leads over shuffled labels were +0.839 and +0.576 points. Neither group showed a reliable advantage for reselecting over freezing or forcing route changes. Two additional passes corrected 950 answers and lost 966 across 5,280 attempts.
+
+**Next.** Test an explicit link between the endpoints of each conflict against a link to the preceding conflict, keeping the repeated-name signal. Require a learning signal against shuffled labels before scaling depth or testing trained expansion. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 
