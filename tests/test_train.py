@@ -127,6 +127,24 @@ class DecoderTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 model(texts)
 
+    @torch.no_grad()
+    def test_force_change_swaps_only_when_the_winners_repeat(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg))
+        model.q.zero_()
+        texts = ["abcd", "abcdef", "abcdefghi"]
+        _, steps = model(texts, force_change=True)
+        for i, step in enumerate(steps):
+            mask = step["support"]
+            self.assertEqual(mask[1, 5].nonzero().flatten().tolist(), [0, 1, 2 + i % 2])
+            self.assertEqual(mask[1].sum(1).tolist(), [0, 1, 2, 3, 3, 3, 0, 0, 0])
+            self.assertFalse(mask.triu().any())
+            self.assertTrue(torch.equal(step["states"][1, :6], step["states"][2, :6]))
+            self.assertTrue(torch.equal(mask[0], steps[0]["support"][0]))
+        for options in (dict(freeze=True), dict(replay=[s["support"] for s in steps])):
+            with self.assertRaises(ValueError):
+                model(texts, force_change=True, **options)
+
     def test_fixed_index_gradients(self):
         cfg = Config(steps=1)
         model = Decoder(cfg, initial_parameters(cfg))

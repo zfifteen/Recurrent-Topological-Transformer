@@ -15,12 +15,14 @@ class Decoder(nn.Module):
          self.up, self.down) = (nn.Parameter(torch.tensor(a)) for a in parameters)
         self.head = nn.Parameter(self.embedding.new_zeros(cfg.width, 256))
 
-    def forward(self, texts, *, freeze=False, replay=None, self_mass=None):
+    def forward(self, texts, *, freeze=False, replay=None, self_mass=None, force_change=False):
         """Right-pad UTF-8 bytes. Return last-real-byte logits and per-pass traces."""
         data = [t.encode() for t in texts]
         if not data or any(not 1 <= len(t) <= 64 for t in data):
             raise ValueError("Need a batch of prompts of 1 to 64 UTF-8 bytes")
         cfg = self.cfg
+        if force_change and (not cfg.k or freeze or replay is not None):
+            raise ValueError("Forced changes require sparse selection without freeze or replay")
         if replay is not None and (freeze or len(replay) != cfg.steps):
             raise ValueError("Replay requires one mask per pass and no freeze")
         if self_mass is not None and (replay is None or len(self_mass) != cfg.steps):
@@ -49,8 +51,17 @@ class Decoder(nn.Module):
             if cfg.k:
                 # Select on detached scores. Ties go to the earliest byte.
                 ranked = scores.detach().masked_fill(~earlier, -torch.inf)
-                keys = ranked.argsort(dim=-1, descending=True, stable=True)[..., :cfg.k]
+                order = ranked.argsort(dim=-1, descending=True, stable=True)
+                keys = order[..., :cfg.k]
                 support = torch.zeros_like(earlier).scatter_(-1, keys, True) & earlier
+                if force_change and step and size > cfg.k:
+                    same = (support == trace[-1]["support"]).all(-1)
+                    swap = same & valid & (pos > cfg.k)
+                    # Only replace the last winner when the top set would repeat.
+                    last = torch.where(swap, order[..., cfg.k], keys[..., -1])
+                    support.scatter_(-1, keys[..., -1:], False)
+                    support.scatter_(-1, last[..., None], True)
+                    support &= earlier
             if freeze and step:
                 support = trace[0]["support"]
             if replay is not None:
