@@ -1,0 +1,74 @@
+# Does marking a conflict help when both meetings are reachable?
+
+## Plan before measuring (#1, #16)
+
+The decoder sees pairs of letters. A repeated letter marks the same meeting, but
+the existing +1 score adjustment does not mark which two letters form a conflict.
+[Issue #16](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/16)
+reports few complete odd cycles at three earlier keys and frequent constant
+answers. Test those claims before interpreting more training.
+
+* Recover every omitted prediction from the saved correctness bits and true labels.
+  Count seeds giving a constant answer within each meeting count. Include both
+  label arms and every intervention, including the pass-four head at pass two.
+  Compare the actual vectors with the zero-bonus vectors at the same seeds.
+  Require all 264 answers per seed. For cross-host reproduction keep the original
+  argmax. Permit only zero-bonus answer differences consistent with a single
+  prediction per size and the recorded yes count. Require all other bytes exactly.
+  Report the discrepancies. Do not introduce a tie threshold.
+* On the original 33 omitted **training** pairs, follow the selected links and
+  residuals back from the question mark. Give an offline solver each conflict
+  whose two original bytes it reaches. Predict no exactly when that subgraph
+  contains an odd cycle. Measure mean complete-conflict coverage, witness count
+  and jointly balanced solver accuracy. Require every witness to occur on an
+  infeasible prompt. This rule has privileged access to the original letters.
+  Its score bounds the rule that requires that witness to say no. Other predictors
+  can use partial patterns and changes in which keys win.
+* Check the reported initial scores at three keys and the proposed six keys.
+  Use the same tied embeddings and +1 for earlier identical letters. Compare
+  identity alone, +1 from each second endpoint to its first, and +1 to the
+  first endpoint of the preceding conflict. Skip conflict zero in both link arms.
+  Add before ranking and softmax on every pass. The offsets are one and three
+  bytes. Only the preceding link can coincide with an earlier same-name match.
+  Count those overlaps. Require prefix, padding, exact route, NumPy state
+  (absolute tolerance 1e-10) and renaming checks. Budget five CPU minutes.
+* Use six keys for the matched link comparison only if the initial solver score
+  reaches 55% in both link arms pooled over the 20 seeds. Otherwise defer both.
+  Run a separate dense identity control with all earlier keys regardless. Require
+  100% solver accuracy there before and after fitting. This tests whether full
+  path coverage suffices for learning with this recipe. Three-key scores and
+  six-key identity alone are initialization diagnostics. No search over depths,
+  biases, seeds or thresholds. These choices follow inspected results in #16.
+
+## Learning and decision
+
+Predict that linking the endpoints beats the preceding link at the same key
+budget. For each fitted arm require true minus shuffled jointly balanced accuracy
+of at least five percentage points with a positive lower crossed 95% bound and
+true accuracy above 50% in **each** group. For an endpoint advantage require
+the endpoint arm to pass and its true-label lead over the preceding arm to
+reach five points with positive lower crossed bound in both groups. If more
+than two of ten true fits in either group give one answer per size on omitted
+inputs, classify that arm as unstable and do not advance it. Keep every seed.
+Record fitting hits, size-only answers, mixed families, yes counts, logit
+margins and all omitted correctness bits. Recheck the solver after both true
+and shuffled training. A failed gate leaves the reason for failure open.
+
+Use exactly the [identity training protocol](meeting-identity.md#plan-before-fitting-1).
+Seeds 37 through 46, then 47 through 56 on the same families. Keep the grouped
+1,072 fitting rows, ten paired permutations from 1703, 264 omitted rows,
+width 24, four shared passes, gain one, binary loss and readout, two epochs
+of 67 batches of 16 and the same Adam taper. Use the existing 20,000 draws
+from 1701, resampling whole pairs and seeds, and report seed, pair and crossed
+intervals plus missing strata. Dense attention changes link counts and skips
+sorting. Compare costs separately. Budget 20 CPU minutes and 4 GiB per arm,
+single-thread float64. Save true checkpoints. Check MPS float32 answers and
+supports exactly and logits within 1e-4, separately, five minutes per arm.
+Energy is unmeasured without a meter.
+
+These are exploratory representation checks. No tuning, no model evaluation on
+validation, test or larger, and no claim about the benefit of changing routes.
+A successful recipe still needs a frozen, costed comparison to fixed and
+changing masks and fresh confirmation. If even dense access fails, inspect
+whether scores on repeated letters alter values enough to separate conflicts
+before spending more on routing.
