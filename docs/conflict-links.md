@@ -72,3 +72,25 @@ A successful recipe still needs a frozen, costed comparison to fixed and
 changing masks and fresh confirmation. If even dense access fails, inspect
 whether scores on repeated letters alter values enough to separate conflicts
 before spending more on routing.
+
+## Both six-key controls cleared the visibility check
+
+[Initial routes](../examples/visibility.json) at 8e42231, plan c275670.
+There were 2,640 infeasible observations over 20 seeds. The intervals are
+crossed 95% intervals on the solver's gain over always answering yes in
+percentage points. The solver uses the original endpoints along the paths.
+
+| Keys | Extra link | Complete % | Odd | Joint % | Gain interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3 | None | 29.23 | 14 | 50.208 | 0.007 to 0.599 |
+| 3 | Same conflict | 43.38 | 88 | 51.367 | 0.626 to 2.529 |
+| 3 | Preceding | 34.14 | 35 | 50.478 | 0.164 to 0.979 |
+| 6 | None | 61.23 | 297 | 55.514 | 2.578 to 8.936 |
+| 6 | Same conflict | 69.98 | 456 | 58.397 | 5.443 to 11.743 |
+| 6 | Preceding | 65.21 | 373 | 56.780 | 3.687 to 10.614 |
+| All | None | 100 | 2,640 | 100 | 50 to 50 |
+
+Proceed with both six-key fits and the dense control. The threshold applied
+to the pooled point estimate. The initial difference of 1.617 points between
+the two six-key rules is smaller than five. The learning criterion compares
+each trained model with shuffled training at that same budget.
