@@ -8,12 +8,11 @@ import numpy as np
 import torch
 from torch.nn.functional import cross_entropy
 
-from evaluation import donors
+from evaluation import donors, visible_conflicts
 from influence import summary
 from reporting import ENERGY
-from rtt import Config, dependency_set, initial_parameters, run
+from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
-from scheduling import feasible, parse
 
 
 def tiny_batch(index=0):
@@ -33,7 +32,8 @@ def verify(model, texts):
     for depth, step in enumerate(trace, 1):
         cfg = replace(model.cfg, steps=depth)
         for i, text in enumerate(texts):
-            x, ref = run(text, cfg, capture=True, diagnostics="edges", meeting_bias=model.meeting_bias)
+            x, ref = run(text, cfg, capture=True, diagnostics="edges",
+                         meeting_bias=model.meeting_bias, conflict_offset=model.conflict_offset)
             n = len(x)
             np.testing.assert_array_equal(step["support"][i, :n, :n], ref[-1]["support"])
             np.testing.assert_allclose(step["states"][i, :n], x, atol=1e-10, rtol=0)
@@ -116,15 +116,13 @@ def diagnostics(model, texts, targets, logits, steps, **options):
     changed = torch.stack(changed, dim=1).numpy()
     observations, odd = [], []
     for i, text in enumerate(texts):
-        n, edges = parse(text)
         size = len(text)
-        path = dependency_set(routes[:, i, :size, :size].numpy())[2:-1]
+        seen, coverage, witness = visible_conflicts(text, routes[:, i, :size, :size].numpy())
+        path = seen[2:-1]
         affected = changed[i, :len(path)]
-        complete = path.reshape(-1, 2).all(1)
-        visible = [e for e, keep in zip(edges, complete) if keep]
-        if not feasible(n, visible):
+        if witness:
             odd.append(i)
-        observations.append([complete.mean(), affected.reshape(-1, 2).all(1).mean(),
+        observations.append([coverage, affected.reshape(-1, 2).all(1).mean(),
                              (~path).sum(), (~path & affected).sum()])
     replaced = (routes[:-1] & ~routes[1:]).sum().item()
     correct = (logits.argmax(1) == targets).nonzero().flatten().tolist()

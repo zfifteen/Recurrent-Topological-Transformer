@@ -201,8 +201,11 @@ def match_self_mass(scores, support, target):
 
 def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
         replay_routes=None, self_mass=None, capture=False, diagnostics="full",
-        meeting_bias=None):
+        meeting_bias=None, conflict_offset=None):
     """Return final byte states and per-step diagnostics. All weights are frozen."""
+    if conflict_offset is not None and (meeting_bias != 1 or type(conflict_offset) is not int
+                                            or conflict_offset not in (1, 3)):
+        raise ValueError("Conflict links require repeated-name bias one and offset 1 or 3")
     if meeting_bias is not None:
         # Tie A through M, retaining only strictly earlier matches of the original name.
         ids = np.frombuffer(text.encode(), dtype=np.uint8)
@@ -210,7 +213,12 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
     x, (q, k, v, o, up, down) = initialize(text, cfg)
     if meeting_bias is not None:
         letters = (ids >= ord("A")) & (ids <= ord("M"))
-        matches = np.tril(np.equal.outer(ids, ids) & letters, -1)
+        bias = meeting_bias * np.tril(np.equal.outer(ids, ids) & letters, -1)
+        if conflict_offset is not None:
+            for i in range(5, len(ids), 2):
+                j = i - conflict_offset
+                if letters[i] and letters[j]:
+                    bias[i, j] += 1
     if diagnostics not in ("full", "edges"):
         raise ValueError("Expected full or edges diagnostics")
     if replay_routes is not None and (freeze_routes or len(replay_routes) != cfg.steps):
@@ -224,7 +232,7 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
         h = normalize(x)
         scores = attention_scores(h, q, k)
         if meeting_bias is not None:
-            scores += meeting_bias * matches
+            scores += bias
         support = select_support(scores, cfg.k, policy)
         if freeze_routes and previous is not None:
             # Keep selection work in the control, but discard its proposed routes.

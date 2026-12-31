@@ -7,10 +7,14 @@ from torch.nn.functional import layer_norm
 
 
 class Decoder(nn.Module):
-    def __init__(self, cfg, parameters, *, meeting_bias=None):
+    def __init__(self, cfg, parameters, *, meeting_bias=None, conflict_offset=None):
         super().__init__()
         self.cfg = cfg
         self.meeting_bias = meeting_bias
+        if conflict_offset is not None and (meeting_bias != 1 or type(conflict_offset) is not int
+                                                or conflict_offset not in (1, 3)):
+            raise ValueError("Conflict links require repeated-name bias one and offset 1 or 3")
+        self.conflict_offset = conflict_offset
         (self.embedding, self.positions, self.q, self.k, self.v, self.o,
          self.up, self.down) = (nn.Parameter(torch.tensor(a)) for a in parameters)
         self.head = nn.Parameter(self.embedding.new_zeros(cfg.width, 256))
@@ -39,6 +43,11 @@ class Decoder(nn.Module):
             letters = (ids >= ord("A")) & (ids <= ord("M"))
             matches = earlier & letters[:, :, None] & (ids[:, :, None] == ids[:, None, :])
             bias = matches.to(self.embedding.dtype) * self.meeting_bias
+            if self.conflict_offset is not None:
+                # Second endpoints are at 3, 5, ... . Skip the first in both arms.
+                second = letters & (pos >= 5) & (pos % 2 == 1)
+                link = pos[:, None] - pos == self.conflict_offset
+                bias += second[:, :, None] & letters[:, None, :] & link
             ids = ids.masked_fill(letters, ord("A"))
         x = (self.embedding[ids] + 0.25 * self.positions[:size]) * valid[:, :, None]
         trace = []

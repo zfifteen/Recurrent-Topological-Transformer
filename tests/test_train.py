@@ -16,6 +16,7 @@ if find_spec("torch") is None:
 
 import torch
 
+from evaluation import visible_conflicts
 from influence import measure, summary
 from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
@@ -93,6 +94,43 @@ class DecoderTests(unittest.TestCase):
                 self.assertTrue(torch.equal(step["support"][0, :6], longer["support"][0, :6]))
                 self.assertFalse(step["states"][0, 6:].any())
                 self.assertFalse(step["support"][0, 6:].any())
+
+    @torch.no_grad()
+    def test_conflict_scores_skip_first_and_add_to_same_name(self):
+        texts = ["11ABCA", "11ABCABC?"]
+        cfg = Config(k=6)
+        for offset in (1, 3):
+            model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, conflict_offset=offset)
+            verify(model, texts)
+            _, steps = model(texts)
+            _, extended = model([texts[1], texts[1]])
+            _, renamed = model([t.translate(str.maketrans("ABC", "CAB")) for t in texts])
+            for a, b, c in zip(steps, extended, renamed, strict=True):
+                self.assertTrue(torch.equal(a["states"][0, :6], b["states"][0, :6]))
+                self.assertFalse(a["support"][0, 6:].any())
+                for name in ("states", "support", "scores"):
+                    self.assertTrue(torch.equal(a[name], c[name]))
+            model.q.zero_()
+            _, steps = model(texts)
+            expected = torch.zeros_like(steps[0]["scores"])
+            expected[:, 5, 2] = expected[1, 6, 3] = expected[1, 7, 4] = 1
+            expected[:, 5, 5-offset] += 1
+            expected[1, 7, 7-offset] += 1
+            for step in steps:
+                self.assertTrue(torch.equal(step["scores"], expected))
+        for bias, offset in ((None, 1), (1, 2), (1, 0), (1, -1)):
+            with self.assertRaises(ValueError):
+                Decoder(cfg, initial_parameters(cfg), meeting_bias=bias, conflict_offset=offset)
+            with self.assertRaises(ValueError):
+                run(texts[1], cfg, meeting_bias=bias, conflict_offset=offset)
+
+    def test_odd_cycle_requires_both_bytes_of_every_visible_conflict(self):
+        text = "03ABBCCA?"
+        mask = np.zeros((len(text), len(text)), dtype=bool)
+        mask[-1, 2:-1] = True
+        self.assertEqual(visible_conflicts(text, [mask])[1:], (1, True))
+        mask[-1, 7] = False
+        self.assertEqual(visible_conflicts(text, [mask])[1:], (2/3, False))
 
     def test_meeting_bonus_and_embedding_gradients(self):
         cfg = Config(steps=1)
