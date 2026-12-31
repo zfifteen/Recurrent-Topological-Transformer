@@ -16,6 +16,12 @@ from rtt_train.paired import grouped, transfer
 from rtt_train.validation import train
 
 
+def size_only(prompts, pred):
+    """Can meeting count alone reproduce every binary answer in this sample?"""
+    sizes = np.array([int(t[:2]) for t in prompts])
+    return all(np.unique(pred[sizes == size]).size == 1 for size in np.unique(sizes))
+
+
 @torch.no_grad()
 def evaluate(model, texts, targets, prompts, answers, families):
     fitted = torch.cat([model(texts[i:i+16])[0][:, 48:50].argmax(1)
