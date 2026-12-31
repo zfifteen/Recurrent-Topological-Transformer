@@ -10,12 +10,18 @@ import sys
 CONDITIONS = ("adaptive", "frozen", "replay", "shuffled")
 DISCRETE = {"correct", "correct_ids", "odd_ids", "off_path_letters", "off_path_changes"}
 TOL = {"before": 1e-6, "after": 1e-3}
+SEEDS = list(range(37, 47))  # weight seeds 37 through 46, in order (section 4, criterion 2)
+ROWS = 424  # validation rows per seed
+STOP = "protocol mismatch: interpretation stopped"
 
 
 def flatten(x, prefix=""):
     if isinstance(x, dict):
         for k, v in x.items():
             yield from flatten(v, f"{prefix}.{k}" if prefix else k)
+    elif isinstance(x, list) and x and all(isinstance(v, dict) for v in x):
+        for i, v in enumerate(x):
+            yield from flatten(v, f"{prefix}[{i}]")
     elif isinstance(x, list) and x and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in x) \
             and not prefix.endswith(("odd_ids", "correct_ids")) and prefix.split(".")[-1] != "donors":
         for i, v in enumerate(x):
@@ -35,16 +41,53 @@ def decision(report):
     }
 
 
+def matrix_problems(report, name):
+    """Every way a report's four correctness matrices differ from 10 seeds by 424 binary rows."""
+    problems = []
+    for mode in CONDITIONS:
+        bits = report.get("scores", {}).get(mode, {}).get("correct_bits")
+        if not isinstance(bits, list):
+            problems.append(f"{name}: scores.{mode}.correct_bits missing")
+            continue
+        if len(bits) != len(SEEDS):
+            problems.append(f"{name}: scores.{mode}.correct_bits has {len(bits)} seed strings, expected {len(SEEDS)}")
+        for i, s in enumerate(bits):
+            if not isinstance(s, str) or len(s) != ROWS or set(s) - {"0", "1"}:
+                size = len(s) if isinstance(s, str) else type(s).__name__
+                problems.append(f"{name}: scores.{mode}.correct_bits[{i}] is not a {ROWS}-character binary string ({size})")
+    return problems
+
+
+def protocol(ref, lin):
+    seeds = lambda r: [x.get("seed") for x in r.get("runs", [])] if isinstance(r.get("runs"), list) else None
+    p = {
+        "seeds_expected": SEEDS,
+        "seeds_reference": seeds(ref),
+        "seeds_linux": seeds(lin),
+        "donors_identical": ref.get("donors") == lin.get("donors"),
+        "donor_count": len(lin.get("donors") or []),
+        "energy_identical": ref.get("energy") == lin.get("energy"),
+        "top_level_keys_identical": sorted(ref) == sorted(lin),
+        "correctness_matrix_problems": matrix_problems(ref, "reference") + matrix_problems(lin, "linux"),
+    }
+    p["failures"] = [k for k, ok in (
+        ("seeds_reference", p["seeds_reference"] == SEEDS),
+        ("seeds_linux", p["seeds_linux"] == SEEDS),
+        ("donors_identical", p["donors_identical"] and isinstance(ref.get("donors"), list)),
+        ("donor_count", p["donor_count"] == ROWS),
+        ("energy_identical", p["energy_identical"] and "energy" in ref),
+        ("top_level_keys_identical", p["top_level_keys_identical"]),
+        ("correctness_matrices", not p["correctness_matrix_problems"]),
+    ) if not ok]
+    return p
+
+
 def compare(ref, lin):
     out = {"kind": "retraining reproduction (not identical-checkpoint comparison)"}
-    out["protocol"] = {
-        "seeds_reference": [r["seed"] for r in ref["runs"]],
-        "seeds_linux": [r["seed"] for r in lin["runs"]],
-        "donors_identical": ref["donors"] == lin["donors"],
-        "donor_count": len(lin["donors"]),
-        "energy_identical": ref["energy"] == lin["energy"],
-        "top_level_keys_identical": sorted(ref) == sorted(lin),
-    }
+    out["protocol"] = protocol(ref, lin)
+    if out["protocol"]["failures"]:
+        out["verdict"] = STOP  # section 4: a failure of criterion 2 stops interpretation
+        return out
     counts = []
     for a, b in zip(ref["runs"], lin["runs"]):
         counts.append({"seed": a["seed"],
@@ -76,8 +119,6 @@ def compare(ref, lin):
         if path.startswith("scores.") and path.endswith("correct_bits"):
             continue  # reported per row above
         if a == b:
-            if path.startswith("runs[") or path.startswith("runs."):
-                pass
             continue
         entry = {"path": path, "reference": a, "linux": b}
         stage = next((s for s in ("before", "after") if f".{s}." in path), None)
@@ -87,7 +128,7 @@ def compare(ref, lin):
             float_max[stage] = max(float_max[stage], d)
             entry.update(kind=f"float_{stage}", abs_diff=d, within_tolerance=d <= TOL[stage])
         else:
-            entry["kind"] = "discrete" if stage else "score_or_contrast"
+            entry["kind"] = "discrete" if stage or path.startswith("runs[") else "score_or_contrast"
         discrepancies.append(entry)
     out["float_max_abs_diff"] = float_max
     out["float_tolerance"] = TOL
@@ -118,6 +159,12 @@ def fmt(v):
 def markdown(c, ref, lin):
     lines = [f"Verdict: **{c['verdict']}** ({c['kind']}).", ""]
     p = c["protocol"]
+    if p["failures"]:
+        return "\n".join(lines + [f"Protocol checks failed: {', '.join(p['failures'])}. "
+                                  f"Seeds reference {p['seeds_reference']}, Linux {p['seeds_linux']}; "
+                                  f"donors identical: {p['donors_identical']} ({p['donor_count']} IDs); "
+                                  f"energy identical: {p['energy_identical']}."]
+                     + [f"- {x}" for x in p["correctness_matrix_problems"]])
     lines += [f"Seeds reference {p['seeds_reference'][0]}-{p['seeds_reference'][-1]}, Linux "
               f"{p['seeds_linux'][0]}-{p['seeds_linux'][-1]}; donors identical: {p['donors_identical']} "
               f"({p['donor_count']} IDs); energy identical: {p['energy_identical']}.", ""]

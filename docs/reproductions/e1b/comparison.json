@@ -1,6 +1,18 @@
 {
  "kind": "retraining reproduction (not identical-checkpoint comparison)",
  "protocol": {
+  "seeds_expected": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46
+  ],
   "seeds_reference": [
    37,
    38,
@@ -28,7 +40,9 @@
   "donors_identical": true,
   "donor_count": 424,
   "energy_identical": true,
-  "top_level_keys_identical": true
+  "top_level_keys_identical": true,
+  "correctness_matrix_problems": [],
+  "failures": []
  },
  "training_counts": [
   {
