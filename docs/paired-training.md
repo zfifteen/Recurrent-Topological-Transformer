@@ -244,3 +244,11 @@ print(queries, moves, len(bits) * len(texts), flips, error)
 assert moves == flips == 0 and error <= 1e-4
 PY
 ```
+
+### A third Linux result changed both dense label arms (#14)
+
+[Run 52876950436](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52876950436/job/163696005748) at 9d8075c failed the six-answer bound. Seed 40 fitted 540 true and 529 shuffled dense targets versus 549 and 533 on the Mac. Seed 41 fitted 572 versus 574 true dense targets. Seed 40 changed 47 of 264 dense true correctness bits and three dense shuffled bits (rows 16, 150 and 254). Applying the logged diff reproduced SHA-256 `5449c695ab613377e426a7e6f523b9a5d32f3564a0e2be81e4d48d55bcbde098`. The Mac evaluator recovered both sets of transfer scores and intervals from the Linux bits. The dense difference was +0.171 points (crossed 95% interval -4.182 to +4.440). Training, sparse transfer and the full objective matched the Mac. The cause of these differences remains unresolved.
+
+**Plan before repeating.** Replace independent limits with exact joint observations. The prior check allowed combinations of counts and bit positions never measured together. Record only the Mac report and three reconstructed Linux outcomes. Require each set of fit counts and changed row indices to occur together, rebuild the summaries from the pinned training split, and check the complete report against the recorded digest. Verify all three reconstructions locally. Reject an unobserved combination, a one-bit move, a changed summary or an unrelated field. Preserve the five-point decision check. Keep the full objective exact. This is a regression check on inspected results, with no claim of cross-host equivalence.
+
+Repeat the existing paired command once on the Mac at 9d8075c. Require the original Mac bytes. Keep the existing seeds 37 through 46, 168 and 134 updates, single-thread float64, training rows and label permutations. Budget 20 CPU minutes and 4 GiB. Use the unchanged Linux CI jobs to check the revised instrument. No new model selection or data.
