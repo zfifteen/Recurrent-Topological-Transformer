@@ -22,6 +22,7 @@ from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
 from rtt_train.check_paired import compare as compare_paired
 from rtt_train.check_tiny import compare as compare_tiny
+from rtt_train.identity import evaluate as evaluate_identity
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
@@ -93,6 +94,21 @@ class DecoderTests(unittest.TestCase):
         step["states"].square().sum().backward()
         self.assertTrue(model.embedding.grad[65].abs().sum() > 0)
         self.assertFalse(model.embedding.grad[66:78].any())
+
+    def test_tied_predictions_cannot_separate_size_matched_graphs(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=0)
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"] * 4
+        answers = np.array([1, 0] * 4)
+        targets = torch.tensor(answers + 48)
+        with torch.no_grad():
+            model.head.copy_(model.embedding.T)
+        bits, counts = evaluate_identity(model, texts, targets, texts, answers,
+                                         np.arange(8).reshape(4, 2).T)
+        self.assertEqual(bits.sum(), 4)
+        self.assertEqual(counts["fit_correct"], 4)
+        self.assertIn(counts["yes"], (0, 8))
+        self.assertEqual(counts["mixed"], 0)
 
     @unittest.skipUnless(torch.backends.mps.is_available(), "requires Apple Metal")
     def test_metal_reference(self):
