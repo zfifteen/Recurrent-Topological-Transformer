@@ -23,6 +23,7 @@ from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
 from rtt_train.check_paired import compare as compare_paired
 from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.identity import evaluate as evaluate_identity
+from rtt_train.identity_routes import audit as audit_identity
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
@@ -109,6 +110,28 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(counts["fit_correct"], 4)
         self.assertIn(counts["yes"], (0, 8))
         self.assertEqual(counts["mixed"], 0)
+        self.assertEqual(json.loads(json.dumps(counts)), counts)
+
+    @torch.no_grad()
+    def test_identity_audit_uses_the_same_head_and_replays_fixed_donor_routes(self):
+        cfg = Config()
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)
+        model.head.copy_(model.embedding.T)
+        texts = ["05ABBCCDDA?", "05ABBCCADE?"]
+        answers = torch.tensor([1, 0])
+        report, hits = audit_identity(model, texts, answers, [1, 0])
+        self.assertEqual(json.loads(json.dumps(report)), report)
+        early = Decoder(replace(cfg, steps=2), initial_parameters(cfg), meeting_bias=1)
+        early.load_state_dict(model.state_dict())
+        pred = early(texts)[0][:, 48:50].argmax(1)
+        np.testing.assert_array_equal(hits["early"], pred == answers)
+        for mode, stats in report.items():
+            self.assertEqual(stats["correct"], int(hits[mode].sum()))
+        self.assertEqual(report["frozen"]["turnover"], 0)
+        self.assertGreater(report["forced"]["turnover"], 0)
+        self.assertEqual(report["replay"]["off_path_changes"], 0)
+        self.assertEqual(report["replay"]["constraint_coverage"],
+                         report["adaptive"]["constraint_coverage"])
 
     @unittest.skipUnless(torch.backends.mps.is_available(), "requires Apple Metal")
     def test_metal_reference(self):

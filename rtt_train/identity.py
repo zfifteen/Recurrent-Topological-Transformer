@@ -34,7 +34,7 @@ def evaluate(model, texts, targets, prompts, answers, families):
         if (np.ptp(pred.reshape(-1, 8), axis=1).any()
                 or np.ptp(fitted.numpy().reshape(-1, 8), axis=1).any()):
             raise AssertionError("Tied inputs distinguished members of a matched pair")
-    mixed = np.count_nonzero(np.ptp(pred[families], axis=1))
+    mixed = int(np.count_nonzero(np.ptp(pred[families], axis=1)))
     return (pred == answers).astype(int), dict(fit_correct=int((fitted == targets - 48).sum()),
                                                yes=int(pred.sum()), mixed=mixed)
 
