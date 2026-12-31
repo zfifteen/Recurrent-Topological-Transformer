@@ -221,3 +221,16 @@ for name, values in times.items():
     print(name, median(values), min(values), max(values))
 PY
 ```
+
+## Recheck binary answers across hosts (#16)
+
+Use the original fitting plan and Mac bytes. Check every binary answer against
+its true label to reconstruct predictions. For zero bonus every input of a given
+size has the same embeddings and bias. Require one answer per size across the
+omitted rows, including different pairs, and an exact yes count reconstructed
+from those answers. Allow those two fields alone to change. All fitting counts,
++1 fields, scores, contrasts and protocol fields must reproduce exactly.
+For the two reported examples of sign reversal (seeds 37 and 38, true targets)
+inspect the unrounded yes minus no logits after the original 134 updates.
+Expect a single sign per size matching the Mac decisions. Report their ranges
+without a tolerance or change of argmax. Budget one CPU minute and 2 GiB.
