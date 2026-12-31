@@ -1,5 +1,46 @@
 # Research log
 
+## 2026-12-31
+
+### Adaptive routing exposed more odd cycles without a reliable accuracy gain
+
+For #1 and #16 we [linked the two meetings in a conflict](docs/conflict-links.md)
+and compared routing policies with the same six-key weights. Reselecting
+exposed a complete odd cycle in 505 of 2,640 infeasible observations,
+up from 293 when we froze the first routes. The decoder answered correctly
+on 206 of the 505. Across all 5,280 attempts it corrected 809 frozen
+answers and lost 817. Jointly balanced gains were +0.933 and -0.230
+points, with crossed 95% intervals of -1.880 to +3.041 and -3.146
+to +2.527. Both took about 82 ms per 264 prompts. Neither forcing a
+change nor replaying donor routes established a benefit. The final head
+at pass two gave one answer per size on 19 of 20 seeds.
+
+The [120 fits](examples/conflict-links.json) kept all validation and test
+families out. Linking within a conflict missed the five-point target against
+shuffled labels and against a link to the preceding conflict. With all
+earlier keys available, an offline solver using the original letters got
+every answer right. The dense decoder scored 48.695% and 49.597% on
+the same 33 omitted training pairs. More access alone did not solve the
+task. Next put the same-name attention mass directly into one message
+coordinate and compare with a zero multiplier at the same cost. Keep
+the test split locked.
+
+For #16, [five earlier fits](docs/meeting-identity.md#five-fits-reduced-to-one-decision-per-size-on-the-omitted-rows)
+gave one answer per size. None matched the corresponding zero-bonus Mac
+vector. The CI check now permits only consistent zero-bonus changes by
+size and checks every other field exactly. For #10, [examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15#pullrequestreview-6568527173)
+remained at f6a3aa0 with the checker revisions outstanding. E1b stays active.
+
+We started from ac84aef in isolated worktrees on an Apple M1 Max with 32 GiB,
+macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5 and PyTorch
+2.10.0. Run `python scheduling.py --joint --seed 17 --views 4`, then
+`python -m rtt_train.visibility` (8e42231), `python -m rtt_train.conflict_links`
+(273fab7) and `python -m rtt_train.conflict_routes` (d4a6a21) with the
+[specified output paths](docs/conflict-links.md#reproduce-on-the-mac).
+Seeds 37 through 46 and 47 through 56 used 134 updates. All 96 local
+tests passed at 36dfcd1. Metal matched all 1,683,840 CPU query masks and
+15,840 answers checked. Energy was unmeasured.
+
 ## 2026-12-30
 
 ### Changing every meeting name left every route and logit intact

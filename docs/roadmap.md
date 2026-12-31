@@ -36,7 +36,9 @@ The [first trained comparison](trained-routing.md) changed three of 4,240 valida
 
 [Tying the letter embeddings and marking repeated names](meeting-identity.md) preserved every route and logit under cyclic renaming. The leads over shuffled labels were +0.839 and +0.576 points. Neither group showed a reliable advantage for reselecting over freezing or forcing route changes. Two additional passes corrected 950 answers and lost 966 across 5,280 attempts.
 
-**Next.** Test an explicit link between the endpoints of each conflict against a link to the preceding conflict, keeping the repeated-name signal. Require a learning signal against shuffled labels before scaling depth or testing trained expansion. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
+[With six keys and a same-conflict link](conflict-links.md), adaptive routes exposed 505 complete odd cycles versus 293 with frozen routes, counting one per infeasible prompt and seed. Both accuracy differences included zero in their crossed intervals. Linking to the same conflict missed the learning target against shuffled labels. The dense identity control gave a solver full access, yet the trained decoder scored 48.695% and 49.597% on omitted training families.
+
+**Next.** Keep dense identity and add the attention mass on earlier occurrences of the same name directly to one message coordinate. Compare with a zero multiplier under the same 134 updates. Require a learning signal against shuffled labels before scaling depth or testing trained expansion. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 

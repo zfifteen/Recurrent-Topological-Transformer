@@ -207,3 +207,230 @@ even when fitting used shuffled targets.
 The solver can see more odd cycles with shuffled fits despite training on
 the wrong targets. Seeing the evidence is a diagnostic. Using it correctly
 is a separate outcome.
+
+## More visible odd cycles did not give a reliable routing advantage
+
+At fixed six-key endpoint weights, adaptive routes exposed complete odd
+cycles in **505** of 2,640 infeasible observations versus **293** with the
+first routes frozen. Of those 505, the decoder correctly answered no on
+206. On the 153 visible to both, adaptive got 62 right and frozen got 60.
+These are descriptive subsets determined by the routes. The decoder never
+received the solver output.
+
+Across 5,280 attempts, reselecting instead of freezing corrected 809 answers
+and lost 817. Raw counts weight every observation equally. The primary
+jointly balanced differences give equal weight to each represented stratum.
+None of the four-pass comparisons reached the routing criterion. All crossed
+intervals include zero. Coverage increased without a reliable gain in
+reasoning under this training protocol.
+
+| Seeds | Comparison with adaptive | Control joint % | Adaptive minus control, points | Crossed 95% | Control seeds with one answer per size |
+| --- | --- | ---: | ---: | ---: | --- |
+| 37 to 46 | Frozen | 50.031 | +0.933 | -1.880 to +3.041 | 37, 38, 39, 40, 42, 43, 45, 46 |
+| 47 to 56 | Frozen | 49.462 | -0.230 | -3.146 to +2.527 | 47, 51, 52, 54 |
+| 37 to 46 | Forced change | 51.542 | -0.577 | -3.070 to +1.067 | 37 |
+| 47 to 56 | Forced change | 50.638 | -1.405 | -3.464 to +0.569 | None |
+| 37 to 46 | Donor replay | 50.188 | +0.777 | -2.985 to +3.400 | 37 |
+| 47 to 56 | Donor replay | 48.651 | +0.581 | -2.656 to +3.660 | 54 |
+| 37 to 46 | Pass-four head at two | 50.072 | +0.893 | -1.991 to +3.012 | All except 43 |
+| 47 to 56 | Pass-four head at two | 50.000 | -0.768 | -3.257 to +2.127 | All |
+
+The pass-four head at pass two distinguished prompts of the same size on
+one seed out of 20. Two additional passes corrected 1,058 answers and
+lost 1,058. This does not test a separately trained early exit.
+
+### What reached the question mark
+
+Path is the share of complete conflicts. Edit requires that changing each
+letter separately affects the last state. Off-path is the number of state
+changes among edits to unreachable letters. Self is final attention to the
+question mark. Turnover counts the share of earlier links replaced between
+passes. Odd counts prompts with a visible odd cycle over 20 seeds. Solver
+uses the same visible-conflict rule as the initial check.
+
+| Stage | Policy | Path % | Edit % | Off-path | Self % | Turnover % | Odd | Solver joint % |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Initial | Adaptive | 69.98 | 70.24 | 7,424/24,165 | 15.34 | 16.03 | 456 | 58.397 |
+| Initial | Frozen | 60.37 | 58.84 | 5,754/39,381 | 18.48 | 0 | 204 | 53.497 |
+| Initial | Forced | 71.08 | 71.73 | 7,383/22,907 | 15.37 | 19.78 | 479 | 58.925 |
+| Initial | Replay | 69.98 | 36.77 | 0/24,165 | 15.44 | 16.03 | 461 | 58.995 |
+| Fitted | Adaptive | 68.49 | 63.63 | 5,316/28,148 | 25.08 | 16.08 | 505 | 59.604 |
+| Fitted | Frozen | 65.15 | 65.32 | 5,449/32,210 | 26.57 | 0 | 293 | 55.023 |
+| Fitted | Forced | 69.89 | 65.91 | 5,154/26,791 | 25.09 | 20.37 | 548 | 60.418 |
+| Fitted | Replay | 68.49 | 36.57 | 0/28,148 | 25.10 | 16.08 | 504 | 59.526 |
+
+Before fitting, adaptive shared 146, 447 and 246 witnesses with frozen,
+forced and replay. All predictions said no. After fitting, 491 witnesses
+were shared with forced (200 adaptive hits versus 185 forced) and 327
+with replay (131 versus 134). Replay matched average path coverage while
+transmitting far fewer input edits. An intervention can affect access
+through both selection and weighted messages.
+
+## Cost and decision
+
+| Policy | CPU ms per 264 | Range of seed means |
+| --- | ---: | ---: |
+| Adaptive | 82.20 | 80.94 to 86.62 |
+| Frozen | 81.91 | 80.86 to 86.70 |
+| Forced | 82.90 | 81.42 to 87.35 |
+| Replay | 83.23 | 81.71 to 87.68 |
+| Two passes | 41.74 | 41.15 to 44.04 |
+
+These are medians across seed means. All timed answers matched. Keeping
+the selector in the frozen control measures the effect of overriding the
+mask. Forced change includes the replacement check. Replay needs a donor
+run outside the timing. Timing took 39.69 seconds and 450 MiB.
+Energy and joules per correct answer remain unmeasured because the system
+power meter requires superuser access.
+
+| Command | Wall seconds | Peak MiB |
+| --- | ---: | ---: |
+| Initial visibility | 15.85 | 583 |
+| 120 fits including checks | 627.23 | 738 |
+| Six-key endpoint interventions | 611.11 | 699 |
+| Original three-key interventions | 614.37 | 692 |
+| Metal check | 20.99 | 609 |
+
+The single-thread processes overlapped. The three-key report reproduced
+exactly using the saved 27d32af weights. Fresh objective and identity fits
+took 173.46 and 295.46 seconds respectively. The original reports and all
+20 true +1 state dictionaries matched. The six-key interventions used
+checkpoints as they became available and checked the finished training
+report before emitting results. All fitted adaptive answers matched, as did the witness indices before and after fitting. The 120 fits passed
+31,680 cyclic renaming checks. MPS float32 and CPU float64 agreed on
+1,683,840 real query masks and 15,840 answers across the 60 true checkpoints.
+Maximum absolute logit errors were 5.36e-8 or less.
+
+**Next test.** Keep the dense control and repeated-name score bias. Add
+the attention mass on earlier identical names to one fixed coordinate
+of the message before output projection. Compare with computing the same
+mass and multiplying it by zero. This puts the relation directly into the
+message with no additional parameters. Check the size of the signal at
+each pass, train on true and shuffled targets at the same 134 updates,
+and require the same two-group learning criterion before trying a larger
+routing budget. The dense result makes additional path coverage a poor
+first target. The test split stays locked.
+
+## Reproduce on the Mac
+
+We started from ac84aef in isolated worktrees. Apple M1 Max with 32 GiB,
+macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5, PyTorch
+2.10.0. Use the [training setup](tiny-training.md#reproduce). The
+[plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/c2756704b94c331bddeb2fc9b84728134cc5f1f2)
+preceded the [initial audit](../examples/visibility.json) at 8e42231.
+The [fits](../examples/conflict-links.json) ran at 273fab7. The
+[intervention plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/b2485f09ad26fdff1f5f81084b8f38639b52a165)
+preceded the [route audit](../examples/conflict-routes.json) at d4a6a21.
+Run in the repository root with an empty runs directory.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python scheduling.py --joint --seed 17 --views 4
+cmp examples/joint-manifest.json runs/joint/manifest.json
+/usr/bin/time -l python -m rtt_train.visibility > runs/visibility.json
+cmp examples/visibility.json runs/visibility.json
+/usr/bin/time -l python -m rtt_train.conflict_links > runs/conflict-links.json
+cmp examples/conflict-links.json runs/conflict-links.json
+/usr/bin/time -l python -m rtt_train.conflict_routes > runs/conflict-routes.json
+cmp examples/conflict-routes.json runs/conflict-routes.json
+python -m unittest discover -s tests -v
+```
+
+The byte comparisons target this Mac. Recreate the original three-key reports
+with the [identity commands](meeting-identity.md#reproduce-on-the-mac).
+The [host check](meeting-identity.md#the-zero-bonus-signs-depend-on-the-host)
+documents the specific allowed variation. Model files stay local. All
+correctness strings and zero-based witness indices follow grouped order.
+
+### Metal check and CPU timing
+
+The first command prints the arm, real query count, changed masks, answer
+count, changed answers and maximum absolute logit difference. The second
+prints the median and range of seed means in ms for the whole batch.
+
+```sh
+/usr/bin/time -l python - <<'PY'
+import json
+from pathlib import Path
+import torch
+from power import joint_rows
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+from rtt_train.conflict_links import ARMS
+from rtt_train.paired import grouped
+
+torch.set_num_threads(1)
+rows, _, held = grouped(joint_rows("train"))
+texts = [r["text"] for r, h in zip(rows, held) if h]
+y = torch.tensor([r["label"] for r, h in zip(rows, held) if h])
+data = json.loads(Path("runs/conflict-links.json").read_bytes())
+with torch.no_grad():
+    for name, (k, offset) in ARMS.items():
+        error = 0.
+        masks = changes = answers = flips = 0
+        for group in (data, data["repeat"]):
+            for run, bits in zip(group["runs"], group[name]["scores"]["true"]["correct_bits"], strict=True):
+                cfg = Config(k=k, seed=run["seed"])
+                model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, conflict_offset=offset)
+                model.load_state_dict(torch.load(f"runs/conflict-links/{name}-{cfg.seed}.pt", weights_only=True))
+                cpu, a = model(texts)
+                gpu, b = model.to(device="mps", dtype=torch.float32)(texts)
+                gpu = gpu.cpu()
+                assert cpu.isfinite().all() and gpu.isfinite().all()
+                error = max(error, (cpu - gpu).abs().max().item())
+                pred = cpu[:, 48:50].argmax(1)
+                assert "".join(map(str, (pred == y).int().tolist())) == bits
+                answers += len(texts)
+                flips += (gpu[:, 48:50].argmax(1) != pred).sum().item()
+                for x, z in zip(a, b, strict=True):
+                    masks += sum(map(len, texts))
+                    changes += (x["support"] != z["support"].cpu()).any(-1).sum().item()
+        print(name, masks, changes, answers, flips, error)
+PY
+
+/usr/bin/time -l python - <<'PY'
+from dataclasses import replace
+import json
+from pathlib import Path
+from statistics import mean, median
+from time import perf_counter
+import torch
+from power import joint_rows
+from rtt import initial_parameters
+from rtt_train import Decoder
+from rtt_train.conflict_routes import endpoint
+from rtt_train.paired import grouped
+
+torch.set_num_threads(1)
+rows, _, held = grouped(joint_rows("train"))
+texts = [r["text"] for r, h in zip(rows, held) if h]
+y = torch.tensor([r["label"] for r, h in zip(rows, held) if h])
+data = json.loads(Path("runs/conflict-routes.json").read_bytes())
+times = {name: [] for name in data["scores"]}
+with torch.no_grad():
+    for group in (data, data["repeat"]):
+        for i, run in enumerate(group["runs"]):
+            model, path = endpoint(run["seed"])
+            model.load_state_dict(torch.load(path, weights_only=True))
+            cfg = replace(model.cfg, steps=2)
+            early = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, conflict_offset=1)
+            early.load_state_dict(model.state_dict())
+            replay = [s["support"][data["donors"]] for s in model(texts)[1]]
+            options = dict(adaptive={}, frozen=dict(freeze=True), forced=dict(force_change=True),
+                           replay=dict(replay=replay), early={})
+            batch = {name: [] for name in times}
+            for rep in range(5):
+                for name in (times if rep % 2 else reversed(times)):
+                    decoder = early if name == "early" else model
+                    start = perf_counter()
+                    pred = decoder(texts, **options[name])[0][:, 48:50].argmax(1)
+                    ms = (perf_counter() - start) * 1000
+                    assert "".join(map(str, (pred == y).int().tolist())) == group["scores"][name]["correct_bits"][i]
+                    if rep:
+                        batch[name].append(ms)
+            for name in times:
+                times[name].append(mean(batch[name]))
+for name, values in times.items():
+    print(name, median(values), min(values), max(values))
+PY
+```
