@@ -243,6 +243,12 @@ class ExperimentTests(unittest.TestCase):
             self.check_objective(check, inner, objective, 37)
             self.check_objective(check, inner, objective["repeat"], 47)
 
+            identity = json.loads((root / "examples/identity.json").read_text())
+            policies = json.loads((root / "examples/identity-routes.json").read_text())
+            self.assertEqual(policies["donors"], donors(check))
+            self.check_identity(check, inner, objective, identity, policies)
+            self.check_identity(check, inner, objective["repeat"], identity["repeat"], policies["repeat"])
+
             shared = json.loads((root / "examples/shared.json").read_text())
             renamed, stats = shared_training(train)
             self.assertEqual(json.loads(json.dumps(stats)), shared["audit"])
@@ -273,6 +279,49 @@ class ExperimentTests(unittest.TestCase):
                 self.assertEqual(list(metrics.neighbors), sorted(metrics.neighbors))
                 self.assertFalse(any(metrics.neighbors.values()))
                 self.assertGreaterEqual(len(metrics.neighbors), 60)
+
+    def check_identity(self, rows, metrics, original, identity, routes):
+        seeds = [r["seed"] for r in original["runs"]]
+        self.assertEqual([r["seed"] for r in identity["runs"]], seeds)
+        self.assertEqual([r["seed"] for r in routes["runs"]], seeds)
+        families = np.argsort(metrics.families).reshape(-1, 4)
+        true = {}
+        for name in ("tied", "match"):
+            arm = identity[name]
+            hits = self.check_label_contrasts(
+                rows, metrics, arm["scores"], {"shuffled": arm["true_minus_shuffled"]}, "true")
+            true[name] = hits["true"]
+            for labels, bits in hits.items():
+                predictions = bits == metrics.y
+                counts = [r[name][labels] for r in identity["runs"]]
+                self.assertEqual(predictions.sum(1).tolist(), [r["yes"] for r in counts])
+                yes = predictions[:, families].sum(-1)
+                self.assertEqual(((yes > 0) & (yes < 4)).sum(1).tolist(), [r["mixed"] for r in counts])
+                if name == "tied":
+                    self.assertTrue((bits.reshape(10, -1, 8).sum(-1) == 4).all())
+                    self.assertEqual([r["fit_correct"] for r in counts], [536] * 10)
+        true["original"] = np.array([list(map(int, b)) for b in
+                                     original["binary"]["scores"]["true"]["correct_bits"]])
+        for control in ("tied", "original"):
+            delta = true["match"] - true[control]
+            self.assertEqual(intervals(*pair_deltas(delta, rows, metrics)), identity["match_minus"][control])
+        hits = self.check_label_contrasts(
+            rows, metrics, routes["scores"], routes["adaptive_minus"], "adaptive")
+        np.testing.assert_array_equal(hits["adaptive"], true["match"])
+        for i, run in enumerate(routes["runs"]):
+            for stage in ("before", "after"):
+                audit = run[stage]
+                self.assertEqual(audit["adaptive"]["constraint_coverage"], audit["replay"]["constraint_coverage"])
+                self.assertEqual(audit["replay"]["off_path_changes"], 0)
+                self.assertEqual(audit["frozen"]["turnover"], 0)
+                for name, stats in audit.items():
+                    bits = hits[name][i] if stage == "after" else 1 - metrics.y
+                    self.assertEqual(stats["correct"], bits.sum())
+                    if name != "adaptive":
+                        ids = sorted(set(stats["odd_ids"]) & set(audit["adaptive"]["odd_ids"]))
+                        adaptive = hits["adaptive"][i] if stage == "after" else 1 - metrics.y
+                        self.assertEqual(stats["common"], dict(rows=len(ids), adaptive=adaptive[ids].sum(),
+                                                               control=bits[ids].sum()))
 
     def check_shared(self, rows, metrics, original, result, mixed, minimum):
         report = result["shared"]
