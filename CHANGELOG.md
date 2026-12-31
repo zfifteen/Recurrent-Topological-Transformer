@@ -12,6 +12,8 @@ We started from 0aee32c in a detached worktree on an Apple M1 Max with 32 GiB, m
 
 For #10 we [requested changes on examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15#pullrequestreview-6568527173). The recorded digests match the reference. The checker accepted 16,536 of 16,960 bits as complete, missed a diagnostic within tolerance and interpreted changed seeds or donors. Correctness bits leave wrong byte identities unknown. E1b remains active until the revised comparison and integrated result pass review.
 
+For #1 a [Linux unit check](docs/meeting-identity.md#keep-the-batch-position-fixed-when-testing-renaming) failed at 07a5807 when both the name and the batch row changed. We separated those changes. Renaming must preserve every logit and route exactly in the same row. Moving the same bytes between rows uses the existing CPU numerical tolerance and still requires exact routes. The original experiment already held the row fixed.
+
 ### The Linux paired check found a third result
 
 For #14, [Linux CI at 9d8075c](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52876950436) failed the prior bound. Seed 40 changed 47 true and three shuffled dense predictions. We reconstructed the logged report exactly and recomputed its dense lead of 0.171 points (crossed 95% interval -4.182 to +4.440). The sparse and objective reports matched. On the same M1 Max, `python -m rtt_train.paired` at 9d8075c reproduced the Mac bytes for seeds 37 through 46. Energy remained unmeasured.

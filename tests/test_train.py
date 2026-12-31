@@ -71,16 +71,26 @@ class DecoderTests(unittest.TestCase):
     def test_meeting_identity_is_causal_and_invariant_to_renaming(self):
         cfg = Config()
         texts = ["11ABBA", "11ABBAMAM?", "11MBBMAMA?"]
+        renamed = [t.translate(str.maketrans("AM", "MA")) for t in texts]
         for bias in (0, 1):
             model = Decoder(cfg, initial_parameters(cfg), meeting_bias=bias)
             model.head.copy_(model.embedding.T)
             verify(model, texts)
             logits, steps = model(texts)
-            self.assertTrue(torch.equal(logits[1], logits[2]))
-            for step in steps:
+            # Isolate renaming from moving the same input to another batch row.
+            other, swapped = model(renamed)
+            torch.testing.assert_close(logits, other, rtol=0, atol=0)
+            self.assertEqual(texts[1], renamed[2])
+            torch.testing.assert_close(logits[1], other[2], rtol=0, atol=1e-10)
+            _, extended = model([texts[1], *texts[1:]])
+            for step, swap, longer in zip(steps, swapped, extended, strict=True):
                 for key in ("states", "support", "scores"):
-                    self.assertTrue(torch.equal(step[key][1], step[key][2]))
-                self.assertTrue(torch.equal(step["states"][0, :6], step["states"][1, :6]))
+                    torch.testing.assert_close(step[key], swap[key], rtol=0, atol=0)
+                self.assertTrue(torch.equal(step["support"][1], swap["support"][2]))
+                for key in ("states", "scores"):
+                    torch.testing.assert_close(step[key][1], swap[key][2], rtol=0, atol=1e-10)
+                self.assertTrue(torch.equal(step["states"][0, :6], longer["states"][0, :6]))
+                self.assertTrue(torch.equal(step["support"][0, :6], longer["support"][0, :6]))
                 self.assertFalse(step["states"][0, 6:].any())
                 self.assertFalse(step["support"][0, 6:].any())
 

@@ -47,6 +47,12 @@ The table below gives jointly balanced differences in percentage points and 95% 
 | 37 to 46 | Original bytes | -3.352 | -5.617 to -0.820 | -4.420 to -1.280 | -6.122 to +0.439 |
 | 47 to 56 | Original bytes | -1.309 | -3.183 to +0.485 | -3.417 to +0.868 | -4.932 to +1.975 |
 
+### Keep the batch position fixed when testing renaming
+
+[One Linux run](https://github.com/zfifteen/Recurrent-Topological-Transformer/actions/runs/52878416020/job/163700875336) at 07a5807 failed a unit assertion comparing two renamed strings **in different batch rows**. That assertion had passed on a previous runner and on the Mac. Its log did not record the error magnitude. It changed two variables and cannot identify the cause. On the M1 Max both biases gave zero maximum logit difference in that fixture.
+
+The revised test applies the name swap to the whole batch and requires exactly identical masks, scores, states and logits in place. It separately moves the identical byte string to another row, requiring exact masks and the existing CPU absolute tolerance of 1e-10 for states, scores and logits. The prefix check also holds row and padded width fixed. The 80-fit command already compared each renamed prompt in its original row. Its exact checks, model and results are unchanged.
+
 ### What was held fixed
 
 Each fit used 536 examples of each class. Each evaluation used 132 of each. The 33 pairs occupy ten strata, three with one pair each. These sparse strata and the repeated use of the same families limit precision. The intervals describe initialization and pair variation conditional on the training set.
