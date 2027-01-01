@@ -67,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        command: [objective, paired]
+        command: [objective, paired, match_mass]
     env:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
@@ -99,3 +99,8 @@ jobs:
         run: |
           sha256sum runs/paired.json
           python -m rtt_train.check_paired
+      - name: Check dense fitting losses and fixed-weight shifts (issue 17)
+        if: matrix.command == 'match_mass'
+        run: |
+          python -m rtt_train.size_shift > runs/size_shift.json
+          python -m rtt_train.check_match_mass

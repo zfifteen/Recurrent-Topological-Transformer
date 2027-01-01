@@ -83,7 +83,9 @@ A separate check of the 20 original direct-message checkpoints from
 0a4a3c8 used batches of 64, the binary logistic loss from signed margins
 and accurately summed offsets grouped by prompt length. It found 1,059
 of 1,059 flips in the first group and 410 of 410 in the second toward
-the sign of that group's per-seed, per-size offset. With the message
+the sign of the offset for that seed and meeting count. Median absolute
+offsets across the 20 seed and size combinations in each group were
+0.000439 and 0.000267. With the message
 disabled, per-seed median absolute margins ranged from 0.000144 to
 0.004466 and from 0.000110 to 0.001812. Fitting loss on true labels
 ranged from 0.6931355 to 0.6931480 and from 0.6931313 to 0.6931479.
@@ -93,3 +95,31 @@ Predicting **which prompts** flip requires comparing the size of the
 shift to each margin. That [earlier check](match-mass.md#two-numbers-per-checkpoint-reproduced-1412-of-1469-flips)
 missed 57 and introduced 96. Small margins show proximity to the decision
 boundary. Their magnitude alone cannot establish numerical noise.
+
+## None of the 80 full fits finished below 0.68
+
+On all 1,072 fitting inputs the mean binary loss after 134 updates
+finished within 0.000098 nats of $\ln 2$ in every fit. This includes
+both message multipliers, both sets of targets and both seed groups.
+The [report](../examples/match-mass.json) records the loss against
+each fit's own targets. The margin column gives the median across ten
+seeds of each seed's median absolute margin on the same 264 omitted
+prompts as before. Margins are in logit units.
+
+| Seeds | Multiplier | Targets | Fitting loss range, nats | Below 0.68 | Median margin |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 37 to 46 | 1 | True | 0.69313553 to 0.69314805 | 0/10 | 0.000288 |
+| 37 to 46 | 1 | Shuffled | 0.69314141 to 0.69314830 | 0/10 | 0.000245 |
+| 37 to 46 | 0 | True | 0.69304936 to 0.69314735 | 0/10 | 0.000340 |
+| 37 to 46 | 0 | Shuffled | 0.69313994 to 0.69314866 | 0/10 | 0.000128 |
+| 47 to 56 | 1 | True | 0.69313125 to 0.69314785 | 0/10 | 0.000202 |
+| 47 to 56 | 1 | Shuffled | 0.69309469 to 0.69314807 | 0/10 | 0.000385 |
+| 47 to 56 | 0 | True | 0.69313494 to 0.69314785 | 0/10 | 0.000204 |
+| 47 to 56 | 0 | Shuffled | 0.69313699 to 0.69314723 | 0/10 | 0.000337 |
+
+The original differences in jointly balanced accuracy were +0.113
+and -0.705 points for true versus shuffled direct-message fits. They
+describe decisions at this budget. Neither group met the optimization
+prerequisite. We deferred the new ranking test and kept every seed.
+This experiment measures endpoints. It leaves the optimization history
+between initialization and the final step unresolved.

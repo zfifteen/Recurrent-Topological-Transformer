@@ -22,8 +22,10 @@ from rtt import Config, initial_parameters, run
 from rtt_train import Decoder
 from rtt_train.__main__ import crossed_losses, diagnostics, experiment, verify
 from rtt_train.check_identity import compare as compare_identity
+from rtt_train.check_match_mass import compare as compare_mass
 from rtt_train.check_paired import compare as compare_paired, reconstruct
 from rtt_train.check_tiny import compare as compare_tiny
+from rtt_train.fit_loss import fit as fit_loss
 from rtt_train.identity import evaluate as evaluate_identity
 from rtt_train.identity_routes import audit as audit_identity
 from rtt_train.match_mass import ablate
@@ -200,6 +202,46 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(stats["mean_query_change"][0], 0)
         self.assertGreater(stats["mean_query_change"][1], 0)
 
+    def test_binary_loss_uses_own_fitting_labels_and_omitted_margin(self):
+        cfg = Config(k=0, steps=1)
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=0)
+        with torch.no_grad():
+            model.head[:, 49].fill_(0.1)
+            model.head[:, 0].fill_(100)
+        fit = ["05ABBCCDDA?", "05ABBCCADE?"]
+        check = ["05ABCD?", "05ABAC?", "05BCEE?", "05AA?"]
+        y = torch.tensor([49, 48])
+        _, counts = evaluate_identity(model, fit, y, check, np.array([0, 0, 1, 1]),
+                                      np.arange(4).reshape(2, 2))
+        with torch.no_grad():
+            scores = model(fit)[0][:, 49].numpy()
+            margins = model(check)[0][:, 49].numpy()
+        self.assertAlmostEqual(counts["fit_ce"], np.logaddexp(0, [-scores[0], scores[1]]).mean())
+        self.assertAlmostEqual(counts["median_abs_margin"], np.median(abs(margins)))
+
+    def test_fit_loss_counts_completed_updates_including_last(self):
+        class Scripted(torch.nn.Module):
+            def __init__(self, crossing):
+                super().__init__()
+                self.scale = torch.nn.Parameter(torch.tensor(0.0))
+                self.step = -1
+                self.crossing = crossing
+
+            def forward(self, texts):
+                self.step += 1
+                logits = torch.zeros(1, 50)
+                if self.step == self.crossing:
+                    logits[0, 49] = 1
+                return logits + self.scale * 0, ()
+
+        for crossing in (None, 150, 600):
+            model = Scripted(crossing)
+            result = fit_loss(model, ["?"], torch.tensor([1]))
+            self.assertEqual(model.step, 600)
+            self.assertEqual(result["first_below"], crossing)
+            for step in (150, 300, 600):
+                self.assertEqual(result["measurements"][step]["correct"], int(step == crossing))
+
     def test_margin_shift_counts_spurious_and_missed_changes_separately(self):
         active = np.array([1, 0, 1, 0, 1, 0])
         disabled = np.array([0, 1, 0, 1, 1, 0])
@@ -336,6 +378,8 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual("".join(r["pair"] for r in ordered[::8]), "cfdeab")
         self.assertEqual([r["view"] for r in ordered], list(range(8)) * 6)
         self.assertEqual([r["pair"] for r, h in zip(ordered, held) if h], ["a"] * 8)
+        flipped = (targets[:, 1:] != targets[:, :1]).reshape(-1, 8, 10)
+        self.assertTrue((flipped == flipped[:, :1]).all())
         original = permuted_labels(rows)[:, :10]
         order = [rows.index(r) for r in ordered]
         np.testing.assert_array_equal(targets[:, 1:] - 48, original[order])
@@ -424,6 +468,37 @@ class DecoderTests(unittest.TestCase):
         for actual in (counts, changed, summary, energy):
             with self.assertRaisesRegex(AssertionError, "Unverified"):
                 compare_paired(expected, json.dumps(actual, indent=2) + "\n", fit, check)
+
+    def test_dense_report_tolerance_excludes_gate_bits_and_intervals(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        mass = (examples / "match-mass.json").read_text()
+        shift = (examples / "size-shift.json").read_text()
+        for raw in (mass, shift):
+            self.assertEqual(compare_mass(raw, raw), (0, 0))
+        candidate = json.loads(mass)
+        fit = candidate["repeat"]["runs"][0]["direct"]["shuffled"]
+        fit["fit_ce"] += 5e-13
+        candidate["runs"][0]["ablation"]["mean_match_mass"][0] += 1e-13
+        self.assertEqual(compare_mass(mass, json.dumps(candidate, indent=2) + "\n")[0], 2)
+        interval = candidate["direct_minus_zero"]["crossed_ci95_pp"]
+        bits = candidate["zero"]["scores"]["true"]["correct_bits"]
+        for field, key, bad in ((fit, "fit_ce", fit["fit_ce"] + 1e-11),
+                                (fit, "fit_ce", float("nan")),
+                                (fit, "below_limit", not fit["below_limit"]),
+                                (interval, 0, interval[0] + 1e-13),
+                                (bits, 0, bits[0][:-1])):
+            original = field[key]
+            field[key] = bad
+            with self.assertRaises(AssertionError):
+                compare_mass(mass, json.dumps(candidate, indent=2) + "\n")
+            field[key] = original
+        candidate = json.loads(shift)
+        run = candidate["runs"][0]
+        run["offsets"]["11"] += 1e-13
+        self.assertEqual(compare_mass(shift, json.dumps(candidate, indent=2) + "\n")[0], 1)
+        run["toward_offset"] += 1
+        with self.assertRaises(AssertionError):
+            compare_mass(shift, json.dumps(candidate, indent=2) + "\n")
 
     def test_tiny_report_requires_exact_discrete_values_and_bounded_drift(self):
         ref = dict(before=[Decimal("0.123456")], loss=Decimal("0.001"), correct=1)
