@@ -64,3 +64,48 @@ Before reading the first report, reserve one additional 20 CPU minutes and
 4 GiB to repeat the identical 80 fits from 0a4a3c8 in a separate worktree.
 Require the report bytes and all 40 saved state dictionaries to match.
 This checks repeatability on one machine and adds no independent observations.
+
+## The direct message changed 1,469 answers and lost 15 net
+
+At the same fitted weights, switching the message on corrected 727 answers
+and lost 742 across 5,280 predictions. Against separately trained controls,
+the accuracy difference changed sign between seed groups. The direct
+message reached the readout but missed both five-point criteria. Each
+crossed 95% interval below includes zero. The [report](../examples/match-mass.json)
+includes all seeds and both sets of targets.
+
+| Seeds | Direct joint % | Subtract | Control joint % | Difference in points | Crossed 95% |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 37 to 46 | 50.572 | Zero, fitted separately | 48.695 | +1.877 | -0.333 to +4.523 |
+| 47 to 56 | 49.060 | Zero, fitted separately | 49.597 | -0.536 | -2.919 to +1.310 |
+| 37 to 46 | 50.572 | Direct, shuffled labels | 50.459 | +0.113 | -1.925 to +2.693 |
+| 47 to 56 | 49.060 | Direct, shuffled labels | 49.766 | -0.705 | -2.869 to +1.489 |
+| 37 to 46 | 50.572 | Disabled at inference | 50.066 | +0.506 | -1.453 to +2.424 |
+| 47 to 56 | 49.060 | Disabled at inference | 50.316 | -1.255 | -3.249 to +0.406 |
+
+Differences use unrounded scores. On the first trained comparison the
+seed-only interval (+0.016 to +4.290) and pair-only interval (+0.939
+to +2.627) each exclude zero. Allowing both sources of variation together
+leaves the difference unresolved. Of 20,000 draws, 16,972 missed at least
+one of ten strata, averaging 1.502 missing per draw.
+
+The true direct models fit 5,399 of 10,720 training answers in each group.
+They gave a single answer per size on seeds 41, 42 and 47. The family got
+both answers across views in 84 and 124 of 660 family and seed combinations.
+The zero multiplier reproduced all prior dense counts and correctness bits
+for both labels and all 20 archived true-label weight sets.
+
+### How the signal propagated
+
+Means over ten seeds. Mass averages 3,112 repeated-letter positions per
+seed. Change is the Euclidean distance between the two question-mark states
+at identical weights, averaged over 264 prompts. The first pass left the
+question mark unchanged in every case. All 20 seeds had a nonzero mean
+change from pass two onward.
+
+| Seeds | Measure | Pass 1 | Pass 2 | Pass 3 | Pass 4 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 37 to 46 | Mass | 0.18609 | 0.15146 | 0.13901 | 0.14758 |
+| 47 to 56 | Mass | 0.14839 | 0.15601 | 0.16971 | 0.17128 |
+| 37 to 46 | Change | 0 | 0.01089 | 0.02945 | 0.05404 |
+| 47 to 56 | Change | 0 | 0.00517 | 0.01905 | 0.04067 |
