@@ -5,10 +5,14 @@ import torch
 from torch import nn
 from torch.nn.functional import layer_norm
 
+from rtt import check_match_gain
+
 
 class Decoder(nn.Module):
-    def __init__(self, cfg, parameters, *, meeting_bias=None, conflict_offset=None):
+    def __init__(self, cfg, parameters, *, meeting_bias=None, conflict_offset=None, match_gain=None):
         super().__init__()
+        check_match_gain(cfg, meeting_bias, conflict_offset, match_gain)
+        self.match_gain = match_gain
         self.cfg = cfg
         self.meeting_bias = meeting_bias
         if conflict_offset is not None and (meeting_bias != 1 or type(conflict_offset) is not int
@@ -101,9 +105,14 @@ class Decoder(nn.Module):
                 u = (weights * support).unsqueeze(-1) * values[:, None]
                 linked = support.to(x.dtype)[:, None] @ u
                 message = message + cfg.gain * (u * linked).sum(2)
+            if self.match_gain is not None:
+                mass = (weights * matches).sum(-1)
+                message[..., 0] += self.match_gain * mass
             x = x + 0.5 * (message @ self.o)
             x = x + 0.5 * (torch.tanh(layer_norm(x, (cfg.width,)) @ self.up) @ self.down)
             trace.append(dict(states=x, support=support, scores=scores,
                               self_mass=weights.diagonal(dim1=1, dim2=2)))
+            if self.match_gain is not None:
+                trace[-1]["match_mass"] = mass
         query = x[torch.arange(len(data), device=device), lengths - 1]
         return query @ self.head, trace

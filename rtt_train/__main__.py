@@ -33,10 +33,14 @@ def verify(model, texts):
         cfg = replace(model.cfg, steps=depth)
         for i, text in enumerate(texts):
             x, ref = run(text, cfg, capture=True, diagnostics="edges",
-                         meeting_bias=model.meeting_bias, conflict_offset=model.conflict_offset)
+                         meeting_bias=model.meeting_bias, conflict_offset=model.conflict_offset,
+                         match_gain=model.match_gain)
             n = len(x)
             np.testing.assert_array_equal(step["support"][i, :n, :n], ref[-1]["support"])
             np.testing.assert_allclose(step["states"][i, :n], x, atol=1e-10, rtol=0)
+            if model.match_gain is not None:
+                np.testing.assert_allclose(step["match_mass"][i, :n], ref[-1]["match_mass"],
+                                           atol=1e-10, rtol=0)
 
 
 @torch.no_grad()

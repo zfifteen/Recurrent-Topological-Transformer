@@ -125,6 +125,54 @@ class DecoderTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run(texts[1], cfg, meeting_bias=bias, conflict_offset=offset)
 
+    def test_match_mass_counts_only_earlier_names_and_backpropagates(self):
+        cfg = Config(k=0, steps=1)
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=1)
+        with torch.no_grad():
+            model.q.zero_()
+            model.v.zero_()
+            model.o.copy_(torch.eye(cfg.width))
+            model.up.zero_()
+        _, (step,) = model(["11MBMAM?"])
+        expected = torch.zeros_like(step["match_mass"])
+        expected[0, 4] = np.e / (4 + np.e)
+        expected[0, 6] = 2 * np.e / (5 + 2 * np.e)
+        torch.testing.assert_close(step["match_mass"], expected, atol=1e-14, rtol=0)
+        base = model.embedding[list(b"11AAAAA?")] + 0.25 * model.positions[:8]
+        change = torch.zeros_like(base)
+        change[:, 0] = 0.5 * expected[0]
+        torch.testing.assert_close(step["states"][0], base + change, atol=1e-14, rtol=0)
+        step["states"][0, 6, 0].backward()
+        self.assertGreater(model.q.grad.abs().sum().item(), 0)
+
+    @torch.no_grad()
+    def test_dense_match_reference_prefix_padding_renaming_and_control(self):
+        cfg = Config(k=0)
+        texts = ["11ABCA", "11ABCABC?"]
+        _, original = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)(texts)
+        for gain in (0, 1):
+            model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=gain)
+            verify(model, texts)
+            _, steps = model(texts)
+            _, extended = model([texts[1], texts[1]])
+            _, renamed = model([t.translate(str.maketrans("ABC", "CAM")) for t in texts])
+            for i, step in enumerate(steps):
+                for key in ("match_mass", "states", "support"):
+                    self.assertTrue(torch.equal(step[key], renamed[i][key]))
+                    self.assertTrue(torch.equal(step[key][0, :6], extended[i][key][0, :6]))
+                    self.assertFalse(step[key][0, 6:].any())
+                if gain == 0 or i == 0:
+                    self.assertTrue(torch.equal(step["states"][1, -1], original[i]["states"][1, -1]))
+                if gain == 0:
+                    self.assertTrue(torch.equal(step["states"], original[i]["states"]))
+        for k, bias, offset, gain in ((3, 1, None, 1), (0, None, None, 0),
+                                      (0, 1, 3, 1), (0, 1, None, 2)):
+            options = dict(meeting_bias=bias, conflict_offset=offset, match_gain=gain)
+            with self.assertRaises(ValueError):
+                Decoder(Config(k=k), initial_parameters(cfg), **options)
+            with self.assertRaises(ValueError):
+                run(texts[1], Config(k=k), **options)
+
     def test_odd_cycle_requires_both_bytes_of_every_visible_conflict(self):
         text = "03ABBCCA?"
         mask = np.zeros((len(text), len(text)), dtype=bool)

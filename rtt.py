@@ -199,10 +199,17 @@ def match_self_mass(scores, support, target):
     return weights
 
 
+def check_match_gain(cfg, meeting_bias, conflict_offset, match_gain):
+    if match_gain is not None and (cfg.k or meeting_bias != 1 or conflict_offset is not None
+                                   or type(match_gain) is not int or match_gain not in (0, 1)):
+        raise ValueError("Match gain 0 or 1 requires dense attention with only the +1 name bias")
+
+
 def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
         replay_routes=None, self_mass=None, capture=False, diagnostics="full",
-        meeting_bias=None, conflict_offset=None):
+        meeting_bias=None, conflict_offset=None, match_gain=None):
     """Return final byte states and per-step diagnostics. All weights are frozen."""
+    check_match_gain(cfg, meeting_bias, conflict_offset, match_gain)
     if conflict_offset is not None and (meeting_bias != 1 or type(conflict_offset) is not int
                                             or conflict_offset not in (1, 3)):
         raise ValueError("Conflict links require repeated-name bias one and offset 1 or 3")
@@ -259,6 +266,12 @@ def run(text, cfg=Config(), *, freeze_routes=False, policy="score",
                              triangle_ratio=magnitude / ordinary if ordinary else None)
             if cfg.gain:
                 message += cfg.gain * triangle
+        if match_gain is not None:
+            # Here the score bias is exactly the strictly earlier name indicator.
+            mass = (weights * bias).sum(axis=1)
+            message[:, 0] += match_gain * mass
+            if capture:
+                extra["match_mass"] = mass
         x = x + 0.5 * (message @ o)
         x = x + 0.5 * (np.tanh(normalize(x) @ up) @ down)
         changed = None if previous is None else int(np.count_nonzero(support ^ previous))
