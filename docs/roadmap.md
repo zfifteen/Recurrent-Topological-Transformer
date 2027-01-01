@@ -38,7 +38,9 @@ The [first trained comparison](trained-routing.md) changed three of 4,240 valida
 
 [With six keys and a same-conflict link](conflict-links.md), adaptive routes exposed 505 complete odd cycles versus 293 with frozen routes, counting one per infeasible prompt and seed. Both accuracy differences included zero in their crossed intervals. Linking to the same conflict missed the learning target against shuffled labels. The dense identity control gave a solver full access, yet the trained decoder scored 48.695% and 49.597% on omitted training families.
 
-**Next.** Keep dense identity and add the attention mass on earlier occurrences of the same name directly to one message coordinate. Compare with a zero multiplier under the same 134 updates. Require a learning signal against shuffled labels before scaling depth or testing trained expansion. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
+[Adding the attention on repeated names directly to the message](match-mass.md) changed 1,469 answers at fixed weights. Adding one fitted constant per meeting count to the disabled model's answer margin reproduced 1,412 of those changes and introduced 96 more. True minus shuffled accuracy was +0.113 and -0.705 points. Neither group showed a reliable learning advantage.
+
+**Next.** Check whether the model ranks the feasible member of each omitted training pair above its infeasible partner. Compare all 16 cross-view combinations against shuffled training. A shift shared by the pair cannot affect that ordering. Keep trained expansion and new validation on hold until learning transfers. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 

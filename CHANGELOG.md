@@ -2,6 +2,41 @@
 
 ## 2026-12-31
 
+### Two constants reproduced 96% of the answer changes
+
+For #1 we [added the attention on earlier occurrences of a meeting](docs/match-mass.md)
+to one coordinate of the message. Switching it on at the same learned
+weights corrected 727 answers and spoiled 742. For each checkpoint we
+measured the average change in the yes-minus-no score on fitting inputs,
+one number for each meeting count. Adding those numbers to the scores
+with the message disabled reproduced 1,412 of the 1,469 flips on omitted
+training families. It changed another 96 answers. A single number for both
+sizes missed the target in the second group.
+
+True targets led shuffled ones by 0.113 percentage points on seeds 37
+through 46 and trailed by 0.705 on 47 through 56. The crossed 95% intervals
+were -1.925 to +2.693 and -2.869 to +1.489. Both groups used the same 33
+omitted pairs, four passes and 134 updates. Neither reached five points.
+Next compare the ordering of feasible and infeasible graphs within each
+matched pair. The measured shifts cancel in that comparison. No new
+configuration advanced to validation. The test split stayed locked.
+
+For #10 we merged [examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15)
+at dd37fe9 after verifying the corrected checks. Both Linux digests and
+a fresh CPU run matched the original [trained validation report](docs/trained-routing.md#linux-retraining-reproduced-the-recorded-decision-10-15).
+The 16,960 correctness bits agree. The report leaves wrong byte identities
+unknown. [E1c](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/10#issuecomment-8269717146)
+now covers grouped-pair retraining on Linux.
+
+We started from bdbf8b1 in isolated worktrees on an Apple M1 Max with
+32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5
+and PyTorch 2.10.0. After `python scheduling.py --joint --seed 17 --views 4`,
+run `python -m rtt_train.match_mass` (0a4a3c8) and
+`python -m rtt_train.size_shift` (0c41e56). [Commands and checks](docs/match-mass.md#reproduce-on-the-mac).
+Repeating the 80 fits reproduced the report and all 40 saved weight sets.
+Metal matched 1,122,560 CPU query masks and 10,560 answers. All 114 local
+tests passed at 1946893. Energy was unmeasured.
+
 ### Adaptive routing exposed more odd cycles without a reliable accuracy gain
 
 For #1 and #16 we [linked the two meetings in a conflict](docs/conflict-links.md)

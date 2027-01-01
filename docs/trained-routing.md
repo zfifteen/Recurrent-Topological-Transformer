@@ -30,6 +30,17 @@ All intervals below are 95% percentile intervals for jointly balanced difference
 
 The narrow primary interval reflects nearly constant answers. The pilot-based power estimate did not anticipate this failure. This run rules out promoting this configuration. It leaves the value of changing routes in a model that learned the task unresolved.
 
+### Linux retraining reproduced the recorded decision (#10, #15)
+
+[The examiner's two Linux runs](reproductions/e1b-trained-routing.md) at
+2d6b809 recorded the same digest as the Mac report. On the integrated
+dd37fe9 tree, fresh M1 Max CPU training reproduced that report byte for byte
+in 282.56 seconds. The 20 training counts, 16,960 validation correctness bits,
+rounded diagnostics, scores and intervals agree. The primary comparison
+still fails the five-point, positive lower bound and above-chance requirements.
+The reports identify which answers were right. They leave the emitted bytes
+on wrong answers and the equality of cross-host weights unknown.
+
 ### Why replay scored poorly
 
 A post-run count of the actual 256-way argmax revealed 344 invalid NUL bytes under replay. Seeds 37, 38 and 40 produced 76, 7 and 261 respectively. NUL is byte 0. The valid answers are bytes 48 and 49. No answer was recoded or excluded. Seed 40 alone showed a 31.98-point adaptive advantage over replay. Neither adaptive nor frozen emitted an invalid byte. This comparison gives no evidence that adaptive routing learned to solve scheduling.

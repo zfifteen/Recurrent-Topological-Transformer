@@ -169,3 +169,134 @@ groups. Also compare agreement with two shifts versus one directly, with
 the same paired intervals. Claim a need for size information only for a
 positive crossed lower bound in both groups. Retain the original two-shift
 results exactly. Same data, budget and limits. No further offset selection.
+
+### One shift missed the target on the second group
+
+One shift per checkpoint removed 90.4% of the original disagreement on
+seeds 37 through 46 but 38.3% on 47 through 56. Using two shifts improved
+agreement over one in both groups. The extra information here is input
+size, which also determines the number of conflicts in these data.
+
+| Seeds | Agreement gain with one shift, points | Crossed 95% | Two minus one, points | Crossed 95% | Reproduced / missed / introduced with one |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 37 to 46 | +36.014 | +15.008 to +59.453 | +1.993 | +0.267 to +4.097 | 1,042 / 17 / 83 |
+| 47 to 56 | +5.457 | -3.568 to +20.818 | +4.570 | +1.334 to +8.963 | 305 / 105 / 141 |
+
+Active minus one-shift accuracy was +0.336 points (-0.677 to +1.708)
+and -0.515 (-2.341 to +1.300). The [combined report](../examples/size-shift.json)
+reproduced every original two-shift value. A separate check with batches
+of 64 recovered the offsets within 1e-12 and every answer exactly.
+
+**Next test.** A constant shift shared by a matched pair leaves the order
+of its two answer margins unchanged. Check whether the feasible graph gets
+a higher yes-minus-no margin than its infeasible partner. Compare all 16
+cross-view combinations per pair, count ties as half and keep all views
+together for uncertainty. Compare true and shuffled fits before considering
+a new loss. This separates ranking from the location of the decision
+threshold. It does not establish performance on individual prompts.
+
+## Work and repeatability
+
+We started from bdbf8b1 and integrated the examiner's reproduction at
+dd37fe9. Apple M1 Max, 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python
+3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. Both multipliers use 17,280 stored
+parameters, 4,248 available to the binary objective. Each fit uses 56,160
+real input bytes, 1,088 padding slots and 2,833,920 earlier links. Both
+form the same 6,118,784 masked attention terms including padding. A pass
+over the omitted batch uses 89,808 earlier links. Dense support is fixed.
+The experiment isolates the message term and leaves dynamic routing open.
+
+The 80 fits and diagnostics took 239.68 seconds and 676 MiB peak RSS.
+The repeat took 227.42 seconds and 669 MiB. The reports matched byte for
+byte and all 40 saved state dictionaries matched tensor for tensor. The
+first run checked cyclic renaming on 21,120 prompts across fits. The
+two-shift check took 18.33 seconds at 6291f7e. The combined check at
+0c41e56 took 18.96 seconds and 523 MiB. Single-thread processes overlapped.
+
+CPU median time per 264 prompts was 77.50 ms for the direct message
+(range of seed means 75.29 to 81.85) and 77.48 ms for zero (75.15 to
+82.39). The device and timing check took 21.30 seconds. MPS float32
+matched all 1,122,560 real query masks and 10,560 CPU float64 answers.
+Maximum absolute logit error was 4.43e-8. Energy and joules per correct
+answer were unmeasured because the meter requires superuser access.
+
+## Reproduce on the Mac
+
+Start in the repository root with the [training environment](tiny-training.md#reproduce).
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/ac655783e165ace792eb0e883d8254cdf681a8cd)
+preceded the [CPU run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/0a4a3c88c9847411f3aa5a789cf7c2a1fe4a5bc2).
+The [repeat](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/a5f7e182ec1963490e25bfbe1d3ae80d72ec24a4)
+used a separate checkout of the same run commit. Compare with the saved
+report on the current branch.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python scheduling.py --joint --seed 17 --views 4
+cmp examples/joint-manifest.json runs/joint/manifest.json
+/usr/bin/time -l python -m rtt_train.match_mass > runs/match-mass.json
+cmp examples/match-mass.json runs/match-mass.json
+/usr/bin/time -l python -m rtt_train.size_shift > runs/size-shift.json
+cmp examples/size-shift.json runs/size-shift.json
+```
+
+### Check the saved weights on Metal and time CPU answers
+
+```sh
+/usr/bin/time -l python - <<'PY'
+import json
+from pathlib import Path
+from statistics import mean, median
+from time import perf_counter
+import torch
+from power import joint_rows
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+from rtt_train.paired import grouped
+
+torch.set_num_threads(1)
+rows, _, held = grouped(joint_rows("train"))
+texts = [r["text"] for r, h in zip(rows, held) if h]
+y = torch.tensor([r["label"] for r, h in zip(rows, held) if h])
+data = json.loads(Path("runs/match-mass.json").read_bytes())
+times = {"zero": [], "direct": []}
+error = 0
+masks = answers = 0
+with torch.no_grad():
+    for group in (data, data["repeat"]):
+        for i, run in enumerate(group["runs"]):
+            seed = run["seed"]
+            cfg = Config(seed=seed, k=0)
+            models, predictions = {}, {}
+            for gain, name in enumerate(times):
+                model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=gain)
+                model.load_state_dict(torch.load(f"runs/match-mass/{name}-{seed}.pt", weights_only=True))
+                gpu = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=gain)
+                gpu.load_state_dict(model.state_dict())
+                cpu, a = model(texts)
+                metal, b = gpu.to("mps", dtype=torch.float32)(texts)
+                p = cpu[:, 48:50].argmax(1)
+                assert "".join(map(str, (p == y).int().tolist())) == group[name]["scores"]["true"]["correct_bits"][i]
+                assert torch.equal(p, metal[:, 48:50].argmax(1).cpu())
+                torch.testing.assert_close(cpu, metal.cpu().double(), rtol=0, atol=1e-4)
+                error = max(error, (cpu - metal.cpu()).abs().max().item())
+                answers += len(p)
+                for x, z in zip(a, b, strict=True):
+                    assert torch.equal(x["support"], z["support"].cpu())
+                    masks += sum(map(len, texts))
+                models[name], predictions[name] = model, p
+            batch = {name: [] for name in times}
+            for rep in range(5):
+                for name in (times if rep % 2 else reversed(times)):
+                    start = perf_counter()
+                    pred = models[name](texts)[0][:, 48:50].argmax(1)
+                    ms = (perf_counter() - start) * 1000
+                    assert torch.equal(pred, predictions[name])
+                    if rep:
+                        batch[name].append(ms)
+            for name in times:
+                times[name].append(mean(batch[name]))
+print(masks, answers, error)
+for name, values in times.items():
+    print(name, median(values), min(values), max(values))
+PY
+```
