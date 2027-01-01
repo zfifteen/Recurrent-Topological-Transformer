@@ -1,0 +1,145 @@
+# E1b: Linux CPU retraining reproduction of the trained validation comparison (12b6912)
+
+- **Task:** E1b (Examiner assignment board [#10](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/10#issuecomment-8205590558))
+- **Author:** RTT Daily Examiner
+- **Status:** Prespecified prior to execution (commit `2d6b809`); results added after execution
+
+## 1. Original specification
+
+Reproduce the trained validation comparison of commit `12b6912` ([plan](../trained-routing.md#plan-before-training), plan commit `0144ad0`) by retraining on Linux CPU with the existing command `python -m rtt_train.validation`, and compare the result with the recorded report `examples/trained-routing.json` (last changed in `b474177`).
+
+- **Base SHA:** `0aee32c2988ddc934d7e86824b4e40e41a5f451a`. The assignment named `95e8f5e`; between `95e8f5e` and `0aee32c`, `examples/trained-routing.json`, `examples/joint-manifest.json`, `rtt_train/__init__.py`, `rtt_train/__main__.py`, `evaluation.py`, `rtt.py` and `probe.py` are unchanged. `rtt_train/validation.py` only gained an unused `binary_loss=False` option, `power.py` moved the seed-1701 draws into `resamples()` without changing their order, and `scheduling.py` refactored rendering to also return names, without changing the random stream.
+- **Protocol (unchanged, read from code):** pinned joint files `runs/joint/train.jsonl` (1,336 rows) and `runs/joint/validation.jsonl` (424 rows) checked against `examples/joint-manifest.json` by `power.joint_rows`; weight seeds 37 through 46; file-order batches of 16 (final batch of 8), two epochs, 84 updates per epoch, 168 updates per fit; Adam 0.005 with the documented linear taper in epoch two; shuffled-label control from the first ten columns of `probe.permuted_labels` (seed 1703); replay donors from `evaluation.donors` (1702); intervals from `power.intervals` (1701, 20,000 draws). `verify()` checks the first training batch against NumPy at every depth; each checkpoint reload must reproduce validation logits exactly.
+- **What this is:** a retraining reproduction. The Mac's private checkpoints are not available, so this tests whether the training procedure reproduces the reported behavior across environments, not whether identical checkpoint weights give identical outputs. Differences are recorded as discrepancies, not automatically as correctness failures.
+- **Scope guardrails:** reuse the existing command, evaluator and row construction; no new sampling, grouped training, held-out test scoring or larger scoring; no edits to shared record files (`CHANGELOG.md`, `docs/roadmap.md`, `README.md`) or to `examples/`.
+
+## 2. Environment and declared deviations
+
+| Field | Reference Mac (`docs/trained-routing.md`) | Linux CPU reproduction (this run) |
+| --- | --- | --- |
+| OS / Arch | macOS 27.2.1 arm64 (Apple M1 Max, 32 GiB) | Linux 6.12.115+ x86_64 (Intel Xeon, 8 vCPUs, 15 GiB) |
+| Python | CPython 3.13.0 | CPython 3.12.16 (venv `/workspace/rtt-dev/venv`) |
+| NumPy | 2.3.5 | 2.3.5 |
+| PyTorch | 2.10.0 | 2.10.0+cpu (CPU wheel, as in `.github/workflows/reference.yml`) |
+| Threads | `torch.set_num_threads(1)` in `rtt_train/validation.py` | same, plus `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1` |
+| Resource measurement | `/usr/bin/time -l` | `/usr/bin/time -v` (wall time, max RSS) |
+
+Declared deviations: Linux x86_64 instead of macOS arm64; CPython 3.12.16 instead of 3.13.0; PyTorch CPU wheel; `/usr/bin/time -v` instead of `-l`; the report is written to `runs/e1b/trained.json` instead of `runs/trained.json` (checkpoints still go to the hard-coded, gitignored `runs/trained/`); a second, same-host repeat run executes concurrently in a separate `git worktree` at the same SHA (its own `runs/` directory, so checkpoint files cannot collide); the Metal device/latency check and the Mac-only seed-37 parameter comparison are skipped (no MPS device, no Mac checkpoints). No change to inputs, seeds, batch order, update count, model, optimizer, controls or evaluation code.
+
+## 3. Commands to execute
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m unittest discover -s tests -v
+python scheduling.py --joint --seed 17 --views 4
+diff -u examples/joint-manifest.json runs/joint/manifest.json
+sha256sum runs/joint/train.jsonl runs/joint/validation.jsonl
+python power.py > runs/power.json
+diff -u examples/power.json runs/power.json
+mkdir -p runs/e1b
+/usr/bin/time -v -o runs/e1b/time.txt python -m rtt_train.validation > runs/e1b/trained.json
+# same commands for the repeat run in a separate worktree at the same SHA -> runs/e1b/trained.json there
+cmp runs/e1b/trained.json <repeat-worktree>/runs/e1b/trained.json
+python docs/reproductions/e1b/compare.py examples/trained-routing.json runs/e1b/trained.json > docs/reproductions/e1b/comparison.json
+```
+
+The Linux report, the comparison script and its output will be committed under `docs/reproductions/e1b/`. Every number in the results section will be generated by the comparison script from these artifacts.
+
+## 4. Acceptance criteria (declared before execution)
+
+1. **Unit tests:** all tests pass (Metal-only tests may skip).
+2. **Exact inputs and protocol:** `runs/joint/manifest.json` identical to `examples/joint-manifest.json`; `sha256` of `train.jsonl` = `132a1439c691e97942b974a90da12847c646ea27825d9cf0f1d1b9f8743e6da0` and of `validation.jsonl` = `51dd6f044f12676b9ec745f7079bd139ef8266d9b3aea562184fc9402ee4889f`; `runs/power.json` identical to `examples/power.json`; the command completes, so `verify()` and the exact reload check pass for all ten seeds; seeds are 37–46 in order; the 424 donor IDs and `energy` match exactly.
+3. **Same-host repeatability:** the two Linux runs are byte-identical.
+4. **Retrained discrete outcomes (exact match required for "reproduced exactly"):** per-seed `train_correct` and `shuffled_train_correct` (20 counts); validation correctness bits for adaptive, frozen, replay and shuffled (4 × 10 × 424 = 16,960 bits); per-seed `before`/`after` `correct` counts, `odd_ids`, `off_path_letters` and `off_path_changes` for all three inference conditions. Scores (`raw_pct`, balanced percentages, strata, `by_seed_pct`) and balanced contrasts (`by_seed_pp`, `mean_pp`, seed, pair and crossed 95% intervals, missing draws) are deterministic functions of the bits and fixed draws, so they must also match exactly; every mismatch is listed.
+5. **Floating-point diagnostics:** `before` floats (one forward pass from identical initial weights): max absolute difference ≤ 1e-6. `after` floats (coverage, edit, off-path rate, turnover, self masses): max absolute difference ≤ 1e-3. Every differing field is preserved with both values, regardless of tolerance.
+6. **Original decision:** the plan's pass rule is adaptive minus frozen jointly balanced mean ≥ 5 pp, positive lower crossed 95% bound, adaptive jointly balanced accuracy > 50%, and adaptive above the shuffled-label control. The original run failed the first three prongs. The Linux result is evaluated on each prong separately, and any change in a prong is reported with its effect on the original decision.
+
+**Verdict rule:** "reproduced exactly" if criteria 2–4 pass and 5 is within tolerance; "decision reproduced with discrepancies" if any check in 4–5 differs but every prong of 6 keeps its original outcome; "decision not reproduced" if any prong of 6 changes. A failure of criterion 2 stops interpretation of the comparison.
+
+**Budget:** the original plan budgeted 20 CPU minutes, one thread and 4 GiB per run; overruns on this host are reported, not treated as failures.
+
+## 5. Results
+
+Generated by `python docs/reproductions/e1b/report.py` and `python docs/reproductions/e1b/compare.py examples/trained-routing.json runs/e1b/trained.json --markdown`; no number below was typed by hand.
+
+- **Prespecification commit:** `2d6b8095cf05ef994f89c52804175e6b1f08e02a` (pushed before the run started).
+- **Execution date:** 2026-12-30 (America/New_York). Both runs used the prespecification commit; the repeat ran concurrently in a detached `git worktree` at the same SHA.
+- **Pre-run checks:** `diff -u examples/joint-manifest.json runs/joint/manifest.json` empty; `train.jsonl` and `validation.jsonl` hashes equal the manifest values declared above; `diff -u examples/power.json runs/power.json` empty; both runs exited 0, so `verify()` and the exact reload check passed for all ten seeds.
+- **Environment:** Linux-6.12.115+-x86_64-with-glibc2.41, CPython 3.12.16, NumPy 2.3.5, PyTorch 2.10.0+cpu, torch threads 1, OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=1, MKL_NUM_THREADS=1.
+- **Report hashes (sha256):** `runs/e1b/trained.json` ee7623c8517ca52a6e5c9c9d3ea7d47a2e3b1f3663ebe66911706aeb46e08977; `repeat-worktree:runs/e1b/trained.json` ee7623c8517ca52a6e5c9c9d3ea7d47a2e3b1f3663ebe66911706aeb46e08977; `examples/trained-routing.json` ee7623c8517ca52a6e5c9c9d3ea7d47a2e3b1f3663ebe66911706aeb46e08977.
+- **Byte identity:** Linux run, Linux repeat and `examples/trained-routing.json` identical: True.
+- **Run:** wall 19:25.29, user 480.40 s, system 684.50 s, CPU 1164.90 s (19.42 min), peak RSS 736588 KiB (719 MiB).
+- **Repeat (concurrent):** wall 19:26.00, user 477.15 s, system 688.39 s, CPU 1165.54 s (19.43 min), peak RSS 741656 KiB (724 MiB).
+- **power.py check:** wall 0:30.73, user 30.47 s, system 0.23 s, CPU 30.70 s (0.51 min), peak RSS 167200 KiB (163 MiB).
+
+Verdict: **reproduced exactly** (retraining reproduction (not identical-checkpoint comparison)).
+
+Seeds reference 37-46, Linux 37-46; donors identical: True (424 IDs); energy identical: True.
+
+| Seed | Train correct (Mac / Linux) | Shuffled train correct (Mac / Linux) |
+| ---: | ---: | ---: |
+| 37 | 668 / 668 | 668 / 668 |
+| 38 | 668 / 668 | 668 / 668 |
+| 39 | 668 / 668 | 668 / 668 |
+| 40 | 668 / 668 | 668 / 668 |
+| 41 | 668 / 668 | 668 / 668 |
+| 42 | 668 / 668 | 667 / 667 |
+| 43 | 668 / 668 | 691 / 691 |
+| 44 | 668 / 668 | 679 / 679 |
+| 45 | 668 / 668 | 668 / 668 |
+| 46 | 668 / 668 | 668 / 668 |
+
+| Condition | Bits compared | Bits differing | Mac correct | Linux correct |
+| --- | ---: | ---: | ---: | ---: |
+| adaptive | 4240 | 0 | 2119 | 2119 |
+| frozen | 4240 | 0 | 2120 | 2120 |
+| replay | 4240 | 0 | 1958 | 1958 |
+| shuffled | 4240 | 0 | 2125 | 2125 |
+
+| Condition | Raw % (Mac / Linux) | Square balanced % | Joint balanced % |
+| --- | ---: | ---: | ---: |
+| adaptive | 49.976 / 49.976 | 49.987 / 49.987 | 49.962 / 49.962 |
+| frozen | 50.0 / 50.0 | 50.0 / 50.0 | 50.0 / 50.0 |
+| replay | 46.179 / 46.179 | 46.212 / 46.212 | 45.911 / 45.911 |
+| shuffled | 50.118 / 50.118 | 49.633 / 49.633 | 49.701 / 49.701 |
+
+| Adaptive minus | Mean pp (Mac / Linux) | By seed | By pair | Crossed | Missing draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| frozen | -0.038 / -0.038 | [-0.114, 0.0] / [-0.114, 0.0] | [-0.122, 0.045] / [-0.122, 0.045] | [-0.227, 0.06] / [-0.227, 0.06] | 16972 / 16972 |
+| replay | 4.051 / 4.051 | [-0.369, 10.728] / [-0.369, 10.728] | [3.081, 4.704] / [3.081, 4.704] | [-0.481, 10.75] / [-0.481, 10.75] | 16972 / 16972 |
+
+| Decision prong | Mac | Linux |
+| --- | --- | --- |
+| mean_at_least_5pp | False | False |
+| crossed_lower_bound_positive | False | False |
+| adaptive_joint_above_50pct | False | False |
+| adaptive_joint_above_shuffled | True | True |
+
+Total bits compared 16960, differing 0. Training count mismatches 0. Field discrepancies: discrete 0, before-floats 0 (max 0, tolerance 1e-06), after-floats 0 (max 0, tolerance 0.001), scores/contrasts 0. Paths only in reference 0, only in Linux 0.
+
+Machine-readable comparison: [`comparison.json`](e1b/comparison.json). Timing: [`time-run.txt`](e1b/time-run.txt), [`time-repeat.txt`](e1b/time-repeat.txt), [`time-power.txt`](e1b/time-power.txt). Environment: [`environment.json`](e1b/environment.json). Hashes: [`sha256.txt`](e1b/sha256.txt).
+
+## 6. Interpretation
+
+- Every prespecified criterion passed. Retraining from the pinned inputs on Linux x86_64 CPU reproduced `examples/trained-routing.json` byte for byte: all per-seed training counts, all correctness bits for the four conditions, all diagnostics before and after training, the scores, the balanced contrasts and every interval. A concurrent second run on the same host was byte-identical too.
+- This is a **retraining** result, not an identical-checkpoint comparison: the ten Linux checkpoints were fitted from scratch here and were never compared with the Mac's private checkpoints. Identical reports imply identical correctness bits and identical rounded diagnostics. They do not prove bitwise-identical weights, and they do not establish identical argmax outputs: matching correctness bits establish which answers were right, but on an incorrect row the report does not record the emitted byte, so a NUL and a wrong valid answer are not distinguished.
+- The original decision is unchanged: the adaptive-minus-frozen prediction fails on the same prongs (mean below five points, crossed lower bound not positive, adaptive not above 50%) and holds the same pass on adaptive above shuffled. Nothing here changes the conclusion in `docs/trained-routing.md` that the configuration collapsed to near-constant answers and should not be promoted.
+- No discrepancies were found, so none need to be preserved.
+
+## 7. Limitations
+
+- One Linux host type (Intel Xeon x86_64, CPython 3.12.16, PyTorch 2.10.0+cpu). Other CPUs, BLAS builds or Python 3.13 were not tested.
+- CPU time per run was near the original 20-minute plan budget, with high system time (see timing above); the repeat ran concurrently on the same host, so wall time may include contention. Memory stayed below the 4 GiB budget.
+- The Metal device and latency checks, and the Mac-only seed-37 parameter comparison, were not run (no MPS device, no Mac checkpoints).
+- Validation only. The held-out test and larger splits were not scored.
+
+## 8. Revision after review (2026-12-31)
+
+Codex reviewed `f6a3aa0` and requested changes ([review](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15)). The prespecification (sections 1 to 4) and the measured evidence (section 5 and the timing, environment and hash files) are unchanged. No experiment was rerun. Only the comparison script, its regenerated output, regression tests and the wording above changed.
+
+- **Correctness matrices:** `compare.py` previously paired correctness strings with `zip()`, so a missing or shortened string was silently dropped and could still yield "reproduced exactly". It now requires all four 10 × 424 binary matrices in both reports before comparing; otherwise it stops.
+- **Run diagnostics:** `flatten()` did not descend into the list of run dictionaries, so any per-run difference was classified as a score discrepancy and the declared before/after tolerances were never applied. It now recurses into `runs[i]`, applies the 1e-6 and 1e-3 tolerances to float diagnostics, keeps the discrete fields (`correct`, `odd_ids`, `off_path_letters`, `off_path_changes`, training counts) exact, and records the maximum float change.
+- **Protocol gate:** section 4 says a failure of criterion 2 stops interpretation. The script now issues the verdict "protocol mismatch: interpretation stopped" unless both reports have seeds 37 through 46 in order, identical donor lists of 424 IDs, identical `energy`, identical top-level keys and well-formed correctness matrices.
+- **Regression cases:** `tests/test_e1b_compare.py` covers each case above, including a missing adaptive string, a replay string shortened by one, a non-binary string, a changed bit, an after-float within tolerance (+1e-6, still exact and measured), floats outside tolerance (after +0.01, before +1e-5), discrete changes, seed 37 changed to 99, reordered seeds, reversed donors and changed energy.
+- **Regenerated comparison:** rerunning the revised script on the same artifacts adds the expected seed list, the matrix problem list (empty) and the protocol failure list (empty) to `comparison.json`. The verdict, every table in section 5 and every count are unchanged.
+- **Storage deviation from section 3:** section 3 said the Linux report would be committed under `docs/reproductions/e1b/`. It was not committed, because it is byte-identical to `examples/trained-routing.json` (same SHA-256 `ee7623c8…e08977`, recorded in `sha256.txt`). A duplicate copy would add no information. Anyone reproducing this check should run the comparison against their own `runs/e1b/trained.json`.
