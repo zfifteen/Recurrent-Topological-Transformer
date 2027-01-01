@@ -137,3 +137,35 @@ One deterministic diagnostic at fixed weights, no tuning, separate seed
 groups, identical omitted families, no validation or test. Budget five CPU
 minutes and 4 GiB, one float64 thread. Computing both margins on the fit
 rows is extra work. This comparison makes no inference cost claim.
+
+### Two numbers per checkpoint reproduced 1,412 of 1,469 flips
+
+Adding the fitting-set mean shift for each size to the disabled margin
+reproduced **96.1%** of the changes. It missed 57 and changed 96 additional
+answers. This accounts for most flips even after charging for those extra
+errors. The starting margin still depends on the prompt. The two constants
+approximate the change to that margin, not the answer from scratch.
+
+| Seeds | Original disagreement % | Agreement gain in points | Crossed 95% | Reproduced | Missed | Introduced |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 37 to 46 | 39.852 | +38.006 | +17.369 to +60.632 | 1,037 | 22 | 28 |
+| 47 to 56 | 14.241 | +10.027 | +0.627 to +26.635 | 375 | 35 | 68 |
+
+The shifts removed 95.4% and 70.4% of the jointly balanced disagreement,
+meeting the exploratory prediction in both groups. Active minus shifted
+accuracy was +0.100 points (-0.804 to +1.116) and -0.664 (-2.269 to +0.635).
+The second group varied sharply. Seed 56 alone accounted for 204 of 375
+reproduced flips and seed 53 lost 5.552 points of agreement. This comparison
+does not establish that the remaining changes are useful.
+
+### Final control planned after the two offsets
+
+At 6291f7e the two shifts had the same sign on 19 of 20 seeds. Does one
+constant per checkpoint already suffice? Repeat the identical diagnostic
+with the mean difference across all 1,072 fitting inputs, weighted equally
+per prompt. Omit meeting count when adding this constant. Require the
+same half-disagreement threshold and positive crossed lower bound in both
+groups. Also compare agreement with two shifts versus one directly, with
+the same paired intervals. Claim a need for size information only for a
+positive crossed lower bound in both groups. Retain the original two-shift
+results exactly. Same data, budget and limits. No further offset selection.
