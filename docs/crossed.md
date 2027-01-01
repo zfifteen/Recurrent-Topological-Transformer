@@ -12,6 +12,8 @@ On the first batch, truth gave 948 hits out of 1,280. The nine controls gave 8,5
 
 The controls finished below 0.68 nats in 108/180 and 130/200 fits. The true fits reached the required 12/20 on the second batch alone. The original batch's true losses were already known before filling the grid. Mean final cross-entropy was 0.4271 versus 0.3838 nats on the first batch and 0.3928 versus 0.3128 on the second, true versus shuffled.
 
+[Which shuffles were easier to fit?](shuffle-structure.md) The same weights scored near chance when we reversed the order of the edges.
+
 ## Sensitivity to the examples and the shuffle
 
 The two originally cited seeds, 37 and 47, still favored truth on the first batch against the mean shuffled fit by 27.43 and 5.21 points. Removing both together gave -1.77 points on the remaining 18 seeds (95% interval -13.51 to +9.96) and -2.12 on the second batch (-11.62 to +7.38).

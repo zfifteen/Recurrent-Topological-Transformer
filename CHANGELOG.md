@@ -2,6 +2,14 @@
 
 ## 2027-01-01
 
+### Changing how the same graph is written erased the fitting gain
+
+For #17 and #1 we [tested all 420 weight sets](docs/shuffle-structure.md).
+Keeping graphs and targets fixed, reversing the list or swapping the ends
+of each conflict brought accuracy to 49.5% through 50.94%. The ranking
+of easy shuffles did not replicate reliably across seed groups. Cycle
+and distance counts failed to predict it on both batches.
+
 ### Every seed now faces the same shuffles
 
 The [fully crossed follow-up](docs/crossed.md) to #17 and #1 ran all 20

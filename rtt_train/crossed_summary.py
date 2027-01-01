@@ -17,7 +17,7 @@ def grid():
 
 
 def interval(d):
-    critical = {20: 2.093024054408263, 18: 2.109815577833181}[len(d)]
+    critical = {10: 2.262157162854099, 18: 2.109815577833181, 20: 2.093024054408263}[len(d)]
     half = critical * stdev(d) / sqrt(len(d))
     return tuple(round(x, 5) for x in (mean(d), mean(d)-half, mean(d)+half))
 

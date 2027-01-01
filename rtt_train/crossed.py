@@ -1,5 +1,6 @@
 """Refit both original 64-prompt batches on the complete seed by partition grid."""
 from multiprocessing import get_context
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -42,11 +43,13 @@ def one(batch, seed, column, texts, targets):
     model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=1)
     verify(model, texts[:16])
     result = fit(model, texts, torch.tensor(targets)[:, column])
+    torch.save(model.state_dict(), f"runs/crossed/{batch}-{seed}-{column}.pt")
     values = [result["measurements"][k][a] for k in (150, 300, 600) for a in ("correct", "fit_ce")]
     return batch, seed, column, result["first_below"], *values
 
 
 if __name__ == "__main__":
+    Path("runs/crossed").mkdir()
     jobs = [(b, s, c, [r["text"] for r in rows], y) for b, rows, y in batches()
             for s in range(37, 57) for c in COLUMNS[b]]
     print("batch\tseed\tcolumn\tfirst_below\thits150\tce150\thits300\tce300\thits600\tce600")
