@@ -36,6 +36,8 @@ In the [scheduling experiment](docs/scheduling.md), the model decides whether a 
 
 ## Research highlights
 
+**Does the model fit real answers more easily?** In [420 matched training fits](docs/crossed.md), true labels beat the average shuffle on ten of twenty seeds in each batch. The mean gaps were +0.03 and -3.32 percentage points.
+
 **The same local counts can hide different global structures.** Two [seven-position networks](docs/matched-example.md) have identical incoming and outgoing link counts at every position. Both have 15 links and 10 triangles. One has two independent unfilled loops. The other has one.
 
 **A position can matter even when no selected path reaches it.** In the [original input audit](docs/control-audit.md#selected-paths-and-input-edits-measure-different-things), 4,834 of 10,652 off-path letter edits changed the final hidden state under adaptive routing. Holding replayed routes fixed reduced that count to zero. A letter can influence which links win selection even when its value never travels along them. Matching attention to self introduced [another way for information to travel](docs/control-audit.md#matching-attention-to-self-creates-a-second-information-channel).

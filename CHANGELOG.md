@@ -2,6 +2,13 @@
 
 ## 2027-01-01
 
+### Every seed now faces the same shuffles
+
+The [fully crossed follow-up](docs/crossed.md) to #17 and #1 ran all 20
+seeds on both 64-prompt batches. Across 420 fits, the mean lead over
+shuffled training targets was +0.03 and -3.32 points. Neither batch
+passed. We kept the original numerical path and the held-out test locked.
+
 ### True and shuffled labels each produced seven perfect fits
 
 For #1 and #17 we [tested the reported fitting advantage](docs/fit-loss.md)

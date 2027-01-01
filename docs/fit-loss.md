@@ -1,5 +1,7 @@
 # Does the decoder fit the training targets?
 
+The [fully crossed follow-up](crossed.md) holds the set of shuffles fixed across all 20 seeds on each batch.
+
 ## Plan before measurement (#1, #17)
 
 The [message experiment](match-mass.md) changed many decisions near the
