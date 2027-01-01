@@ -24,8 +24,9 @@ def size_only(prompts, pred):
 
 @torch.no_grad()
 def evaluate(model, texts, targets, prompts, answers, families):
-    fitted = torch.cat([model(texts[i:i+16])[0][:, 48:50].argmax(1)
-                        for i in range(0, len(texts), 16)])
+    fit_logits = torch.cat([model(texts[i:i+16])[0][:, 48:50]
+                            for i in range(0, len(texts), 16)])
+    fitted = fit_logits.argmax(1)
     logits, trace = model(prompts)
     renamed = []
     for text in prompts:
@@ -41,8 +42,14 @@ def evaluate(model, texts, targets, prompts, answers, families):
                 or np.ptp(fitted.numpy().reshape(-1, 8), axis=1).any()):
             raise AssertionError("Tied inputs distinguished members of a matched pair")
     mixed = int(np.count_nonzero(np.ptp(pred[families], axis=1)))
-    return (pred == answers).astype(int), dict(fit_correct=int((fitted == targets - 48).sum()),
-                                               yes=int(pred.sum()), mixed=mixed)
+    counts = dict(fit_correct=int((fitted == targets - 48).sum()), yes=int(pred.sum()), mixed=mixed)
+    if model.match_gain is not None:
+        ce = torch.nn.functional.cross_entropy(fit_logits, targets - 48).item()
+        margin = (logits[:, 49] - logits[:, 48]).numpy()
+        if not np.isfinite(ce) or not np.isfinite(margin).all():
+            raise AssertionError("Nonfinite fitting loss or omitted margin")
+        counts.update(fit_ce=ce, median_abs_margin=float(np.median(abs(margin))))
+    return (pred == answers).astype(int), counts
 
 
 def comparison(baseline, first_seed):

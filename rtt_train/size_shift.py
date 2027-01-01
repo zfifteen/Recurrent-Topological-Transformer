@@ -45,14 +45,18 @@ def comparison(group, fit, check, metrics):
         active, disabled = margins(on, prompts), margins(off, prompts)
         if not all(np.isfinite(v).all() for v in (delta, active, disabled)):
             raise AssertionError("Nonfinite margin")
-        shifted = disabled + [offsets[int(t[:2])] for t in prompts]
+        shift = np.array([offsets[int(t[:2])] for t in prompts])
+        shifted = disabled + shift
         common = float(delta.mean())
         hits = np.stack([(v > 0) == metrics.y for v in (active, disabled, shifted, disabled + common)]).astype(int)
         reference = group["direct"]["scores"]["true"]["correct_bits"][i]
         for row, bits in zip(hits[:2], (reference, group["disabled_bits"][i]), strict=True):
             if "".join(map(str, row)) != bits:
                 raise AssertionError("Checkpoint answers changed")
+        direction = (active > 0).astype(int) - (disabled > 0).astype(int)
         runs.append(dict(seed=seed, offsets=offsets, **changes(*hits[:3]),
+                         median_abs_disabled=float(np.median(abs(disabled))),
+                         toward_offset=int((direction * shift > 0).sum()),
                          common=dict(offset=common, **changes(hits[0], hits[1], hits[3]))))
         outcomes.append(hits)
     active, disabled, by_size, common = np.stack(outcomes, axis=1)

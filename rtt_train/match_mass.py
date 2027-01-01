@@ -12,6 +12,7 @@ from reporting import ENERGY
 from rtt import Config, initial_parameters
 from rtt_train import Decoder
 from rtt_train.__main__ import verify
+from rtt_train.fit_loss import LIMIT
 from rtt_train.identity import evaluate, size_only
 from rtt_train.paired import grouped, transfer
 from rtt_train.validation import train
@@ -70,6 +71,7 @@ def comparison(first_seed):
                 correct, counts = evaluate(model, texts, y[~held], prompts, metrics.y, families)
                 pred = np.where(correct, metrics.y, 1 - metrics.y)
                 counts["size_only"] = size_only(prompts, pred)
+                counts["below_limit"] = counts["fit_ce"] < LIMIT
                 record[name][arm] = counts
                 hits[name][arm].append(correct)
                 if arm == "true":
