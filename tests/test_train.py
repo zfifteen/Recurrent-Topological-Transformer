@@ -27,6 +27,7 @@ from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.identity import evaluate as evaluate_identity
 from rtt_train.identity_routes import audit as audit_identity
 from rtt_train.match_mass import ablate
+from rtt_train.size_shift import changes
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
@@ -198,6 +199,15 @@ class DecoderTests(unittest.TestCase):
                                    float((mass[0, [4, 6, 7]].sum() + mass[1, 4]) / 4))
         self.assertEqual(stats["mean_query_change"][0], 0)
         self.assertGreater(stats["mean_query_change"][1], 0)
+
+    def test_margin_shift_counts_spurious_and_missed_changes_separately(self):
+        active = np.array([1, 0, 1, 0, 1, 0])
+        disabled = np.array([0, 1, 0, 1, 1, 0])
+        shifted = np.array([1, 0, 1, 1, 0, 0])
+        expected = dict(reproduced=3, missed=1, introduced=1, shifted_bits="101100")
+        self.assertEqual(changes(active, disabled, shifted), expected)
+        expected["shifted_bits"] = "010011"
+        self.assertEqual(changes(1 - active, 1 - disabled, 1 - shifted), expected)
 
     def test_odd_cycle_requires_both_bytes_of_every_visible_conflict(self):
         text = "03ABBCCA?"
