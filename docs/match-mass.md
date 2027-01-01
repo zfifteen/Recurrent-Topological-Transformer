@@ -195,7 +195,8 @@ of 64 recovered the offsets within 1e-12 and every answer exactly.
 
 **Ranking is on hold.** The [fitting check](fit-loss.md) now requires
 at least six of ten true-label fits in each group below 0.68 nats on
-the 1,072 fitting rows before a new ranking comparison. A constant shift shared by a matched pair leaves the order
+the 1,072 fitting rows before a new ranking comparison. A constant shift
+shared by a matched pair leaves the order
 of its two answer margins unchanged. Check whether the feasible graph gets
 a higher yes-minus-no margin than its infeasible partner. Compare all 16
 cross-view combinations per pair, count ties as half and keep all views

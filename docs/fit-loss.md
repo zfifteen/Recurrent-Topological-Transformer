@@ -81,12 +81,11 @@ a meter. Score only the 64 fitting prompts for each fit.
 
 A separate check of the 20 original direct-message checkpoints from
 0a4a3c8 used batches of 64, the binary logistic loss from signed margins
-and accurately summed offsets grouped by prompt length. It found 1,059
+and offsets grouped by prompt length using Python’s `math.fsum`. It found 1,059
 of 1,059 flips in the first group and 410 of 410 in the second toward
 the sign of the offset for that seed and meeting count. Median absolute
 offsets across the 20 seed and size combinations in each group were
-0.000439 and 0.000267. With the message
-disabled, per-seed median absolute margins ranged from 0.000144 to
+0.000439 and 0.000267. With the message disabled, per-seed median absolute margins ranged from 0.000144 to
 0.004466 and from 0.000110 to 0.001812. Fitting loss on true labels
 ranged from 0.6931355 to 0.6931480 and from 0.6931313 to 0.6931479.
 
@@ -96,7 +95,7 @@ shift to each margin. That [earlier check](match-mass.md#two-numbers-per-checkpo
 missed 57 and introduced 96. Small margins show proximity to the decision
 boundary. Their magnitude alone cannot establish numerical noise.
 
-## None of the 80 full fits finished below 0.68
+## None of the 80 dense fits finished below 0.68
 
 On all 1,072 fitting inputs the mean binary loss after 134 updates
 finished within 0.000098 nats of $\ln 2$ in every fit. This includes
@@ -221,8 +220,8 @@ stored 17,280 parameters, with 4,248 available to the binary loss.
 | Initial Metal check | 0 | 1.93 | 331 |
 | Four precision conditions | 0 | 2.86 | 351 |
 
-Peak RSS is the maximum reported by macOS `/usr/bin/time -l`, not
-the sum across processes. The 42 fits consumed 1,677.52 CPU seconds.
+Peak RSS is the largest per-process value reported by macOS
+`/usr/bin/time -l`. The 42 fits consumed 1,677.52 CPU seconds.
 Each 600-step fit used 998,400 real input bytes, 38,400 padding slots
 and 49,996,800 earlier links. Each 134-update fit used 56,160 bytes
 and 2,833,920 earlier links. There was no schedule or size search.
@@ -292,7 +291,7 @@ batch = [r for r,h in zip(rows,held) if not h][:64]
 y = targets[~held].numpy()[:64] - 48
 report = json.loads(Path("examples/fit-loss.json").read_bytes())
 original = Path("runs/fit-loss").resolve()
-Path("runs/recheck/runs/fit-loss").mkdir(parents=True)
+Path("runs/recheck/runs/fit-loss").mkdir(parents=True, exist_ok=True)
 os.chdir("runs/recheck")
 for expected in (report["first"]["runs"][0], report["first_seed47"]):
     seed = expected["seed"]

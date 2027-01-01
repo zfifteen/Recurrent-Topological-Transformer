@@ -1,5 +1,43 @@
 # Research log
 
+## 2027-01-01
+
+### True and shuffled labels each produced seven perfect fits
+
+For #1 and #17 we [tested the reported fitting advantage](docs/fit-loss.md)
+on two disjoint batches of 64 scheduling prompts. After 600 updates,
+true labels led by 3.906 percentage points on seeds 37 through 46
+and trailed by 2.656 on 47 through 56. Paired 95% intervals were
+-23.872 to +31.684 and -19.277 to +13.965. Both cited seeds favored
+true labels on the first batch. Both used the same three pair swaps.
+The shuffle keeps the four views of each graph together. Across 20
+seeds the advantage did not repeat, so we declined the larger size sweep.
+
+On 1,072 fitting prompts all 80 dense fits finished within 0.000098
+nats of even odds at 134 updates. None cleared 0.68. We deferred
+ranking and kept the test split locked. On the two small batches,
+13 of the 34 fits that crossed 0.68 ended above it. Next compare a
+decreasing rate after step 300 with the constant rate, keeping both
+target sets and the same 600 updates. No new validation or routing claim.
+
+We started at e707e57 in a clean detached worktree. Apple M1 Max,
+32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5,
+PyTorch 2.10.0. [Reproduce](docs/fit-loss.md#reproduce) with
+`python scheduling.py --joint --seed 17 --views 4`, then
+`python -m rtt_train.fit_loss` (77c37bf), `python -m rtt_train.match_mass`
+and `python -m rtt_train.size_shift` (9b72bf6). All previous dense
+fields and 40 saved weight sets matched. A separate repeat of the
+two cited seeds matched the Mac exactly. Their differences from the
+Linux issue remain unexplained. Metal matched 139,776 query masks
+but changed 13 of 1,344 answers. All changes came from seeds 39
+and 55. We retained CPU float64 results. Energy was unmeasured.
+
+All 117 tests passed at 4648a79. Both manifests and the objective,
+identity, tiny, power, triangle and routing comparison reports matched
+byte for byte. The three traces differed only in Python version.
+Linux CI now checks both dense reports. On #10, the grouped training
+reproduction E1c remains assigned, with no examiner PR awaiting review.
+
 ## 2026-12-31
 
 ### Two constants reproduced 96% of the answer changes
