@@ -151,6 +151,12 @@ approximate the change to that margin, not the answer from scratch.
 | 37 to 46 | 39.852 | +38.006 | +17.369 to +60.632 | 1,037 | 22 | 28 |
 | 47 to 56 | 14.241 | +10.027 | +0.627 to +26.635 | 375 | 35 | 68 |
 
+The [loss and margin check](fit-loss.md) found that all 1,469 flips
+followed the sign of the corresponding size offset. Median absolute
+offsets were 0.000439 and 0.000267. Median absolute disabled margins
+per seed ranged from 0.000110 to 0.004466. The 20 true direct fits
+ended within 0.000016 nats of uniform binary loss.
+
 The shifts removed 95.4% and 70.4% of the jointly balanced disagreement,
 meeting the exploratory prediction in both groups. Active minus shifted
 accuracy was +0.100 points (-0.804 to +1.116) and -0.664 (-2.269 to +0.635).

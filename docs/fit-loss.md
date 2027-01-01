@@ -181,3 +181,187 @@ to the reference and between adjacent conditions. Record indices and
 signed margins for disagreements, preserve all errors and require exact
 supports. Budget two minutes, no training or selection. This diagnostic
 cannot attribute a change to an individual kernel.
+
+### Two near-uniform fits account for all 13 Metal changes
+
+Seed 39 on the first batch changed 12 decisions. Seed 55 on the second
+changed one. Both ended above 0.693147 nats. Every affected CPU float64
+margin had absolute value below $5.13\times10^{-8}$. The largest logit
+error across all fits occurred at seed 50, which changed no answers.
+
+| Inference on the 21 true fits | Different from CPU float64 | Different from previous row | Max absolute logit error vs CPU float64 |
+| --- | ---: | ---: | ---: |
+| CPU float64 | 0 | n/a | 0 |
+| CPU float64 after rounding weights to float32 | 5 | 5 | 0.00000248 |
+| CPU float32 | 10 | 9 | 0.00009713 |
+| MPS float32 | 13 | 13 | 0.00009713 |
+
+All supports agreed. The [precision report](../examples/fit-precision.json)
+gives zero-based input positions and margins in table order for every
+disagreement. Each difference column compares the same prompts. Some
+answers switch back. For example, positions 5 and 10 on seed 39
+switch under CPU float32 and return to the reference choice on Metal. The
+CPU float64 and CPU float32 totals were identical at 1,019 correct,
+despite ten changed decisions. Matching counts or bounding logit error
+alone would miss the failure. Keep CPU float64 for all conclusions.
+
+## Work, limits and next comparison
+
+We started from e707e57 in a clean detached worktree. Apple M1 Max,
+32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5,
+PyTorch 2.10.0. Single-thread CPU processes overlapped. Each decoder
+stored 17,280 parameters, with 4,248 available to the binary loss.
+
+| Command or check | Fits | Wall seconds | Peak RSS, MiB |
+| --- | ---: | ---: | ---: |
+| Dense endpoints, 134 updates | 80 | 340.83 | 676 |
+| Size shifts at fixed weights | 0 | 28.67 | 527 |
+| Two batches and extra pair of fits, four workers | 42 | 456.20 | 441 |
+| Repeat the two cited seeds, one worker | 4 | 100.29 | 452 |
+| Initial Metal check | 0 | 1.93 | 331 |
+| Four precision conditions | 0 | 2.86 | 351 |
+
+Peak RSS is the maximum reported by macOS `/usr/bin/time -l`, not
+the sum across processes. The 42 fits consumed 1,677.52 CPU seconds.
+Each 600-step fit used 998,400 real input bytes, 38,400 padding slots
+and 49,996,800 earlier links. Each 134-update fit used 56,160 bytes
+and 2,833,920 earlier links. There was no schedule or size search.
+Energy and joules per correct answer were unmeasured because
+`powermetrics` required superuser access.
+
+Removing the added diagnostics from both dense reports reproduced
+every previous byte. All 40 true weight sets matched the original
+tensors. At [f286ceb](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/f286ceb0bffcae8433ec78748b0eff4666c7a98d)
+the separate 64-row repeats matched both Mac label arms at every
+recorded step and both saved true weight sets exactly. The discrepancies
+with #17 remain unexplained. The issue gives no per-step weight records
+for a direct host comparison. We did not retest the reported longer
+full-set training or higher rates. The measured result applies to these
+two schedules. No new validation or test scoring.
+
+**Next.** Thirteen of the 34 small fits that crossed 0.68 ended above
+it. Test whether linearly decreasing the learning rate in the final 300
+steps preserves fitting better than the constant rate at 600. Use the
+same batches, seeds, updates and target controls. Count regressions as
+well as gains. Improvement on both target sets would show better
+optimization. A label advantage still needs a separate paired result.
+
+## Reproduce
+
+Start from the [CPU training environment](tiny-training.md#reproduce).
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/525fcacd64d1214044f3b9ef08209f50cb6e59d9)
+preceded the [64-row fits](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/77c37bf3322e4e42e5d6e5cc1a5df10ff93d4859)
+and the [134-update measurements](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/9b72bf6120a2479e283c5e2864c8cf546ead93d0).
+Generate and check the pinned joint data. The model commands read the
+training file alone.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python scheduling.py --joint --seed 17 --views 4
+cmp examples/joint-manifest.json runs/joint/manifest.json
+python -m rtt_train.match_mass > runs/match_mass.json
+python -m rtt_train.size_shift > runs/size_shift.json
+python -m rtt_train.check_match_mass
+python -m rtt_train.fit_loss > runs/fit-loss.json
+```
+
+For exact Mac comparisons run the following commands. Linux CI checks
+the first two reports with the diagnostic tolerances above. The 600-step
+fits are separate and have no cross-host tolerance.
+
+```sh
+cmp examples/match-mass.json runs/match_mass.json
+cmp examples/size-shift.json runs/size_shift.json
+cmp examples/fit-loss.json runs/fit-loss.json
+```
+
+### Repeat the cited seeds in a separate output directory
+
+```sh
+python - <<'PY'
+import json
+import os
+from pathlib import Path
+import torch
+from power import joint_rows
+from rtt_train.fit_loss import run
+from rtt_train.paired import grouped
+
+rows, targets, held = grouped(joint_rows("train"))
+batch = [r for r,h in zip(rows,held) if not h][:64]
+y = targets[~held].numpy()[:64] - 48
+report = json.loads(Path("examples/fit-loss.json").read_bytes())
+original = Path("runs/fit-loss").resolve()
+Path("runs/recheck/runs/fit-loss").mkdir(parents=True)
+os.chdir("runs/recheck")
+for expected in (report["first"]["runs"][0], report["first_seed47"]):
+    seed = expected["seed"]
+    record = run("first", seed, batch, y)
+    assert json.loads(json.dumps(record)) == expected
+    a, b = (torch.load(p / f"first-{seed}.pt", weights_only=True)
+            for p in (original, Path("runs/fit-loss")))
+    assert a.keys() == b.keys() and all(torch.equal(a[k], b[k]) for k in a)
+    print(seed, "both records and true weights exact")
+PY
+```
+
+### Reproduce the precision comparison on Apple silicon
+
+The original Metal check compared all 256 logits to CPU float64.
+The follow-up below records the two logits used for each decision.
+The remaining head columns stay zero with this binary objective.
+
+```sh
+python - <<'PY' > runs/fit-precision.json
+from pathlib import Path
+import json
+import torch
+from power import joint_rows
+from rtt import Config, initial_parameters
+from rtt_train import Decoder
+from rtt_train.paired import grouped
+
+torch.set_num_threads(1)
+rows, _, held = grouped(joint_rows("train"))
+fit = [r for r, h in zip(rows, held) if not h]
+data = json.loads(Path("runs/fit-loss.json").read_bytes())
+checks = [("first", 0, data["first"]["runs"] + [data["first_seed47"]]),
+          ("second", 64, data["second"]["runs"])]
+masks = answers = 0
+records = []
+with torch.no_grad():
+    for batch, start, runs in checks:
+        texts = [r["text"] for r in fit[start:start+64]]
+        y = torch.tensor([r["label"] for r in fit[start:start+64]])
+        for row in runs:
+            seed = row["seed"]
+            cfg = Config(k=0, seed=seed)
+            model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=1)
+            model.load_state_dict(torch.load(f"runs/fit-loss/{batch}-{seed}.pt", weights_only=True))
+            cpu, ref = model(texts)
+            final = row["true"]["measurements"]["600"]
+            assert int((cpu[:, 48:50].argmax(1) == y).sum()) == final["correct"]
+            assert torch.nn.functional.cross_entropy(cpu[:, 48:50], y).item() == final["fit_ce"]
+            scores = [cpu[:, 48:50]]
+            model.float().double()
+            for device, dtype in (("cpu", torch.float64), ("cpu", torch.float32), ("mps", torch.float32)):
+                output, trace = model.to(device, dtype=dtype)(texts)
+                scores.append(output[:, 48:50].cpu().double())
+                for a, b in zip(ref, trace, strict=True):
+                    assert torch.equal(a["support"], b["support"].cpu())
+            masks += 4 * sum(map(len, texts))
+            answers += len(texts)
+            logits = torch.stack(scores)
+            assert logits.isfinite().all()
+            pred = logits.argmax(2)
+            margin = logits[:, :, 1] - logits[:, :, 0]
+            ids = (pred != pred[0]).any(0).nonzero().flatten()
+            records.append(dict(batch=batch, seed=seed, fit_ce=final["fit_ce"],
+                correct=(pred == y).sum(1).tolist(), changed=(pred[1:] != pred[0]).sum(1).tolist(),
+                adjacent=(pred[1:] != pred[:-1]).sum(1).tolist(),
+                max_error=(logits[1:] - logits[0]).abs().amax((1, 2)).tolist(),
+                margins={int(i): margin[:, i].tolist() for i in ids}))
+print(json.dumps(dict(masks=masks, answers=answers, records=records), indent=2))
+PY
+cmp examples/fit-precision.json runs/fit-precision.json
+```
