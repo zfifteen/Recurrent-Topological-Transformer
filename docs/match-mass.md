@@ -109,3 +109,31 @@ change from pass two onward.
 | 47 to 56 | Mass | 0.14839 | 0.15601 | 0.16971 | 0.17128 |
 | 37 to 46 | Change | 0 | 0.01089 | 0.02945 | 0.05404 |
 | 47 to 56 | Change | 0 | 0.00517 | 0.01905 | 0.04067 |
+
+## Do different graphs need different changes to the logits?
+
+### Follow-up plan after seeing the flips (#1)
+
+The first group changed 1,059 answers and the second changed 410 at fixed
+weights. Test how much of this behavior a shared shift in the answer margin
+reproduces. For every true direct checkpoint, subtract the disabled margin
+from the active margin (yes logit minus no logit). Average that difference
+separately for 11 and 12 meetings on the 1,072 **fitting** inputs, without
+using targets. Add the two resulting constants to the disabled margins of
+the 264 omitted inputs according to meeting count. Use the same strict
+positive threshold for yes. Require exact active and disabled correctness
+bits on all omitted inputs before interpreting the result.
+
+Predict that the shift removes at least half of the original jointly
+balanced disagreement with the active decoder in each group. Require a
+positive lower crossed 95% bound on the absolute improvement in agreement,
+using the same seed and whole-pair intervals. Count reproduced flips,
+missed flips and newly introduced disagreements relative to the active
+answer. Also report active minus shifted accuracy. A good approximation
+would explain answer changes without identifying the source of the shift.
+A poor one leaves graph structure and presentation effects mixed.
+
+One deterministic diagnostic at fixed weights, no tuning, separate seed
+groups, identical omitted families, no validation or test. Budget five CPU
+minutes and 4 GiB, one float64 thread. Computing both margins on the fit
+rows is extra work. This comparison makes no inference cost claim.
