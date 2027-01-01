@@ -36,3 +36,17 @@ scoring. Budget ten CPU minutes, one float64 thread, 4 GiB. Energy unmeasured.
    both batches after both reorderings supports presentation dependence.
    Report true and shuffled separately, averaging controls within seed.
    These are new descriptions of the very same training graphs.
+
+## Follow-up after the first measurements
+
+Reordering brought performance close to chance. Mean initial separation
+correlated with accuracy on the first batch (0.712) and weakly on the
+second (0.071). Check whether a seed's *own* initial separation predicts
+which three shuffles it will fit best versus worst. Compare the predicted
+groups at 150, 300 and 600 steps, retaining the five-point and positive
+lower bound rule at 600 on both batches. Check the 600-step gap against
+the average gap from using each of the 19 other seeds' rankings instead.
+Also describe how often the highest and lowest mean-accuracy columns
+ever cross 0.68 nats, finish below it, reach 64 hits, and transfer to
+changed presentations. Extremes selected on final accuracy are descriptive.
+Use the existing grid only, within the same budget.
