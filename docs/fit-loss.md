@@ -76,3 +76,20 @@ per process. Check saved true-label endpoints on MPS float32 separately
 against CPU float64, exact masks and binary predictions, maximum logit
 error 1e-4. Allow five minutes for this check. Energy unmeasured without
 a meter. Score only the 64 fitting prompts for each fit.
+
+## Every change followed the direction of the size offset
+
+A separate check of the 20 original direct-message checkpoints from
+0a4a3c8 used batches of 64, the binary logistic loss from signed margins
+and accurately summed offsets grouped by prompt length. It found 1,059
+of 1,059 flips in the first group and 410 of 410 in the second toward
+the sign of that group's per-seed, per-size offset. With the message
+disabled, per-seed median absolute margins ranged from 0.000144 to
+0.004466 and from 0.000110 to 0.001812. Fitting loss on true labels
+ranged from 0.6931355 to 0.6931480 and from 0.6931313 to 0.6931479.
+
+The offset predicted the direction of all changes conditional on a flip.
+Predicting **which prompts** flip requires comparing the size of the
+shift to each margin. That [earlier check](match-mass.md#two-numbers-per-checkpoint-reproduced-1412-of-1469-flips)
+missed 57 and introduced 96. Small margins show proximity to the decision
+boundary. Their magnitude alone cannot establish numerical noise.

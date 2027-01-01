@@ -187,7 +187,9 @@ and -0.515 (-2.341 to +1.300). The [combined report](../examples/size-shift.json
 reproduced every original two-shift value. A separate check with batches
 of 64 recovered the offsets within 1e-12 and every answer exactly.
 
-**Next test.** A constant shift shared by a matched pair leaves the order
+**Ranking is on hold.** The [fitting check](fit-loss.md) now requires
+at least six of ten true-label fits in each group below 0.68 nats on
+the 1,072 fitting rows before a new ranking comparison. A constant shift shared by a matched pair leaves the order
 of its two answer margins unchanged. Check whether the feasible graph gets
 a higher yes-minus-no margin than its infeasible partner. Compare all 16
 cross-view combinations per pair, count ties as half and keep all views
@@ -227,7 +229,11 @@ The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/
 preceded the [CPU run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/0a4a3c88c9847411f3aa5a789cf7c2a1fe4a5bc2).
 The [repeat](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/a5f7e182ec1963490e25bfbe1d3ae80d72ec24a4)
 used a separate checkout of the same run commit. Compare with the saved
-report on the current branch.
+report on the current branch. The current command also records fitting
+loss and margin diagnostics for [#17](fit-loss.md). For the original
+report bytes use the matching historical code and examples at e707e57.
+The byte comparisons below are for the Mac. For the Linux diagnostic
+tolerances see [the fitting check](fit-loss.md#reproduce).
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

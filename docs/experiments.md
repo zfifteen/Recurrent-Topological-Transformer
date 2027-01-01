@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Run record](run-template.md) · [Roadmap](roadmap.md)
 
-The current code runs the structural checks in Stage 0 and generates the [Stage 2 scheduling data](scheduling.md). The [readout pilot](routing-pilot.md) compares routes on validation examples with a frozen RTT block. The [trainable block check](tiny-training.md) uses training rows exclusively. The [trained validation comparison](trained-routing.md) overrides routes at fixed learned weights. The [six-key comparison](conflict-links.md) checks whether seeing more conflicts improves learning on omitted training pairs. The [dense message experiment](match-mass.md) tests whether attention on earlier identical letters helps and how much of the change in answers a fixed margin shift reproduces. The eight-cell training study remains open. Record decisions before evaluating on the held-out set.
+The current code runs the structural checks in Stage 0 and generates the [Stage 2 scheduling data](scheduling.md). The [readout pilot](routing-pilot.md) compares routes on validation examples with a frozen RTT block. The [trainable block check](tiny-training.md) uses training rows exclusively. The [trained validation comparison](trained-routing.md) overrides routes at fixed learned weights. The [six-key comparison](conflict-links.md) checks whether seeing more conflicts improves learning on omitted training pairs. The [dense message experiment](match-mass.md) tests whether attention on earlier identical letters helps and how much of the change in answers a fixed margin shift reproduces. The [fitting check](fit-loss.md) measures whether each binary model reduced loss on its own targets before interpreting transfer. The eight-cell training study remains open. Record decisions before evaluating on the held-out set.
 
 ## Stage 0. Verify the instrument
 
@@ -81,6 +81,17 @@ Compare fixed depth, confidence-only stopping and topology-assisted stopping at 
 Use at least ten paired initialization seeds for the first trained comparison. With five nonzero seed differences even unanimous signs give a minimum exact two-sided sign-flip probability of 2/32. Ten seeds improve resolution but do not guarantee power. Before training, simulate power using the planned metric and pair counts, accounting for unequal stratum weights. Report the minimum detectable effect at 80% power and a two-sided 5% level. Expand the design or label the result exploratory if the target effect is smaller. Choose a primary outcome, test set size and smallest practically useful gain before training. Report every seed, paired differences and uncertainty intervals. Keep all views of each family and both families of each sampled pair together. Report a crossed seed and pair interval as well as separate intervals. Recompute balanced scores inside each replicate and report missing strata. Separate uncertainty across inputs from uncertainty across training runs.
 
 A promising accuracy gain with worse cost may still be useful, but label the tradeoff. If only recurrence helps, credit recurrence. If only the local product helps, report a local interaction effect. If no tested intervention separates topology from other factors, leave the causal question open.
+
+### Check learning on the fitting rows (#1, #17)
+
+For new binary fits, report mean cross-entropy in nats on each model's
+own fitting targets at the final update. A uniform prediction gives
+$\ln 2$ nats. For the dense direct message require loss below 0.68 on
+1,072 fitting prompts for at least six of ten true-label fits in each
+seed group before new omitted-pair scoring. Preserve all seeds, including
+those above the threshold, and report the shuffled control. This
+exploratory screen measures optimization. The separate requirements on
+jointly balanced accuracy and uncertainty still apply.
 
 ### First trained routing comparison and power plan (#1)
 
