@@ -57,3 +57,10 @@ one batch of 264 including selection of the answer, once for warmup then
 four repetitions in alternating order. Report medians and ranges over
 seed means. Energy stays unmeasured without a meter. A failed learning
 criterion keeps trained expansion and new validation on hold.
+
+### Same-host check
+
+Before reading the first report, reserve one additional 20 CPU minutes and
+4 GiB to repeat the identical 80 fits from 0a4a3c8 in a separate worktree.
+Require the report bytes and all 40 saved state dictionaries to match.
+This checks repeatability on one machine and adds no independent observations.
