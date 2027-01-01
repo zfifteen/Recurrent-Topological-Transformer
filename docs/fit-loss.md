@@ -123,3 +123,61 @@ describe decisions at this budget. Neither group met the optimization
 prerequisite. We deferred the new ranking test and kept every seed.
 This experiment measures endpoints. It leaves the optimization history
 between initialization and the final step unresolved.
+
+## Both target sets produced seven perfect fits
+
+On the first 64 inputs, seed 37 fit 64 true answers versus 32 shuffled.
+The extra check of seed 47 on those inputs gave 52 versus 34. The
+counts in #17 were 64 versus 48 and 57 versus 34 on Linux. Both examples
+favor the true targets, but they share **the same permutation**. Three
+of eight pairs switch in both. All four views of each family still
+agree. The per-seed [CPU report](../examples/fit-loss.json) preserves
+the switches and all measurements.
+
+| Fitting rows | Seeds | True % | Shuffled % | Difference in points | Paired 95% |
+| --- | --- | ---: | ---: | ---: | ---: |
+| First 64 | 37 to 46 | 69.219 | 65.312 | +3.906 | -23.872 to +31.684 |
+| Next 64 | 47 to 56 | 81.875 | 84.531 | -2.656 | -19.277 to +13.965 |
+
+Both differences miss five points and both intervals include zero.
+The first batch also missed the optimization criterion. Across the 20
+paired seeds, seven fits in each arm got all 64 answers right. The
+extra reproduction of seed 47 on the first batch is outside both groups.
+The second batch changes families, initial weights and pair swaps together.
+These fitting results leave generalization and routing gains unresolved.
+
+| Rows | Labels | First crossed by 600 | Median first step among crossings | Below at 600 | Correct at 150 / 300 / 600 out of 640 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| First 64 | True | 6/10 | 142.5 | 4/10 | 371 / 392 / 443 |
+| First 64 | Shuffled | 10/10 | 166.5 | 3/10 | 337 / 415 / 418 |
+| Next 64 | True | 8/10 | 196 | 7/10 | 369 / 474 / 524 |
+| Next 64 | Shuffled | 10/10 | 118.5 | 7/10 | 415 / 470 / 541 |
+
+A first crossing overstated sustained fitting. All 20 shuffled fits
+crossed at least once, but ten finished above the bound. For true
+labels, 14 crossed and 11 finished below. On these data, stopping at
+the first crossing would preferentially hide shuffled-label regressions.
+We declined a size sweep based on the two favorable examples.
+
+### Follow-up plan after the device check failed (#17)
+
+MPS float32 matched all 139,776 real query masks but changed **13 of
+1,344 answers** relative to CPU float64 at the 21 true endpoints. Its
+largest absolute logit difference was 0.00009713, below 0.0001. This
+fails the separate exact answer requirement. Keep CPU float64 as the
+reference. Do not change the decision threshold or declare equivalence.
+
+Repeat the first batch at seeds 37 and 47 on this Mac. Require exact
+agreement on both arms' complete records and the true state dictionaries.
+Use the same code, rows and schedule, four fits, budget ten CPU minutes.
+These repeats add no independent observations.
+
+At all 21 original checkpoints compare the two answers' logits on CPU
+float64, CPU float64 with weights rounded through float32, CPU float32
+and MPS float32. Do the same 64-prompt forward passes with identical
+input order. Predict that all Metal changes relative to the reference
+are in fits ending above the 0.68 bound. Count changed decisions relative
+to the reference and between adjacent conditions. Record indices and
+signed margins for disagreements, preserve all errors and require exact
+supports. Budget two minutes, no training or selection. This diagnostic
+cannot attribute a change to an individual kernel.
