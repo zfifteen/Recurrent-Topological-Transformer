@@ -26,6 +26,7 @@ from rtt_train.check_paired import compare as compare_paired, reconstruct
 from rtt_train.check_tiny import compare as compare_tiny
 from rtt_train.identity import evaluate as evaluate_identity
 from rtt_train.identity_routes import audit as audit_identity
+from rtt_train.match_mass import ablate
 from rtt_train.validation import train
 from rtt_train.paired import grouped
 from probe import permuted_labels
@@ -172,6 +173,31 @@ class DecoderTests(unittest.TestCase):
                 Decoder(Config(k=k), initial_parameters(cfg), **options)
             with self.assertRaises(ValueError):
                 run(texts[1], Config(k=k), **options)
+
+    @torch.no_grad()
+    def test_disabling_match_mass_keeps_weights_and_reads_real_question_marks(self):
+        cfg = Config(k=0, seed=37)
+        model = Decoder(cfg, initial_parameters(cfg), meeting_bias=1, match_gain=1)
+        model.head.copy_(model.embedding.T)
+        control = Decoder(cfg, initial_parameters(cfg), meeting_bias=1)
+        control.load_state_dict(model.state_dict())
+        texts = ["03ABBCCA?", "04ABBC?"]
+        y = np.array([0, 1])
+        logits, steps = model(texts)
+        off, baseline = control(texts)
+        hits = (logits[:, 48:50].argmax(1).numpy() == y).astype(int)
+        disabled, stats = ablate(model, texts, y, hits)
+        np.testing.assert_array_equal(disabled, off[:, 48:50].argmax(1).numpy() == y)
+        self.assertEqual(stats["corrected"] - stats["lost"], (hits - disabled).sum())
+        for i, (a, b) in enumerate(zip(steps, baseline, strict=True)):
+            delta = a["states"] - b["states"]
+            self.assertAlmostEqual(stats["mean_query_change"][i],
+                                   float((delta[0, 8].norm() + delta[1, 6].norm()) / 2))
+            mass = a["match_mass"]
+            self.assertAlmostEqual(stats["mean_match_mass"][i],
+                                   float((mass[0, [4, 6, 7]].sum() + mass[1, 4]) / 4))
+        self.assertEqual(stats["mean_query_change"][0], 0)
+        self.assertGreater(stats["mean_query_change"][1], 0)
 
     def test_odd_cycle_requires_both_bytes_of_every_visible_conflict(self):
         text = "03ABBCCA?"
