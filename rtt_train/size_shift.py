@@ -1,4 +1,4 @@
-"""How many same-name message flips does a size-specific logit shift explain?"""
+"""How many same-name message flips does a constant logit shift explain?"""
 import json
 from pathlib import Path
 
@@ -18,13 +18,21 @@ def margins(model, texts):
     return (logits[:, 49] - logits[:, 48]).numpy()
 
 
+def changes(active, disabled, shifted):
+    """Partition binary answer changes using correctness on the same rows."""
+    changed = active != disabled
+    matched = active == shifted
+    return dict(reproduced=int((changed & matched).sum()), missed=int((changed & ~matched).sum()),
+                introduced=int((~changed & ~matched).sum()), shifted_bits="".join(map(str, shifted)))
+
+
 @torch.no_grad()
 def comparison(group, fit, check, metrics):
     texts = [r["text"] for r in fit]
     prompts = [r["text"] for r in check]
     sizes = np.array([int(t[:2]) for t in texts])
     batches = [texts[j:j+16] for j in range(0, len(texts), 16)]
-    runs, agreement, accuracy, original = [], [], [], []
+    runs, outcomes = [], []
     for i, run in enumerate(group["runs"]):
         seed = run["seed"]
         cfg = Config(k=0, seed=seed)
@@ -38,22 +46,27 @@ def comparison(group, fit, check, metrics):
         if not all(np.isfinite(v).all() for v in (delta, active, disabled)):
             raise AssertionError("Nonfinite margin")
         shifted = disabled + [offsets[int(t[:2])] for t in prompts]
-        same = (active > 0) == (disabled > 0)
-        matched = (active > 0) == (shifted > 0)
-        true, base, approx = [(v > 0) == metrics.y for v in (active, disabled, shifted)]
+        common = float(delta.mean())
+        hits = np.stack([(v > 0) == metrics.y for v in (active, disabled, shifted, disabled + common)]).astype(int)
         reference = group["direct"]["scores"]["true"]["correct_bits"][i]
-        for hits, bits in ((true, reference), (base, group["disabled_bits"][i])):
-            if "".join(map(str, hits.astype(int))) != bits:
+        for row, bits in zip(hits[:2], (reference, group["disabled_bits"][i]), strict=True):
+            if "".join(map(str, row)) != bits:
                 raise AssertionError("Checkpoint answers changed")
-        runs.append(dict(seed=seed, offsets=offsets, reproduced=int((~same & matched).sum()),
-                         missed=int((~same & ~matched).sum()), introduced=int((same & ~matched).sum()),
-                         shifted_bits="".join(map(str, approx.astype(int)))))
-        original.append(~same)
-        agreement.append(matched.astype(int) - same)
-        accuracy.append(true.astype(int) - approx)
-    return dict(runs=runs, original_disagreement_pct=metrics.score(original)["joint_balanced_pct"],
-                agreement_gain=intervals(*pair_deltas(np.stack(agreement), check, metrics)),
-                active_minus_shifted=intervals(*pair_deltas(np.stack(accuracy), check, metrics)))
+        runs.append(dict(seed=seed, offsets=offsets, **changes(*hits[:3]),
+                         common=dict(offset=common, **changes(hits[0], hits[1], hits[3]))))
+        outcomes.append(hits)
+    active, disabled, by_size, common = np.stack(outcomes, axis=1)
+    original = (active == disabled).astype(int)
+    two = (active == by_size).astype(int)
+    one = (active == common).astype(int)
+
+    def paired(delta):
+        return intervals(*pair_deltas(delta, check, metrics))
+
+    return dict(runs=runs, original_disagreement_pct=metrics.score(1 - original)["joint_balanced_pct"],
+                agreement_gain=paired(two - original), active_minus_shifted=paired(active - by_size),
+                common_agreement_gain=paired(one - original), active_minus_common=paired(active - common),
+                two_minus_one_agreement=paired(two - one))
 
 
 if __name__ == "__main__":
