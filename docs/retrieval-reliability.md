@@ -2,6 +2,43 @@
 
 This step could change belief in the central claim only by making the task reliable enough to test routing.
 
+## Result
+
+**Neither recipe made retrieval reliable enough to test routing.** Longer
+mixed training passed two of three development seeds. Cumulative training
+passed one. No recipe was frozen. The confirmation panel was not drawn,
+seeds 301 to 310 were unused and no routing arm ran. The failed original
+gate stands. [Step 2](retrieval.md#step-2-conditional-on-a-pass-and-report)
+is a draft only.
+
+The required minimum was 1,152 correct out of 1,280 on **each** hop at
+**both** checkpoints. Entries show hits on one, two and three hops, in
+that order. [All scores](../examples/retrieval-reliability.json) include
+each 8,000-update checkpoint.
+
+| Recipe | Seed | Penultimate | Final | Pass |
+| --- | ---: | --- | --- | --- |
+| C1 mixed, 120k and 128k | 103 | 1280 / 1280 / 1280 | 1280 / 1280 / 1280 | Yes |
+| C1 | 104 | 1280 / 1278 / 267 | 1280 / 1270 / 359 | No |
+| C1 | 105 | 1280 / 1280 / 1279 | 1280 / 1280 / 1280 | Yes |
+| C2 cumulative, 56k and 64k | 103 | 1280 / 1280 / 1280 | 1280 / 1280 / 1280 | Yes |
+| C2 | 104 | 1280 / 605 / 277 | 1280 / 607 / 273 | No |
+| C2 | 105 | 1280 / 1278 / 257 | 1280 / 1273 / 244 | No |
+
+The extra time revealed a reversal. Mixed seed 105 was perfect on three
+hops at 64,000, fell to 183 at 72,000, stayed below 190 through 112,000
+and recovered to 1,279 at 120,000. Seed 103 sustained its late crossing.
+Seed 104 never reached 90% on three hops at any observed checkpoint in
+either recipe. At the original 56,000 and 64,000 mixed checkpoints,
+only 105 met the two-checkpoint rule. With three seeds on one panel,
+these counts cannot establish a population success rate.
+
+Cumulative training retained one-hop performance (all three perfect at
+the last two checkpoints). It did not ensure two-hop learning for 104
+or three-hop learning for 104 and 105. This comparison does not isolate
+duration, hop exposures or training order individually. No further
+diagnostic was run.
+
 ## Plan committed before training
 
 The [original failure](retrieval.md#gate-result) stands. In the
@@ -63,3 +100,45 @@ interval on seed success conditional on the panel. Budget 180 CPU minutes
 for C2 or 350 for C1. Keep the same archive cadence, retaining all
 checkpoints as the future dense reference. Stop and report either way.
 No routing run, scheduling fits or scheduling test access.
+
+## Reproduction and audit
+
+From 004fdb6 in a clean detached worktree on Apple M1 Max, arm64 macOS
+27.3.1, `/usr/local/bin/python` 3.13.0, NumPy 2.3.5, torch 2.10.0.
+[Plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/7a4e6f1)
+preceded the [training change](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/8ec3c49).
+All six fits completed. Total process CPU time for training, scoring,
+tabulation and archive verification was 5,683.86 seconds (94.73 of 110
+minutes). Energy unmeasured. No scheduling test scoring.
+
+Stage B did not serialize generator state. Reconstructing its prefix
+preserves each independent random generator and seen-prompt set.
+Extending the mixed stream length leaves the sampling loop unchanged.
+The original three 64,000 model and Adam files and prediction files
+matched their archived digests. Loaded Adam steps were 64,000 and the
+restored predictions matched byte for byte. At 8,000, C2 model weights,
+optimizer states and prediction files matched the identical one-hop
+prefix of the previous ordered run for each seed. NumPy initial-state
+agreement and causal prefixes were checked on all eight passes.
+
+The local archive retains 48 new model and Adam checkpoints, per-hop
+losses for 384,000 updates and 184,320 scored rows plus the three
+restored prediction files. Independent walks over raw pairs verified
+targets and a recount of every saved prediction matched the published
+scores. Digest checks covered all 105 files.
+
+These are the completed commands, outside CI. The C1 parent directory
+`runs/parents` points to the saved Stage B `retrieval-diagnostic`
+directory containing `B-{seed}-8-mixed/64000.pt` and `64000.csv`.
+The weights are local. Use separate processes with OMP_NUM_THREADS,
+OPENBLAS_NUM_THREADS and MKL_NUM_THREADS set to 1. No new fit or
+diagnostic is authorized.
+
+```sh
+for seed in 103 104 105; do
+  for recipe in C1 C2; do
+    python -c "from rtt_train.reliability import develop; develop($seed, '$recipe')"
+  done
+done
+python -c 'from rtt_train.reliability import report; import json; print(json.dumps(report(), indent=2))'
+```

@@ -8,7 +8,8 @@ Step 1 failed. We stopped without diagnostics or a routing comparison.
 
 The subsequent [approved development diagnostic](retrieval-diagnostic.md)
 tested familiar structures and held out written mappings. It preserves
-this failure. A revised confirmation gate awaits approval.
+this failure. [Stage C](retrieval-reliability.md#result) failed to
+select a reliable recipe. Confirmation and routing remain stopped.
 
 ## Gate result
 

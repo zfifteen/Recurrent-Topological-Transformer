@@ -2,6 +2,23 @@
 
 ## 2027-01-02
 
+### Stage C stopped before confirmation
+
+No reliable recipe emerged for testing whether choosing routes improves
+accuracy. [Stage C for #1](docs/retrieval-reliability.md) required every
+hop at 90% on both final checkpoints. Continued mixed training passed
+103 and 105. Cumulative training passed 103. Mixed 105 fell from 1,280
+three-hop hits to 183, then regained 1,279 at 120,000 and all 1,280 at
+128,000. No gate, further diagnostics or routing runs. The [eight-pass
+draft](docs/retrieval.md#step-2-conditional-on-a-pass-and-report)
+makes adaptive minus scheduled primary. #10 stays deferred.
+
+Prespecification 7a4e6f1, training 8ec3c49, counts 7f78143. Started
+at 004fdb6 in an isolated worktree on M1 Max arm64 macOS 27.3.1,
+`/usr/local/bin/python` 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0.
+94.73 of 110 CPU minutes. All 142 tests passed. Energy unmeasured.
+The scheduling test stayed locked.
+
 ### Eight passes solved retrieval for two development seeds
 
 The [diagnostic for #1](docs/retrieval-diagnostic.md) identifies a

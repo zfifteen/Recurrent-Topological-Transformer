@@ -190,7 +190,11 @@ block evaluations. No result establishes a compute-matched advantage.
 [All 96 checkpoint scores and paired effects](../examples/retrieval-diagnostic-b.json)
 are retained, including every low score. All 12 fits completed.
 
-## One proposed revised gate, awaiting approval
+## One proposed revised gate, superseded
+
+The proposal below is historical. [Stage C](retrieval-reliability.md)
+subsequently required sustained performance before confirmation. Neither
+recipe qualified.
 
 If the dense model reliably answers all three retrieval depths on new
 maps, we have a task on which to test the contribution of adaptive routes.

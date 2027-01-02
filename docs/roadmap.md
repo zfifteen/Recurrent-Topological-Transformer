@@ -8,26 +8,22 @@ Learning multi-step retrieval with full access would let us test whether rearran
 
 **Claim under test.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
 
-**Awaiting approval.** The [original gate](retrieval.md#gate-result)
-failed on all ten seeds. In the approved [development diagnostic](retrieval-diagnostic.md#stage-b-result),
-eight passes with mixed training gave perfect results on all three hops
-for two of three seeds on unseen written mappings. The third scored
-385/1,280 on three hops. No cell averaged 90% there. The routing claim
-remains untested. The [revised gate](retrieval-diagnostic.md#one-proposed-revised-gate-awaiting-approval)
-and any routing comparison each need explicit approval. No further runs.
+**Stopped after [Stage C](retrieval-reliability.md#result).** Longer
+mixed training passed two of three development seeds, cumulative training
+one. Neither met the three-seed requirement. No confirmation recipe
+was frozen and no further diagnostics are authorized. The original
+[failed gate](retrieval.md#gate-result) and all results stand.
 
-### Original conditional sequence, stopped
+### Conditional sequence on hold
 
-1. Gate on unseen three-hop retrieval with full attention, four shared
-   passes, distinct letters and no triangles. Require at least 90% for
-   eight of ten fresh seeds within 120 CPU minutes. Stop and report before
-   Step 2. Failure ends this line of work pending direction, with no
-   diagnostic series.
-2. Only after passing and reporting, compare separately trained adaptive,
-   frozen, one-pass and full models on paired data and seeds. At adaptive
-   weights also freeze and replay other prompts' routes. Use the
-   [five-point decision rule](retrieval.md#step-2-conditional-on-a-pass-and-report)
-   within 600 CPU minutes.
+1. [Confirmation](retrieval-reliability.md#conditional-confirmation)
+   required a winning Stage C recipe. Its condition failed. Do not use
+   seeds 301 through 310 or draw the new panel.
+2. [Step 2](retrieval.md#step-2-conditional-on-a-pass-and-report) is an
+   unexecuted draft. Compare adaptive routes primarily with a changing,
+   prompt-independent schedule, secondarily with frozen supports. Require
+   both gains and a same-weight replay gain. The eight-pass cost estimate
+   exceeds the old budget. Separate approval is required.
 3. Only with support, compare one shared block against four separate
    blocks, add triangle messages, then return to scheduling.
 

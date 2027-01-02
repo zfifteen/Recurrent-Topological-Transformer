@@ -16,8 +16,9 @@ The [motivation](docs/background.md#the-founding-hypothesis) comes from the rang
 In a [development comparison](docs/retrieval-diagnostic.md#stage-b-result)
 using familiar cycle structures and unseen written mappings, two of three
 seeds got every answer right with eight passes and mixed training.
-Three-hop accuracy averaged 76.69% across the three seeds. The proposed
-confirmation gate awaits approval.
+Three-hop accuracy averaged 76.69% across the three seeds. In the [reliability check](docs/retrieval-reliability.md),
+two of three seeds passed after longer training and one passed under
+a cumulative curriculum. Neither qualified for confirmation.
 
 **Earlier results.** The [shared block](docs/tiny-training.md) memorized two small training batches on ten seeds each. On the [first full training run](docs/trained-routing.md), nine of ten seeds always answered “no”. Adaptive routing scored 49.96% on jointly balanced validation against 50.00% frozen. Grouping matched pairs restored both answers.
 
