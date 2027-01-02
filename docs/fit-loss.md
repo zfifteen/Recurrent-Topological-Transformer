@@ -240,12 +240,7 @@ for a direct host comparison. We did not retest the reported longer
 full-set training or higher rates. The measured result applies to these
 two schedules. No new validation or test scoring.
 
-**Next.** Thirteen of the 34 small fits that crossed 0.68 ended above
-it. Test whether linearly decreasing the learning rate in the final 300
-steps preserves fitting better than the constant rate at 600. Use the
-same batches, seeds, updates and target controls. Count regressions as
-well as gains. Improvement on both target sets would show better
-optimization. A label advantage still needs a separate paired result.
+**Paused.** The [multi-step retrieval plan](retrieval.md) supersedes further scheduling fits.
 
 ## Reproduce
 

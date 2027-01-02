@@ -301,15 +301,7 @@ report before emitting results. All fitted adaptive answers matched, as did the 
 1,683,840 real query masks and 15,840 answers across the 60 true checkpoints.
 Maximum absolute logit errors were 5.36e-8 or less.
 
-**Next test.** Keep the dense control and repeated-name score bias. Add
-the attention mass on earlier identical names to one fixed coordinate
-of the message before output projection. Compare with computing the same
-mass and multiplying it by zero. This puts the relation directly into the
-message with no additional parameters. Check the size of the signal at
-each pass, train on true and shuffled targets at the same 134 updates,
-and require the same two-group learning criterion before trying a larger
-routing budget. The dense result makes additional path coverage a poor
-first target. The test split stays locked.
+**Paused.** The [multi-step retrieval plan](retrieval.md) supersedes further scheduling fits.
 
 ## Reproduce on the Mac
 

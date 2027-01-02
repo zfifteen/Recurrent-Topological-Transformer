@@ -75,7 +75,7 @@ All previous sparse counts, bits and intervals reproduced. Each pass through the
 
 The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/e8ae2be724bd9101b20ccfc91c7970f4a92d4d59) preceded the [combined run](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/119cad334e102e046d814ce32b3eb7b3a8e9fb02). The reproduction command above now runs 60 fits, including 40 repeats. It took 129.79 seconds and 634 MiB on the same CPU, partly overlapping the independent replay audit. See `dense_transfer` and the two `_dense` counts per seed. Total cost across both commands was 100 fits. No validation or test scoring in either command.
 
-Next isolate the answer objective. With three earlier keys, compare training against all 256 logits to training against the two valid logits. Keep the same projection, paired targets, 134 updates and internal split. Score **both** using the same two valid bytes. This separates changing the loss from the [effect of restricting answers after fitting](trained-routing.md#the-apparent-replay-advantage-depends-on-invalid-outputs).
+The [retrieval plan](retrieval.md) now takes priority. The earlier comparison isolated the answer objective. With three earlier keys, compare training against all 256 logits to training against the two valid logits. Keep the same projection, paired targets, 134 updates and internal split. Score **both** using the same two valid bytes. This separates changing the loss from the [effect of restricting answers after fitting](trained-routing.md#the-apparent-replay-advantage-depends-on-invalid-outputs).
 
 ## Does training on two answers help? (#1, #11)
 

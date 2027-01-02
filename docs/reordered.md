@@ -76,11 +76,7 @@ shuffled labels on this specific batch. True fits finishing below 0.68
 nats went from 10 to 10 of 20 and 12 to 11 of 20. Shuffled counts went
 from 108 to 109 of 180 and 130 to 149 of 200.
 
-The next test is to alternate the two edge orders within the same
-600-update budget and evaluate on a third fixed order of the same
-training graphs. That would test whether exposure to variation teaches
-invariance beyond memorizing two lists. Keep shuffled controls and the
-held-out test lock.
+**Paused.** The [multi-step retrieval plan](retrieval.md) supersedes further scheduling fits.
 
 ## Reproduction and checks
 

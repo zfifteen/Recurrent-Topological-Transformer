@@ -2,7 +2,42 @@
 
 [Home](../README.md) · [Protocol](experiments.md) · [Contributing](../CONTRIBUTING.md)
 
-## Three complementary tracks
+## Central claim and active plan
+
+Learning multi-step retrieval with full access would let us test whether rearranging communication improves capability while the weights stay the same.
+
+**Next.** Follow the [multi-step retrieval plan](retrieval.md). The recent
+dense scheduling fits did not vary the selected routes. Scheduling has
+not shown reliable learning even with all keys, so it cannot yet resolve
+the central claim.
+
+1. Gate on unseen three-hop retrieval with full attention, four shared
+   passes, distinct letters and no triangles. Require at least 90% for
+   eight of ten fresh seeds within 120 CPU minutes. Stop and report before
+   Step 2. Failure ends this line of work pending direction, with no
+   diagnostic series.
+2. Only after passing and reporting, compare separately trained adaptive,
+   frozen, one-pass and full models on paired data and seeds. At adaptive
+   weights also freeze and replay other prompts' routes. Use the
+   [five-point decision rule](retrieval.md#step-2-conditional-on-a-pass-and-report)
+   within 600 CPU minutes.
+3. Only with support, compare one shared block against four separate
+   blocks, add triangle messages, then return to scheduling.
+
+**Paused.** All scheduling fits, shuffle rankings, edge order, mixed-order
+training and learning-rate taper. Preserve [all fits](fit-loss.md),
+[crossed controls](crossed.md), [structural checks](shuffle-structure.md)
+and [reversed training](reordered.md). Keep the scheduling test locked.
+Earlier plans and the other tracks below are historical or deferred.
+
+Begin each plan with one sentence explaining how the result could change
+belief in the central claim. Without it, do not run. Commit the plan
+before results, verify NumPy agreement and causality, and report every
+seed and failure. Lead reports with the implication for the claim in
+plain language. At most one diagnostic follow-up per result. Ask the
+owner before a second. The gate's stop rule takes precedence.
+
+## Earlier tracks and evidence
 
 **Track A** keeps the laptop-scale reference and controlled tests below. **Track B** applies the same questions to an existing language model. Both use the same scheduling families, accuracy definitions and energy protocol. Report each model separately since tokenization, training and available information differ.
 
@@ -42,11 +77,11 @@ The [first trained comparison](trained-routing.md) changed three of 4,240 valida
 
 [Measuring loss on the fitting rows](fit-loss.md) showed that none of the 80 dense fits finished below 0.68 nats after 134 updates. On two disjoint batches of 64 prompts, 600 full-batch steps gave seven perfect fits with true labels and seven with shuffled labels. True minus shuffled was +3.906 and -2.656 points. Both intervals included zero. Thirteen of 34 fits that crossed 0.68 ended above it.
 
-**Next.** Test whether tapering Adam after step 300 prevents those reversals on the same two batches. Compare against the constant rate at 600 updates using both target sets. Require an advantage over shuffled targets before increasing the batch size. Defer the 16-way within-pair ranking test until the [full fitting criterion](experiments.md#check-learning-on-the-fitting-rows-1-17) passes. Keep trained expansion and new validation on hold until learning transfers. Recalculate [decision sensitivity](experiments.md#probability-of-advancing-under-the-pilot-model-1-11) from trained predictions before a new validation comparison. Keep the test split locked.
+**Next.** The [retrieval gate](retrieval.md) supersedes scheduling work.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 
-Run the eight comparison cells in the protocol. Save per-seed results and report the time spent measuring topology separately. Compare adaptive routing with frozen and replayed routes using the [energy protocol](experiments.md#energy-and-configurational-efficiency). Add a second task involving variable binding or multi-step retrieval to check transfer.
+**Deferred.** Run the eight comparison cells in the protocol. Save per-seed results and report the time spent measuring topology separately. Compare adaptive routing with frozen and replayed routes using the [energy protocol](experiments.md#energy-and-configurational-efficiency). Add a second task involving variable binding or multi-step retrieval to check transfer.
 
 **Exit test.** A clean checkout can regenerate the results table and show every comparison, including outcomes that favor the simpler model. Require selected-path coverage, edit sensitivity, attention to self and visible odd-cycle counts in each cell. Include a comparison matched on selected-path coverage.
 
@@ -61,7 +96,7 @@ Implement matched rewiring and keep complete records of which examples admit val
 Follow the [Apple silicon plan](pretrained.md). Claude proposed introducing recurrence and sparsity incrementally. Preserve every original layer so that an unmodified one-pass execution can serve as the control.
 
 1. **Available.** The [scheduler](../retrofit.py) reuses middle layers and bypasses the bridge on the first pass. Synthetic tests check order, reuse and exact one-pass outputs.
-2. **Next.** Connect SmolLM2-135M to MLX and verify logits against the intact checkpoint before any updates. Record the model revision, backend and numerical tolerances.
+2. **Next.** Complete the [retrieval plan](retrieval.md) before revisiting this track. Deferred work would connect SmolLM2-135M to MLX and verify logits against the intact checkpoint before any updates. Record the model revision, backend and numerical tolerances.
 3. Freeze the original weights, install LoRA and a re-entry bridge, then test increasing recurrent depth. Introduce the triangle gain from zero and progressively reduce the key budget.
 4. Compare score routing, topology-aware swaps and variable budgets under matched conditions. Check retention and measure energy per correct answer. Repeat with Qwen2.5-0.5B-Instruct after the smaller model passes the checks.
 

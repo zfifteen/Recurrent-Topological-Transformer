@@ -128,9 +128,7 @@ Self mass averages the final query over all four passes. Odd-cycle counts are nu
 
 Donor replay exactly matched adaptive selected-path coverage on average for each seed. Under adaptive selection, edits outside those paths changed the final state in 10,077 of 25,953 and 10,220 of 27,647 cases. Neither fixed replay transmitted any such edit. The policies therefore differed in sensitivity even with comparable path coverage.
 
-### Next test
-
-Keep the information that two positions refer to the same meeting while removing which letter was used. Give every meeting the same embedding and add one fixed logit unit to scores for earlier occurrences of that meeting before selecting keys. Compare with the original decoder and the shared embedding without the equality term. Check prefix causality, NumPy equivalence and exact invariance to bijective renaming before fitting. Use the same grouped batches and true versus shuffled targets. Count the extra comparison work and the change in active embedding parameters. Require transfer before increasing depth or training an expansion policy.
+**Paused.** The [multi-step retrieval plan](retrieval.md) supersedes further scheduling fits.
 
 ## Reproduce on CPU
 

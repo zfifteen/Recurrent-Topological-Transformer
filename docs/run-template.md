@@ -1,5 +1,7 @@
 # Experiment record
 
+Begin with one sentence saying how this result could change belief in the central claim. Without that sentence, stop. Lead the report with the answer in plain language. Allow one diagnostic follow-up per result and ask before a second. Follow the [active roadmap](roadmap.md).
+
 Copy this file to a new run directory. Fill in the planned comparison before examining held-out results. Mark irrelevant fields as such for structural examples.
 
 ## Question and prediction
