@@ -1,4 +1,4 @@
-"""Development only. Run from the repository root. See docs/retrieval-diagnostic.md."""
+"""Dense retrieval. See docs/retrieval-diagnostic.md and docs/retrieval-reliability.md."""
 import csv
 from pathlib import Path
 from random import Random
@@ -48,15 +48,34 @@ def predict(model, rows, file):
     return hits
 
 
-def fit(directory, seed, passes, stream, steps, panel, limit):
+def fit(directory, seed, passes, stream, steps, panel, limit, *, parent=None):
     torch.set_num_threads(1)
     directory.mkdir(parents=True, exist_ok=False)
     model = decoder(seed, passes)
     optimizer = torch.optim.Adam(model.parameters(), lr=.001)
+    start = 0
+    if parent is not None:
+        check(model, panel[:4])
+        saved = torch.load(parent / "64000.pt", weights_only=True)
+        start = saved["step"]
+        if (saved["seed"], saved["passes"], start) != (seed, passes, 64000):
+            raise ValueError("Wrong Stage B checkpoint")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        if (len(optimizer.state) != len(list(model.parameters()))
+                or any(s["step"].item() != start for s in optimizer.state.values())
+                or optimizer.param_groups[0]["lr"] != .001):
+            raise ValueError("Incomplete Adam continuation")
+        restored = directory / "64000.csv"
+        predict(model, panel, restored)
+        if restored.read_bytes() != (parent / "64000.csv").read_bytes():
+            raise ValueError("Stage B predictions changed")
+        for _ in range(start):
+            next(stream)
     with (directory / "loss.csv").open("x", newline="") as out:
         w = csv.writer(out, lineterminator="\n")
         w.writerow(["update", "one", "two", "three"])
-        for step in range(1, steps+1):
+        for step in range(start+1, steps+1):
             if process_time() >= limit:
                 raise TimeoutError("CPU budget")
             rows = next(stream)
