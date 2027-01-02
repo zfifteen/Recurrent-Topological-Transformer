@@ -91,3 +91,49 @@ For mixed eight-pass seed 105, check loss-file hashes and inspect the
 three-hop training loss from 64,000 through 72,000, including consecutive
 100-update means around the largest rise. Distinguish a transient maximum
 from a sustained change. No training or intervention for this check.
+
+## Archive findings
+
+**Seed 105 lost three-hop performance abruptly.** The mixed model's
+per-update three-hop cross-entropy was still tiny for over a thousand
+updates after restoring its [Stage B](retrieval-diagnostic.md) state.
+[Stage C](retrieval-reliability.md) records show a jump over three
+updates, then persistent high loss. These are pre-update losses on fresh
+16-example three-hop minibatches, in nats.
+
+| Update or inclusive interval | Loss (mean for intervals) |
+| --- | ---: |
+| 64,000 | 0.000000880 |
+| 64,001 to 65,000 | 0.000000465 |
+| 65,001 to 65,100 | 0.000000372 |
+| 65,101 to 65,200 | 1.444633 |
+| 65,136 | 0.000000289 |
+| 65,137 | 0.015353 |
+| 65,138 | 4.037478 |
+| 65,139 (maximum) | 4.679937 |
+| 65,201 to 65,300 | 1.982372 |
+| 65,201 to 72,000 | 1.965315 |
+| 72,000 | 1.945205 |
+
+The 100-update means use nonoverlapping windows ending on multiples of
+100. The largest increase was into the window starting at 65,101. The
+first post-64,000 value above 0.0001 occurred at 65,137. The archived
+files were checked against the saved SHA-256 manifests. No new fit was
+used for this analysis.
+
+* B-105-8-mixed/loss.csv: `f7bc09322f7fbcfbcdf7338066965c2ecdc3ec7d8c8a4d5f2cbb09ae9a15290d`
+* C1-105/loss.csv: `f1816fe6177077630da25bf9f2558884fd7a1a79e9b940f2056a693367800b7c`
+
+[Inside the Loop, appendix A](https://arxiv.org/pdf/2610.24135) uses
+AdamW, warmup, cosine decay and clipping. RTT used constant-rate Adam.
+[Thilak et al.](https://arxiv.org/abs/2206.04817) describe cycles of
+instability with a characteristic last-layer weight norm pattern. A loss
+spike alone cannot establish that mechanism. The causal explanation
+remains open and the three-hop study stays paused.
+
+All eight mixed development runs crossed 90% at two hops. The five
+four-pass seeds reached that level by 24,000. Counting checkpoints
+strictly after first crossing in each run gives 3 for A, 52 for mixed B
+including C1 continuations and 9 for C2. All 64 remained above 90%.
+This tally excludes replacement curricula which dropped earlier hops.
+It is descriptive evidence used for task selection.
