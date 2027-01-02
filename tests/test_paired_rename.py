@@ -39,3 +39,22 @@ class PairedRenameTests(TestCase):
         self.assertAlmostEqual(penalty.item(), .5*(p*(p/q).log()+q*(q/p).log()).sum().item())
         penalty.backward()
         self.assertTrue((z.grad.abs().sum(1) > 0).all())
+
+    def test_recount_and_gate_boundaries(self):
+        from rtt_train.rename_report import SEEDS, by_start, decision, panel
+        rows, _ = panel()
+        pred = dict(rows)
+        t = next(t for t, _ in rows if t[16:18] == "F2")
+        pred[t] = "F"
+        self.assertEqual(by_start(rows, pred), [[160]*8, [160]*5 + [159, 160, 160]])
+        with self.assertRaises(ValueError):
+            by_start(rows, {})
+        records = {s: dict(hits={56000: [1152, 1152], 64000: [1152, 1152]}) for s in SEEDS}
+        records[401]["hits"][56000][0] = 1151
+        records[402]["hits"][64000][1] = 1151
+        self.assertTrue(decision(records)["passed"])
+        records[403]["hits"][56000][1] = 1151
+        self.assertFalse(decision(records)["passed"])
+        del records[404]
+        with self.assertRaises(ValueError):
+            decision(records)
