@@ -112,3 +112,23 @@ with example seed 17.
 | `ECCFHADBBDAHGEFGC2?` | C → F → G | G |
 | `FHCGEBHFBEGDDAACA1?` | A → C | C |
 | `DGAHEBGFCEHDFCBAH2?` | H → D → G | G |
+
+## Recipe frozen before the gate
+
+The best three-hop development mean was 27.49%, so three-hop learning
+remains an open prerequisite for a routing comparison. The rule selects
+**width 32, Adam at 0.001, 32,000 updates**. All eight development runs
+completed. At the selected checkpoint seeds 101 and 102 scored 252 and
+311 out of 1,024 on three hops. All per-seed hit counts, including the
+weak width-64 runs, are in the [development record](../examples/retrieval-development.json).
+
+| Width | Rate | Updates | Mean one hop | Two hops | Three hops |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | 0.001 | 16,000 | 99.85% | 63.87% | 22.75% |
+| 32 | 0.001 | 32,000 | 99.95% | 99.95% | 27.49% |
+| 32 | 0.003 | 16,000 | 99.41% | 55.27% | 21.48% |
+| 32 | 0.003 | 32,000 | 99.95% | 99.95% | 22.41% |
+| 64 | 0.001 | 11,000 | 99.90% | 99.51% | 26.27% |
+| 64 | 0.001 | 22,000 | 100.00% | 100.00% | 26.12% |
+| 64 | 0.003 | 11,000 | 14.75% | 15.38% | 14.60% |
+| 64 | 0.003 | 22,000 | 16.50% | 16.99% | 17.33% |

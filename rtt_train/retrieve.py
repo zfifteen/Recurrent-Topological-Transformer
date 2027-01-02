@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.nn.functional import cross_entropy
 
-from retrieval import batches, DEVELOPMENT, LETTERS, path, TRAIN
+from retrieval import batches, DEVELOPMENT, GATE, LETTERS, path, TRAIN
 from rtt import Config, initial_parameters
 from rtt_train import Decoder
 from rtt_train.__main__ import verify
@@ -124,3 +124,11 @@ def choose(results):
     complete = {key: np.sum(list(values.values()), axis=0) for key, values in pairs.items()
                 if set(values) == {101, 102}}
     return min(complete, key=lambda k: (-complete[k][2], -complete[k][1], *k))
+
+
+FROZEN = (32000, 32, .001)
+
+
+if __name__ == "__main__":
+    steps, width, rate = FROZEN
+    run([(s, width, rate, steps, GATE) for s in range(201, 211)])
