@@ -33,3 +33,16 @@ class TwoHopTests(TestCase):
                 seen.add(t)
                 self.assertNotIn(mapping(t), reserved)
                 self.assertEqual(path(t)[-1], y)
+
+    def test_gate_both_hops_and_checkpoints(self):
+        from unittest.mock import patch
+        from rtt_train.two_hop_report import gate_report, SEEDS
+        counts = {s: {56000: [1152, 1152], 64000: [1280, 1280]} for s in SEEDS}
+        counts[301][56000][1] = 1151
+        counts[302][64000][0] = 1151
+        with patch("rtt_train.two_hop_report.records", return_value=counts):
+            report = gate_report()
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["successes"], list(range(303,311)))
+            counts[310][56000][0] = 1151
+            self.assertFalse(gate_report()["passed"])
