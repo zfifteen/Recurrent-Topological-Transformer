@@ -80,3 +80,60 @@ before the answer, then also all self-links. The latter controls use
 partial solutions. Never eliminate the answer. Compare to the strongest
 declared shortcut. For two seeds show both results. Intervals across
 three seeds are descriptive. No claim about efficiency or energy.
+
+## Stage A result
+
+The dense model still fails on familiar structures. A change of structure
+alone cannot explain the failed prerequisite. Continue to B. No routing
+comparison is authorized.
+
+At 32,000 updates, seeds 101 and 102 reproduced all development counts
+including **252 and 311** three-hop hits out of 1,024. The 16,000-update
+counts also matched. Fresh three-hop accuracy on training structures was
+1,019/5,120 and 1,572/5,120, pooled **2,591/10,240 (25.30%)**.
+All fits completed. Training and scoring including tabulation used
+408.32 CPU seconds out of 900. Every entry below counts correct answers
+out of 1,024 in order of increasing hops.
+
+| Structure | 101 | 102 |
+| --- | --- | --- |
+| 8 | 1023 / 1024 / 150 | 1022 / 1024 / 297 |
+| 7+1 | 1024 / 1023 / 190 | 1024 / 1024 / 304 |
+| 6+1+1 | 1024 / 1024 / 243 | 1023 / 1024 / 315 |
+| 5+2+1 | 1024 / 1024 / 233 | 1024 / 1024 / 310 |
+| 4+2+2 | 1024 / 1024 / 203 | 1024 / 1024 / 346 |
+| Matched 5+1+1+1 | 1024 / 1024 / 332 | 1024 / 1024 / 340 |
+
+For each 5+2+1 prompt the edit changes just two off-path targets. On
+three hops seed 101 changed 423 answers, correcting 124 and losing 25.
+Seed 102 changed 347, correcting 91 and losing 61. Neither changed any
+one- or two-hop answers. Three-hop predictions depend on irrelevant edges
+even when the five-cycle is identical. The edit also makes two more
+letters easy to eliminate. A gain alone does not establish traversal.
+
+[Stage A counts](../examples/retrieval-diagnostic-a.json) include every
+checkpoint. The three columns of each change row are flips, corrections
+and losses.
+
+### Controls on the five-shape mix
+
+Both panels balance structures equally. Percent correct in column order
+matches the baseline vectors in the data files (one vector per hop).
+
+| Rule | One | Two | Three |
+| --- | ---: | ---: | ---: |
+| Start | 0 | 0 | 0 |
+| One forward | 100 | 0 | 0 |
+| One backward | 0 | 0 | 20 |
+| Two backward | 0 | 20 | 20 |
+| Switch on any self-link | 0 | 0 | 40 |
+| Best by fixed-point count | 0 | 0 | 40 |
+| Uniform | 12.50 | 12.50 | 12.50 |
+| Exclude start | 14.29 | 14.29 | 14.29 |
+| Exclude visited | 14.29 | 16.67 | 20.00 |
+| Exclude visited and self-links | 16.38 | 19.67 | 24.67 |
+
+One backward step solves precisely the four-cycle and two solve the
+five-cycle for three-hop questions. No choice between those two rules
+solves the longer cycles. The best declared shortcut therefore scores
+40%. The last three rows average reciprocals of eligible set sizes.
