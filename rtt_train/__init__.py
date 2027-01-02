@@ -23,12 +23,18 @@ class Decoder(nn.Module):
          self.up, self.down) = (nn.Parameter(torch.tensor(a)) for a in parameters)
         self.head = nn.Parameter(self.embedding.new_zeros(cfg.width, 256))
 
-    def forward(self, texts, *, freeze=False, replay=None, self_mass=None, force_change=False):
+    def forward(self, texts, *, freeze=False, replay=None, self_mass=None, force_change=False,
+                attention=None):
         """Right-pad UTF-8 bytes. Return last-real-byte logits and per-pass traces."""
         data = [t.encode() for t in texts]
         if not data or any(not 1 <= len(t) <= 64 for t in data):
             raise ValueError("Need a batch of prompts of 1 to 64 UTF-8 bytes")
         cfg = self.cfg
+        if attention is not None and (
+                self.training or torch.is_grad_enabled() or cfg.k or cfg.gain
+                or self.meeting_bias is not None or freeze or replay is not None
+                or len(attention) != cfg.steps):
+            raise ValueError("Full attention replay requires unbiased dense evaluation, one matrix per pass")
         if force_change and (not cfg.k or freeze or replay is not None):
             raise ValueError("Forced changes require sparse selection without freeze or replay")
         if replay is not None and (freeze or len(replay) != cfg.steps):
@@ -84,7 +90,15 @@ class Decoder(nn.Module):
                         or not torch.equal(donor.sum(-1), support.sum(-1))):
                     raise ValueError("Replay must preserve causality, padding and key budgets")
                 support = donor
-            if self_mass is None:
+            if attention is not None:
+                weights = attention[step]
+                allowed = earlier | (diagonal & valid[:, :, None])
+                if (weights.shape != scores.shape or weights.dtype != scores.dtype
+                        or weights.device != device or (weights < 0).any()
+                        or (weights[~allowed] != 0).any()
+                        or not torch.allclose(weights.sum(-1), valid.to(x.dtype), rtol=0, atol=1e-12)):
+                    raise ValueError("Expected normalized causal attention with zero padding")
+            elif self_mass is None:
                 logits = scores.masked_fill(~(support | diagonal), -torch.inf)
                 weights = logits.softmax(-1) * valid[:, :, None]
             else:
@@ -112,6 +126,8 @@ class Decoder(nn.Module):
             x = x + 0.5 * (torch.tanh(layer_norm(x, (cfg.width,)) @ self.up) @ self.down)
             trace.append(dict(states=x, support=support, scores=scores,
                               self_mass=weights.diagonal(dim1=1, dim2=2)))
+            if not self.training:
+                trace[-1]["attention"] = weights
             if self.match_gain is not None:
                 trace[-1]["match_mass"] = mass
         query = x[torch.arange(len(data), device=device), lengths - 1]
