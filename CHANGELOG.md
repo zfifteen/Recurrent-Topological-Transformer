@@ -8,8 +8,7 @@ For #17 and #1, [420 reversed-list fits](docs/reordered.md) on the same
 20 seeds restored true-label accuracy to 72.58% and 69.84% on reversed
 lists. Those weights scored 49.61% and 49.22% on the original lists.
 The easiest shuffled assignments did not reliably repeat across seeds
-even within one order. Next test mixed-order training on a third order
-with the same update budget. The held-out test remains locked.
+even within one order. Mixed-order training is paused for the [retrieval gate](docs/retrieval.md). The held-out test remains locked.
 
 ### Changing how the same graph is written erased the fitting gain
 
@@ -40,9 +39,7 @@ seeds the advantage did not repeat, so we declined the larger size sweep.
 On 1,072 fitting prompts all 80 dense fits finished within 0.000098
 nats of even odds at 134 updates. None cleared 0.68. We deferred
 ranking and kept the test split locked. On the two small batches,
-13 of the 34 fits that crossed 0.68 ended above it. Next compare a
-decreasing rate after step 300 with the constant rate, keeping both
-target sets and the same 600 updates. No new validation or routing claim.
+13 of the 34 fits that crossed 0.68 ended above it. Tapering is paused for the [retrieval gate](docs/retrieval.md). No new validation or routing claim.
 
 We started at e707e57 in a clean detached worktree. Apple M1 Max,
 32 GiB, macOS 27.3.1 arm64, /usr/local/bin/python 3.13.0, NumPy 2.3.5,
@@ -79,8 +76,7 @@ True targets led shuffled ones by 0.113 percentage points on seeds 37
 through 46 and trailed by 0.705 on 47 through 56. The crossed 95% intervals
 were -1.925 to +2.693 and -2.869 to +1.489. Both groups used the same 33
 omitted pairs, four passes and 134 updates. Neither reached five points.
-Next compare the ordering of feasible and infeasible graphs within each
-matched pair. The measured shifts cancel in that comparison. No new
+Within-pair ranking is paused for the [retrieval gate](docs/retrieval.md). The measured shifts cancel in that comparison. No new
 configuration advanced to validation. The test split stayed locked.
 
 For #10 we merged [examiner PR #15](https://github.com/zfifteen/Recurrent-Topological-Transformer/pull/15)

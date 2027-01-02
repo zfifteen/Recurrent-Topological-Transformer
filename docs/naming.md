@@ -81,7 +81,7 @@ The 33 matched pairs represent ten joint strata. In 16,972 of 20,000 draws at le
 
 ## Can keeping the earlier routes stabilize the answer? (#1, #14)
 
-At fixed original two-answer checkpoints, changing names flipped 836 and 820 of 1,980 answers on changed rows in the two seed groups. Shared-name retraining increased agreement in both groups while missing the accuracy criteria. Next isolate the effect of letting the selected keys change. This is an exploratory intervention on the same inspected training pairs. It requires the old presentation of the problem.
+At fixed original two-answer checkpoints, changing names flipped 836 and 820 of 1,980 answers on changed rows in the two seed groups. Shared-name retraining increased agreement in both groups while missing the accuracy criteria. The archived comparison isolated the effect of letting the selected keys change. This is an exploratory intervention on the same inspected training pairs. It requires the old presentation of the problem.
 
 On the 264 shared prompts, compare adaptive selection to replaying the four masks from the corresponding original prompt. Predict that keeping these masks reduces changes from the original answer. Primary outcome is the drop in the jointly balanced flip rate, in points, over **all** rows including unchanged anchors. Require a positive crossed 95% lower bound in both groups for a reduction. Count prevented and newly induced flips separately on the 198 changed prompts per seed. Require identical original and renamed predictions on all unchanged anchors under adaptive and original-mask replay. Reproduce both adaptive bit matrices. Report the paired jointly balanced accuracy difference against true labels. A stability benefit need not improve correctness.
 

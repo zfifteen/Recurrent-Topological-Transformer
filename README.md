@@ -5,19 +5,19 @@
 [![License MIT](https://img.shields.io/badge/License-MIT-45536b)](LICENSE)
 [![Research prototype](https://img.shields.io/badge/Research-prototype-7854bc)](docs/roadmap.md)
 
-**Can a model reason better by learning more ways to use the same weights?**
+**Hypothesis.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
 
 The Recurrent Topological Transformer (RTT) processes an input several times with the same weights. After each pass, the model uses its updated state to decide which parts of the input should exchange information next.
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-**Active question.** Can a model become more capable by learning to rearrange how its parts communicate while its weights stay the same? The [multi-step retrieval gate](docs/retrieval.md) comes first. Scheduling fits are paused.
+**Active experiment.** The [multi-step retrieval gate](docs/retrieval.md) checks whether the shared decoder can follow three links on unseen mappings before we compare routes. Scheduling fits are paused.
 
 **Earlier results.** The [shared block](docs/tiny-training.md) memorized two small training batches on ten seeds each. On the [first full training run](docs/trained-routing.md), nine of ten seeds always answered “no”. Adaptive routing scored 49.96% on jointly balanced validation against 50.00% frozen. Grouping matched pairs restored both answers.
 
 [Keeping meeting names fixed](docs/naming.md) made answers more consistent across four descriptions of a graph. On 66 families omitted from fitting, conflicting answers fell from 480 to 361 of 660 graph and seed combinations, then from 495 to 356 with different initial weights. Agreement rose even after accounting for how frequently each model said yes. Neither group showed a clear accuracy gain. Energy is unmeasured.
 
-[Quick start](#quick-start) · [Research highlights](#research-highlights) · [Roadmap](docs/roadmap.md) · [Research log](CHANGELOG.md)
+[Quick start](#quick-start) · [Earlier results](#earlier-scheduling-results-and-structural-checks) · [Roadmap](docs/roadmap.md) · [Research log](CHANGELOG.md)
 
 ## What makes RTT distinctive
 
@@ -36,7 +36,7 @@ In the [scheduling experiment](docs/scheduling.md), the model decides whether a 
 | [Topology measurements](docs/topology.md) | Count connected components (β₀) and independent unfilled loops (β₁) after each routing decision. These measurements stay outside the model, so later positions cannot leak into earlier ones through the trace. |
 | [Routing interventions](docs/control-audit.md) | Freeze the first routes, replay another input’s routes or match the attention each position gives itself. These controls test how much information the routing decisions carry. |
 
-## Research highlights
+## Earlier scheduling results and structural checks
 
 **Does the model fit real answers more easily?** In [420 matched training fits](docs/crossed.md), true labels beat the average shuffle on ten of twenty seeds in each batch. The mean gaps were +0.03 and -3.32 percentage points.
 
@@ -62,6 +62,7 @@ From the repository root, use Python 3.12 or 3.13 on a CPU. After installing Num
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python retrieval.py       # Five worked retrieval prompts
 python matched.py
 python rtt.py
 ```
@@ -81,11 +82,11 @@ The [lab guide](docs/lab-guide.md) explains the trace fields. To reproduce the s
 
 ## Research tracks
 
-| Track | Available now | Next milestone |
+| Track | Available now | Priority |
 | --- | --- | --- |
-| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, family-disjoint scheduling benchmark and [trainable decoder](rtt_train/) | Test whether identifying repeated meetings without letter-specific embeddings improves scheduling accuracy. |
-| **B · [Pretrained models](docs/pretrained.md)** | A [layer scheduler](retrofit.py) that preserves the original layer order for one pass | Verify unchanged outputs on SmolLM2-135M before adding recurrent passes, sparse routing and triangles. Extend the MLX experiments to Qwen2.5 on Apple silicon. |
-| **C · [Hugging Face release](docs/hugging-face.md)** | Release plan and verification criteria. No trained RTT checkpoint has been published. | Publish a modified model with inference code and a test that verifies RTT is active after download. |
+| **A · [Controlled experiments](docs/roadmap.md)** | NumPy reference, family-disjoint scheduling benchmark and [trainable decoder](rtt_train/) | The [retrieval plan](docs/retrieval.md) gates the adaptive versus frozen comparison. |
+| **B · [Pretrained models](docs/pretrained.md)** | A [layer scheduler](retrofit.py) that preserves the original layer order for one pass | Deferred behind retrieval. |
+| **C · [Hugging Face release](docs/hugging-face.md)** | Release plan and verification criteria. No trained RTT checkpoint has been published. | Deferred behind retrieval. |
 
 ## Further reading
 

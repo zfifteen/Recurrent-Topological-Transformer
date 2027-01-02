@@ -97,3 +97,18 @@ at width 32 and 1.958461 at width 64. The prescribed ceilings are 32,000
 and 22,000 updates respectively. Compare their halfway and final checkpoints
 with equal weight across seeds. Each fit uses one thread. Training data
 use the model seed, development rows use 7101 and gate rows use 7201.
+
+## Five examples
+
+Read the first sixteen letters in pairs, then use the last letter as the
+start and the digit as the number of links to follow. Each path ends at
+the answer. These are the first five training examples from `python retrieval.py`
+with example seed 17.
+
+| Prompt | Path | Answer |
+| --- | --- | --- |
+| `CGFBAEHCEHGFBDDAA3?` | A → E → H → C | C |
+| `DGHHGCBDFBEFCEAAE1?` | E → F | F |
+| `ECCFHADBBDAHGEFGC2?` | C → F → G | G |
+| `FHCGEBHFBEGDDAACA1?` | A → C | C |
+| `DGAHEBGFCEHDFCBAH2?` | H → D → G | G |

@@ -6,6 +6,8 @@
 
 Learning multi-step retrieval with full access would let us test whether rearranging communication improves capability while the weights stay the same.
 
+**Claim under test.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
+
 **Next.** Follow the [multi-step retrieval plan](retrieval.md). The recent
 dense scheduling fits did not vary the selected routes. Scheduling has
 not shown reliable learning even with all keys, so it cannot yet resolve

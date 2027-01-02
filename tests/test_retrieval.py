@@ -88,3 +88,24 @@ class ModelTests(unittest.TestCase):
             for step in trace:
                 torch.testing.assert_close(step["states"][0,:12], step["states"][1,:12], rtol=0, atol=0)
                 self.assertFalse(step["support"].triu().any())
+
+    def test_choose_development_only(self):
+        from importlib.util import find_spec
+        if not find_spec("torch"):
+            self.skipTest("Requires torch")
+        from rtt_train.retrieve import choose
+        results = {"runs": [
+            dict(seed=seed, width=32, rate=.003,
+                 hits={"1000": [0, 22, 30], "2000": [40, 20, 30]})
+            for seed in (101, 102)
+        ]}
+        results["runs"].append(dict(seed=101, width=64, rate=.001, hits={"1000": [99, 99, 99]}))
+        self.assertEqual(choose(results), (1000, 32, .003))
+
+    def test_shortcuts(self):
+        from importlib.util import find_spec
+        if not find_spec("torch"):
+            self.skipTest("Requires torch")
+        from rtt_train.retrieve import evaluation, shortcuts
+        for shapes in (DEVELOPMENT, GATE):
+            self.assertEqual(shortcuts(evaluation(shapes)), [[1024,0,1024],[1024,0,0],[1024,0,0]])
