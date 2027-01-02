@@ -107,3 +107,20 @@ def run(jobs):
         results = pool.starmap(fit, jobs, chunksize=1)
     print(json.dumps(dict(baselines=shortcuts(evaluation(jobs[0][-1])), runs=results),
                      indent=2, allow_nan=False))
+
+
+def develop():
+    run([(seed, width, rate, steps, DEVELOPMENT)
+         for width, steps in ((32, 32000), (64, 22000))
+         for rate in (.001, .003) for seed in (101, 102)])
+
+
+def choose(results):
+    pairs = {}
+    for r in results["runs"]:
+        for step, hits in r["hits"].items():
+            recipe = (int(step), r["width"], r["rate"])
+            pairs.setdefault(recipe, {})[r["seed"]] = hits
+    complete = {key: np.sum(list(values.values()), axis=0) for key, values in pairs.items()
+                if set(values) == {101, 102}}
+    return min(complete, key=lambda k: (-complete[k][2], -complete[k][1], *k))

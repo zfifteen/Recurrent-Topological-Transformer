@@ -89,3 +89,11 @@ Comparing shared and separate blocks would reveal how much of the advantage depe
 
 Compare one shared block with four separate blocks first, then add triangle
 messages, then return to scheduling. Each needs a separate committed plan.
+
+## Development budget
+
+A 200-update timing on development seed 101 took 1.252262 CPU seconds
+at width 32 and 1.958461 at width 64. The prescribed ceilings are 32,000
+and 22,000 updates respectively. Compare their halfway and final checkpoints
+with equal weight across seeds. Each fit uses one thread. Training data
+use the model seed, development rows use 7101 and gate rows use 7201.
