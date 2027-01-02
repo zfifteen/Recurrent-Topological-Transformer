@@ -35,3 +35,21 @@ class ReliabilityTests(TestCase):
         a, b = [ordered_batches(104, False, reserved, n) for n in (64000, 128000)]
         for _ in range(10):
             self.assertEqual(next(a), next(b))
+
+    def test_published_decision(self):
+        import json
+        from pathlib import Path
+        from rtt_train.reliability import choose
+        record = json.loads(Path("examples/retrieval-reliability.json").read_text())
+        scores = {name: {int(i): h for i, h in checkpoints.items()}
+                  for name, checkpoints in record["checkpoints"].items()}
+        self.assertEqual(len(scores), 6)
+        for name, values in scores.items():
+            start = 64000 if name.startswith("C1") else 0
+            self.assertEqual(sorted(values), list(range(start+8000, start+64001, 8000)))
+            for hits in values.values():
+                self.assertEqual(len(hits), 3)
+                self.assertTrue(all(0 <= n <= 1280 for n in hits))
+        self.assertEqual(json.loads(json.dumps(choose(scores))), record)
+        self.assertEqual(record["qualified"], {"C1": [103, 105], "C2": [103]})
+        self.assertIsNone(record["recipe"])
