@@ -58,3 +58,25 @@ class PairedRenameTests(TestCase):
         del records[404]
         with self.assertRaises(ValueError):
             decision(records)
+
+
+class GateRecordTests(TestCase):
+    def test_all_letters_at_both_decision_checkpoints(self):
+        import json
+        from pathlib import Path
+        report = json.loads(Path("examples/paired-rename.json").read_text())
+        self.assertEqual(list(report["seeds"]), list(map(str, range(401, 411))))
+        successes = []
+        for seed, rec in report["seeds"].items():
+            self.assertEqual(list(rec["hits"]), list(map(str, range(8000, 64001, 8000))))
+            for step, hits in rec["hits"].items():
+                one, two = rec["by_start"][step]
+                for counts in (one, two):
+                    self.assertEqual(len(counts), 8)
+                    self.assertTrue(all(0 <= n <= 160 for n in counts))
+                self.assertEqual([sum(one), sum(two)], hits)
+            if all(min(rec["hits"][k]) >= 1152 for k in ("56000", "64000")):
+                successes.append(int(seed))
+        self.assertEqual(successes, report["successes"])
+        self.assertEqual(successes, [402, 403, 404, 405, 406, 409])
+        self.assertEqual(report["passed"], len(successes) >= 8)
