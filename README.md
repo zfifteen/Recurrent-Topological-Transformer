@@ -13,6 +13,12 @@ The [motivation](docs/background.md#the-founding-hypothesis) comes from the rang
 
 **The routing claim remains untested.** With full attention, the shared decoder averaged 99.77% on one hop, 65.19% on two and 15.70% on three. No seed reached 90% on three hops. The [multi-step retrieval gate](docs/retrieval.md) stopped the experiment before sparse routing. Scheduling fits are paused.
 
+In a [development comparison](docs/retrieval-diagnostic.md#stage-b-result)
+using familiar cycle structures and unseen written mappings, two of three
+seeds got every answer right with eight passes and mixed training.
+Three-hop accuracy averaged 76.69% across the three seeds. The proposed
+confirmation gate awaits approval.
+
 **Earlier results.** The [shared block](docs/tiny-training.md) memorized two small training batches on ten seeds each. On the [first full training run](docs/trained-routing.md), nine of ten seeds always answered “no”. Adaptive routing scored 49.96% on jointly balanced validation against 50.00% frozen. Grouping matched pairs restored both answers.
 
 [Keeping meeting names fixed](docs/naming.md) made answers more consistent across four descriptions of a graph. On 66 families omitted from fitting, conflicting answers fell from 480 to 361 of 660 graph and seed combinations, then from 495 to 356 with different initial weights. Agreement rose even after accounting for how frequently each model said yes. Neither group showed a clear accuracy gain. Energy is unmeasured.

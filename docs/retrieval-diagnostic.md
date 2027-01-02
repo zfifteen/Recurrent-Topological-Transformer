@@ -137,3 +137,123 @@ One backward step solves precisely the four-cycle and two solve the
 five-cycle for three-hop questions. No choice between those two rules
 solves the longer cycles. The best declared shortcut therefore scores
 40%. The last three rows average reciprocals of eligible set sizes.
+
+## Stage B result
+
+**Eight passes made three-hop retrieval learnable for two of three
+development seeds while preserving shorter walks under mixed training.**
+Neither factor yielded a three-seed mean above 90%, even in combination.
+The central routing claim remains untested. The result concerns previously
+unseen written maps drawn from familiar structures. The original
+structure-transfer gate still failed.
+
+At 64,000 updates, the same two seeds crossed 90% in both eight-pass
+conditions. No four-pass seed did. The blocked curriculum had the
+largest three-hop mean but lost almost all shorter answers. Each cell
+below contains 3,840 attempts per hop across seeds.
+
+| Passes | Order | One hop | Two hops | Three hops | Seeds above 90% on three |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 4 | Mixed | 99.84% | 99.82% | 31.15% | 0/3 |
+| 4 | Ordered | 0.03% | 4.32% | 67.92% | 0/3 |
+| 8 | Mixed | 100.00% | 99.74% | 76.69% | 2/3 |
+| 8 | Ordered | 0.73% | 1.56% | 89.51% | 2/3 |
+
+Each entry here gives one-, two- and three-hop hits out of 1,280 per hop.
+
+| Seed | Four mixed | Four ordered | Eight mixed | Eight ordered |
+| --- | --- | --- | --- | --- |
+| 103 | 1279 / 1280 / 435 | 0 / 0 / 1077 | 1280 / 1280 / 1280 | 26 / 6 / 1173 |
+| 104 | 1275 / 1273 / 287 | 1 / 155 / 500 | 1280 / 1270 / 385 | 2 / 54 / 1098 |
+| 105 | 1280 / 1280 / 474 | 0 / 11 / 1031 | 1280 / 1280 / 1280 | 0 / 0 / 1166 |
+
+With eight passes, 105 first crossed 90% on three hops at 32,000 mixed
+and 48,000 ordered. Seed 103 first crossed at 64,000 in both. None fell
+back below 90% at a later scored checkpoint. Mixed 103 moved from
+474 to 205 to 1,280 correct at the last three scores. Ordered 105 fell
+from 1,239 to 1,166 on the last interval. Ordered 103 scored 1,280 on
+one hop at 16,000 and zero at 32,000, when it scored 1,280 on two.
+These snapshots show instability and loss of shorter skills. They do
+not identify the internal algorithm or the exact update of a transition.
+
+| Three-hop contrast | Mean points | Paired 95% interval |
+| --- | ---: | ---: |
+| Eight minus four, averaged over orders | +33.57 | +19.84 to +47.29 |
+| Ordered minus mixed, averaged over depths | +24.79 | −0.09 to +49.68 |
+| Depth gain with ordered minus depth gain with mixed | −23.96 | −159.75 to +111.83 |
+
+Depth improved three-hop accuracy at both orders for every seed.
+The order and interaction intervals include zero. These t intervals
+have two degrees of freedom and describe variation across seeds on one
+fixed evaluation panel. The eight-pass fits use twice as many shared
+block evaluations. No result establishes a compute-matched advantage.
+[All 96 checkpoint scores and paired effects](../examples/retrieval-diagnostic-b.json)
+are retained, including every low score. All 12 fits completed.
+
+## One proposed revised gate, awaiting approval
+
+If the dense model reliably answers all three retrieval depths on new
+maps, we have a task on which to test the contribution of adaptive routes.
+
+Freeze eight shared passes with **mixed** training for 64,000 updates,
+width 32, Adam 0.001, batch 48, otherwise identical to B. Mixed training
+preserved both shorter walks and gave the same three-hop success count
+as ordered training. Use fresh seeds 301 through 310 and a common new
+panel from seed 7303 with 256 written mappings per shape, disjoint from
+the Stage B evaluation mappings. Exclude those new maps from each
+confirmation fit under any pair order, start or hop. Allow relabeling.
+Keep the same baseline table, checkpoint cadence and exact scoring.
+Cap at 180 CPU minutes. At the final checkpoint require at least 1,152 of
+1,280 correct **at each hop count in the same seed**, for at least eight
+of ten seeds. Failures count against the threshold. This adds a retention
+requirement because the curriculum could succeed at three hops while
+losing one and two. Stop and report either way. The gate and any routing
+comparison each require explicit approval. Neither has started.
+
+## Audit and reproduction
+
+Started from c4c7880 on an Apple M1 Max, arm64 macOS 27.3.1,
+`/usr/local/bin/python` 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0.
+[Plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/3f847ec)
+before fits, A instrument 2624079, A outcome c5ba1a3, B instrument
+6e1ebeb. One CPU thread per process, two processes for A and up to six
+for B. B took 8,586.38 CPU seconds including tabulation and archive
+checks. Replaying the predictions for both stages used another 36.81
+seconds. Charging all replay time to B gives 143.72 of 150 minutes.
+Energy unmeasured. Each fit checked initial states and masks against
+NumPy and unchanged prefixes on all passes.
+
+The local archive holds 104 model and Adam checkpoints, 832,000 rows
+of hop-specific training losses, 108 prediction files, and checksums.
+Loading every checkpoint and scoring its stored prompts reproduced all
+430,080 prediction rows byte for byte. The public JSON files hold counts.
+The [two prior studies](background.md#looped-transformers-on-graph-walks)
+motivate the depth question. No attention routing intervention ran.
+
+Commands below document the completed experiment. They require a fresh
+output directory and are outside the automated test suite. In separate
+processes with OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS
+all set to 1, the A commands were:
+
+```sh
+python -c 'from rtt_train.retrieval_diagnostic import reproduce; reproduce(101)'
+python -c 'from rtt_train.retrieval_diagnostic import reproduce; reproduce(102)'
+python -c 'from rtt_train.retrieval_diagnostic import transfer; transfer()'
+python -c 'import json; from rtt_train.retrieval_report import stage_a; print(json.dumps(stage_a(), indent=2))'
+```
+
+For B only after A met the continuation rule, the following calls used
+the same per-hop generators in every cell. Permutations of the five
+shapes repeat in independently shuffled blocks per hop. The order of
+presentation changes exactly twice in the ordered curriculum.
+
+```sh
+for seed in 103 104 105; do
+  for passes in 4 8; do
+    for order in mixed ordered; do
+      python -c "from rtt_train.retrieval_diagnostic import factorial; factorial($seed,$passes,'$order')"
+    done
+  done
+done
+python -c 'import json; from rtt_train.retrieval_report import stage_b; print(json.dumps(stage_b(), indent=2))'
+```

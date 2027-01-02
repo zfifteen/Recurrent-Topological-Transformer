@@ -8,15 +8,15 @@ Learning multi-step retrieval with full access would let us test whether rearran
 
 **Claim under test.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
 
-**Stopped at Step 1.** [Zero of ten seeds](retrieval.md#gate-result)
-reached 90% on three hops. The central claim is unresolved. No further
-experiments, diagnostics or Step 2 pending direction.
+**Awaiting approval.** The [original gate](retrieval.md#gate-result)
+failed on all ten seeds. In the approved [development diagnostic](retrieval-diagnostic.md#stage-b-result),
+eight passes with mixed training gave perfect results on all three hops
+for two of three seeds on unseen written mappings. The third scored
+385/1,280 on three hops. No cell averaged 90% there. The routing claim
+remains untested. The [revised gate](retrieval-diagnostic.md#one-proposed-revised-gate-awaiting-approval)
+and any routing comparison each need explicit approval. No further runs.
 
-**Next.** The [multi-step retrieval plan](retrieval.md) is conditional
-on clearing its gate. The recent
-dense scheduling fits did not vary the selected routes. Scheduling has
-not shown reliable learning even with all keys, so it cannot yet resolve
-the central claim.
+### Original conditional sequence, stopped
 
 1. Gate on unseen three-hop retrieval with full attention, four shared
    passes, distinct letters and no triangles. Require at least 90% for

@@ -6,6 +6,10 @@ If the shared block learns unseen three-hop chains with all links available, we 
 ten new seeds learned three-hop retrieval to the required 90% accuracy.
 Step 1 failed. We stopped without diagnostics or a routing comparison.
 
+The subsequent [approved development diagnostic](retrieval-diagnostic.md)
+tested familiar structures and held out written mappings. It preserves
+this failure. A revised confirmation gate awaits approval.
+
 ## Gate result
 
 Every seed learned to follow one link. Five reached 90% on two links.

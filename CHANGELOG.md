@@ -1,5 +1,25 @@
 # Research log
 
+## 2027-01-02
+
+### Eight passes solved retrieval for two development seeds
+
+The [diagnostic for #1](docs/retrieval-diagnostic.md) identifies a
+candidate task for testing routing. Four passes on fresh training
+structures gave 25.30% on three hops after 32,000 steps. On a new
+written-map split at 64,000 steps eight passes improved three-hop
+accuracy by 33.57 points averaged over both training orders. Two of
+three seeds answered every question correctly with eight mixed passes.
+The ordered curriculum reached 89.51% on three hops at eight passes
+while losing almost all shorter walks. No cell mean exceeded 90%.
+The old gate remains failed. Confirmation and routing await approval.
+
+Plan 3f847ec. Measured on Apple M1 Max arm64 macOS 27.3.1,
+`/usr/local/bin/python` 3.13.0, NumPy 2.3.5 and torch 2.10.0 from a
+detached worktree at c4c7880. All 138 tests passed. All 104 saved
+checkpoints reproduced their prediction files. Energy unmeasured.
+The scheduling test stayed locked.
+
 ## 2027-01-01
 
 ### The retrieval gate stopped before the routing comparison

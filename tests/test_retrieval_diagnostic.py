@@ -75,3 +75,23 @@ class DiagnosticTests(TestCase):
                 self.assertGreaterEqual(flips, fixed+lost)
                 self.assertEqual(rec["by_shape"]["5+2+1"][h]+fixed-lost, rec["edited"][h])
         self.assertLess(sum(report[s]["fresh"][2] for s in ("101","102")), 9216)
+
+    def test_factorial_record(self):
+        import json
+        from pathlib import Path
+        from statistics import mean
+        report = json.loads(Path("examples/retrieval-diagnostic-b.json").read_text())
+        cells = report["checkpoints"]
+        self.assertEqual(len(cells), 12)
+        for scores in cells.values():
+            self.assertEqual(sorted(map(int, scores)), list(range(8000, 64001, 8000)))
+            for counts in scores.values():
+                self.assertEqual(len(counts), 3)
+                self.assertTrue(all(0 <= k <= 1280 for k in counts))
+        for i, seed in enumerate((103, 104, 105)):
+            a, b, c, d = [cells[f"B-{seed}-{p}-{o}"]["64000"][2] for p in (4, 8)
+                          for o in ("mixed", "ordered")]
+            expected = {"depth": mean([c-a, d-b]), "order": mean([b-a, d-c]),
+                        "interaction": (d-b)-(c-a)}
+            for label, effect in expected.items():
+                self.assertAlmostEqual(report["effects"][label]["paired_pp"][i], effect*100/1280)
