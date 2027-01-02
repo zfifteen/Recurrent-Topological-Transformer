@@ -1,0 +1,13 @@
+{
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "torch": "2.10.0+cpu",
+  "torch_threads": 1,
+  "thread_env": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  }
+}
