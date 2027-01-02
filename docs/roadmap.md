@@ -17,6 +17,11 @@ ten seeds reached 90% on both hops at both final checkpoints. Eight
 were required. No tuning, timing run or separately trained comparison.
 The intervention used the existing checkpoints.
 
+**[Paired renaming](paired-rename.md) also failed the prerequisite.**
+Six of ten fresh seeds met the same rule. Three retained large gaps
+between starting letters. One reached 100% at 64k after missing 56k.
+No sparse arm ran. Keep the two-hop comparison on hold.
+
 We changed the task before obtaining any retrieval routing result.
 The second lookup uses the first answer. Mixed development runs kept
 two-hop performance after learning it while three hops proved unstable.

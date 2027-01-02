@@ -11,6 +11,13 @@ The Recurrent Topological Transformer (RTT) processes an input several times wit
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
+**[Paired renaming](docs/paired-rename.md) left the two-hop shortcut in place.**
+Six of ten fresh seeds passed both checkpoints. Eight were required.
+Three models still solved nearly every question for one starting letter
+and at most 45 of 160 for each other letter. Dense inference took 72.04
+CPU microseconds per correct two-hop answer across all attempts.
+Energy is unmeasured. The sparse training comparison stopped at the gate.
+
 **Changing only attention predictably changed the answer at fixed weights.**
 In [seven models that learned two hops](docs/fixed-weights.md), swapping
 in attention from a one-hop question produced the first stop 99.90% of

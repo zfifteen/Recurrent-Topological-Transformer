@@ -2,6 +2,21 @@
 
 ## 2027-01-02
 
+### Paired renaming left the starting-letter shortcut in place
+
+The [two-hop gate with renamed copies](docs/paired-rename.md) passed
+6/10 fresh seeds against eight required. At 64k seeds 401, 407 and
+408 solved at least 155/160 questions for one letter each, at most
+45/160 for every other letter. Seed 410 missed 56k. Mean final two-hop
+accuracy was 78.72%. No sparse timing or training. Stop here.
+
+Detached base 76cc0d0, plan 4744e4b, training dc079d9, recount 5645c9d,
+[records](examples/paired-rename.json) f2c8b69. Apple M1 Max, macOS
+27.3.1 arm64, Python 3.13.0, NumPy 2.3.5, PyTorch 2.10.0. The gate
+used 85.48 CPU minutes. Dense inference took 72.04 CPU microseconds
+per correct two-hop answer. Energy unmeasured. All 153 tests passed.
+An independent recount verified all 204,800 predictions.
+
 ### Attention selected the answer at fixed weights
 
 [Pattern swaps](docs/fixed-weights.md) met the support rule on the seven

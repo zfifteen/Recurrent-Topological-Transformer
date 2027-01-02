@@ -1,5 +1,128 @@
 # Two-hop retrieval with paired names
 
+## Result
+
+**Pairing renamed graphs did not remove dependence on the starting
+letter.** Three models still solved almost every question for one
+letter and at most 45 of 160 for each of the other seven. The dense
+prerequisite failed again. Whether learning sparse routes improves
+answers at fixed weights remains unresolved.
+
+## Decision
+
+**Six of ten passed. Eight were required.** Every model got all 1,280
+one-hop questions right at both decision checkpoints. Six also got
+every two-hop question right at both. Seed 410 reached a perfect final
+score after missing the 56,000-update threshold. The rule required
+both. We stopped before the sparse timing check and all four arms.
+The 450 CPU minutes for sparse training remain unused.
+
+## Results for every seed
+
+Two-hop hits are out of 1,280. Each final starting-letter column is
+out of 160. The minimum is the lowest final accuracy across starts.
+The [record](../examples/paired-rename.json) contains both hops every
+8,000 updates. Each pair of lists under `by_start` gives one-hop then
+two-hop hits in A through H order.
+
+| Seed | 56k | 64k | A | B | C | D | E | F | G | H | Minimum | Pass |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 401 | 329 | 358 | 20 | 32 | 27 | 37 | 29 | 29 | 24 | 160 | 12.50% | No |
+| 402 | 1280 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | Yes |
+| 403 | 1280 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | Yes |
+| 404 | 1280 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | Yes |
+| 405 | 1280 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | Yes |
+| 406 | 1280 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | Yes |
+| 407 | 349 | 421 | 35 | 160 | 39 | 34 | 38 | 40 | 45 | 30 | 18.75% | No |
+| 408 | 246 | 337 | 30 | 29 | 27 | 22 | 155 | 27 | 23 | 24 | 13.75% | No |
+| 409 | 1280 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | Yes |
+| 410 | 342 | 1280 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 160 | 100.00% | No |
+
+Mean two-hop accuracy rose from 69.89% at 56k to 78.72% at 64k
+(10,076 of 12,800). The untruncated final 95% Student interval across
+ten seeds is 54.18% to 103.26%. It describes seed variation on this
+panel. The upper endpoint exceeds the physical maximum of 100%.
+
+### Measured compute
+
+| Seed | Fit CPU s | Fit wall s | Two-hop CPU ms | Two-hop wall ms |
+| --- | ---: | ---: | ---: | ---: |
+| 401 | 524.94 | 538.10 | 73.211 | 73.315 |
+| 402 | 525.62 | 538.94 | 72.642 | 72.671 |
+| 403 | 525.73 | 539.02 | 72.395 | 72.444 |
+| 404 | 526.29 | 539.68 | 72.096 | 72.152 |
+| 405 | 527.00 | 540.30 | 72.844 | 72.909 |
+| 406 | 498.55 | 504.65 | 72.889 | 72.983 |
+| 407 | 498.77 | 504.94 | 72.299 | 72.328 |
+| 408 | 499.11 | 505.30 | 72.482 | 72.543 |
+| 409 | 499.95 | 506.07 | 72.535 | 72.619 |
+| 410 | 499.70 | 505.82 | 72.436 | 72.512 |
+
+The fits used 5,125.66 CPU seconds through final scoring. Including
+reporting and independent recount, the measured total was **85.48 of
+100 CPU minutes**. Five single-thread processes ran concurrently.
+Fit wall times overlap. CPU times include process startup. Fit wall
+timers start inside the fit. Both end before the final checkpoint write.
+
+The last two columns time one warm inference sweep of 1,280 two-hop
+questions per model. Across all 12,800 attempts, CPU and wall time
+were 0.725829 s and 0.726476 s. That is 56.71 and 56.76 microseconds
+per attempt, or **72.04 CPU and 72.10 wall microseconds per correct
+answer** including failed attempts. These times exclude training,
+checkpoint loading and reference checks.
+
+Four passes each compute six 19 by 32 projections with 32 by 32
+matrices and two attention products of 19 by 19 by 32 multiply-adds.
+The final head adds 32 by 256 multiply-adds. Counting two operations
+per multiply-add gives 1,135,104 forward matrix FLOPs per attempt,
+or 1,441,974 per correct answer. Elementwise work is outside this
+count. Energy is unmeasured. No sparse cost comparison was made.
+
+## Limits
+
+Seven seeds passed the [earlier gate](two-hop.md) on this same panel.
+This run changed seeds and replaced half the independent prompts with
+renamed copies. The difference of one pass does not isolate an effect
+of the consistency penalty. The per-letter counts show that the failure
+pattern persisted. They cannot establish which graph information a
+model used. The [dense attention swaps](fixed-weights.md) stand.
+
+### Parked questions
+
+Why did seeds 401, 407 and 408 retain one strong letter while 410 regained full accuracy?
+
+## Next decision
+
+Decide whether to redesign the two-hop training test or end this line.
+Keep the gate closed pending that decision.
+
+## Verification and reproduction
+
+Fresh detached base 76cc0d0 on Apple M1 Max, macOS 27.3.1 arm64,
+`/usr/local/bin/python` 3.13.0, NumPy 2.3.5 and PyTorch 2.10.0.
+[Plan 4744e4b](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/4744e4b)
+preceded training at dc079d9, recount code at 5645c9d and records at
+f2c8b69. NumPy and prefix checks passed before training. All 80 model
+and Adam checkpoints, 640,000 loss rows and 204,800 predictions were
+checked. A separate walk over the raw pairs reproduced all letter
+counts and the decision. Timed answers matched saved predictions. All 153 local tests passed.
+The [record](../examples/paired-rename.json) includes checkpoint and
+ordered training data hashes. Cross-host reproduction remains open
+in [#19](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/19).
+
+Commands for the completed run in a fresh output directory follow.
+Timing varies by host and load. The stop remains in effect.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+for seed in 401 402 403 404 405 406 407 408 409 410; do
+  python -c "from rtt_train.paired_rename import gate; gate($seed)"
+done
+python -m rtt_train.rename_report
+```
+
+## Original plan
+
 A reliable dense baseline would let us test whether selecting new sparse
 links improves two-hop answers and whether the gain survives replacing
 those links at fixed weights.
