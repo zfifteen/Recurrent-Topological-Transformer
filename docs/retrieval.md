@@ -141,30 +141,93 @@ learnability. It does not test the routing claim.
 
 ## Step 2, conditional on a pass and report
 
-If an adaptive block outperforms both a separately trained frozen block and unrelated routes at its own weights, the evidence will favor the claim that rearranging communication adds capability.
+If learned routing beats a changing schedule that sees every earlier
+position, a frozen policy and unrelated routes at the same weights,
+we gain evidence that choosing communication for the problem adds capability.
 
-Use the frozen recipe, same training streams and initialization for ten
-paired seeds. Train separately within 600 CPU minutes.
+**Draft only. No routing is authorized.** Require the
+[reliability decision and confirmation](retrieval-reliability.md), a
+report to Fate and separate approval of the design and CPU budget.
+Use the winning frozen recipe from the gate, the same ten seeds 301 to
+310, and the exact gate prompts, streams, initialization, update count
+and order for every paired fit. Width 32, Adam 0.001, 48 questions per
+update, single shared block, no meeting bias or triangles. Reuse the
+gate fits as the dense eight-pass reference. No further tuning.
 
-| Arm | Earlier keys | Passes | Policy |
-| --- | ---: | ---: | --- |
-| A | 3 | 4 | Reselect every pass |
-| B | 3 | 4 | Keep the first support with `freeze=True` in training and evaluation |
-| C | 3 | 1 | One pass |
-| D | All | 4 | Full reference |
+Train each sparse arm separately with three earlier keys where available
+and self-attention. Train and score with the same rule.
 
-Also evaluate A at its own weights with frozen routes and routes replayed
-from a different prompt. Primary comparison is A minus B on unseen
-three-hop prompts. Predict that the gap increases from one to three hops.
-Report A versus D separately. Scores remain dense. Make no efficiency or
-energy claim.
+| Arm | Passes | Earlier keys |
+| --- | ---: | --- |
+| A adaptive | 8 | Reselect on each pass using current scores |
+| B frozen | 8 | Use the first pass set on all passes, freeze=True |
+| C scheduled | 8 | Predetermined changing sets independent of content |
+| D one pass | 1 | Select once by score |
 
-Support requires A minus B and A minus replay each at least five percentage
-points with positive lower paired 95% interval bounds. Count against the
-claim if A learns yet the upper A minus B bound is below five points.
-Everything else is inconclusive, including failure to learn one hop.
-Selected indices receive no gradient. Report inability to learn as a
-training problem.
+### Scheduled exposure
+
+Before training, use Python Random(7304) once. For each query index i
+from 0 to 18 in order, shuffle the list of its i earlier indices.
+For i greater than three, read the next three entries on each pass
+from this circular list, starting at offset 3t on zero-based pass t.
+The 24 consecutive slots cover every earlier position at least once
+because i is at most 18. Consecutive sets differ: a shift of three
+on a circle of more than three cannot preserve that consecutive triple.
+For i at most three, every legal key is already required. Changing those
+sets would break the budget or causality. Use all of them on every pass.
+Self stays available separately. Save the masks and verify coverage,
+changes wherever possible, cardinality and causality before any fit.
+
+Use this single schedule across prompts, seeds and training and scoring.
+Compute attention weights from each recipient's current scores over
+the allowed keys. Keep the dense scoring and selection work in each
+multi-pass arm, overriding only the support. A frozen support can carry
+new information indirectly through evolving earlier states. C guarantees
+direct coverage, while A can revisit keys. Report actual distinct keys
+and support changes by pass. The estimand concerns this one schedule.
+A win alone cannot establish superiority to every fixed schedule.
+
+### Fixed weights and decision
+
+Also evaluate A with its own first-pass support frozen and with all eight
+supports from a different evaluation prompt. Within each hop, shuffle
+the fixed panel indices with Random(7305) in hop order and assign each
+recipient the next donor in that cycle. Save donor IDs. Each hop has
+one row per mapping so donors have different maps. Generate donor masks
+in ordinary adaptive runs at A's weights. Replay only those masks,
+recomputing the recipient's attention and values. Check identity replay,
+NumPy agreement and causality before interpreting any contrasts.
+
+Primary: A minus C in final three-hop answer accuracy. Secondary: A
+minus B. Also report A minus donor replay, A minus same-weight frozen,
+A minus D and A minus dense separately, each by hop. Predict larger
+A minus C and A minus B gaps at three hops than one. Report every seed,
+failure, per-seed difference and paired two-sided 95% t interval over
+the ten seeds, conditional on the panel and schedule. Use percentage
+points and all 1,280 attempts per hop per seed. Save checkpoints, losses
+and predictions on the same cadence as the gate.
+
+Support requires A minus C, A minus B and A minus replay **each**
+at least five points with a positive lower paired bound on three hops.
+A reliable shortfall (upper bound below five points for A minus C or
+A minus B after learning) counts against that contrast's predicted
+magnitude. Report uncertainty otherwise. If A fails to learn even one
+hop, or fits are incomplete, call the test inconclusive. Selection
+indices receive no gradient. Failure to train does not resolve the
+capability claim. Dense scores remain. No efficiency or energy claim.
+
+### CPU planning estimate before any routing run
+
+Stage B dense training and scoring on the M1 Max averaged 505.55 CPU
+seconds per four-pass fit and 924.80 per eight-pass fit at 64,000 updates.
+Linear extrapolation by pass count gives 191.11 seconds for one pass.
+Ten seeds times three eight-pass arms and one single-pass arm therefore
+give a dense proxy of 494 CPU minutes per 64,000 updates. Allowing an
+assumed 25% to 50% extra for stable top-k sorting, mask checks, recording
+and intervention scoring gives about **620 to 745 CPU minutes for C2**
+or **1,240 to 1,490 for C1**. These are planning allowances, not measured
+sparse runtime or a hard bound. The full-attention fits are reused. Both
+estimates exceed the former 600-minute budget. No sparse pilot was run.
 
 ## Step 3, only with support
 

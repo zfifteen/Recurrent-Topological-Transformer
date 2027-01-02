@@ -81,8 +81,11 @@ questions by hop count in RTT still supervises just the final answer.
 
 Neither study tests the specific sparse support comparison in the
 [RTT protocol](retrieval.md#step-2-conditional-on-a-pass-and-report).
-Does reselecting three earlier keys each pass improve unseen accuracy
-against separately training with the first selection frozen, and does
-replaying another prompt's selections hurt at the adaptive model's own
-weights? That comparison still requires a learnable task and approval.
-The [development diagnostic](retrieval-diagnostic.md) uses dense attention throughout.
+Does reselecting three earlier keys on each of eight passes improve
+unseen accuracy over a fixed content-independent schedule that also
+changes the keys and guarantees full direct coverage? RTT also requires
+a gain over a separately trained frozen-support model and over replaying
+other prompts' masks at the adaptive model's own weights. This tests the
+choice of allowed edges separately from the weighting of those edges.
+Neither the [development diagnostic](retrieval-diagnostic.md) nor the
+[reliability study](retrieval-reliability.md) runs this routing test.
