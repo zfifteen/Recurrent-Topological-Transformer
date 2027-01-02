@@ -2,6 +2,85 @@
 
 If the shared block learns unseen three-hop chains with all links available, we can meaningfully test whether changing communication routes helps it follow those chains.
 
+**The central claim remains untested.** Even with full attention, none of
+ten new seeds learned three-hop retrieval to the required 90% accuracy.
+Step 1 failed. We stopped without diagnostics or a routing comparison.
+
+## Gate result
+
+Every seed learned to follow one link. Five reached 90% on two links.
+On three links the best seed got 185 of 1,024 right (18.07%). The gate
+required at least eight seeds with 922 or more correct. All ten runs
+completed their 32,000 updates. The same 3,072 fixed evaluation prompts
+were used for every seed. Each hop has 1,024 questions.
+
+| Predictor | One hop | Two hops | Three hops |
+| --- | ---: | ---: | ---: |
+| Uniform chance among eight letters | 12.50% | 12.50% | 12.50% |
+| Copy the start | 0% | 0% | 0% |
+| Return the first target | 100% | 0% | 0% |
+| Full attention, mean of ten seeds | 99.77% | 65.19% | 15.70% |
+
+The three-hop mean has a 95% Student t interval of 14.71% to 16.70%
+over the ten seed accuracies, conditional on these evaluation prompts.
+The seed count decides the gate. Dense attention offered every earlier
+key on every pass. This result cannot decide whether changing sparse
+routes helps or hurts.
+
+| Seed | One-hop hits | Two-hop hits | Three-hop hits | Three-hop accuracy |
+| ---: | ---: | ---: | ---: | ---: |
+| 201 | 1024 | 136 | 138 | 13.48% |
+| 202 | 1024 | 1024 | 160 | 15.63% |
+| 203 | 1024 | 1020 | 185 | 18.07% |
+| 204 | 1005 | 161 | 162 | 15.82% |
+| 205 | 1022 | 270 | 171 | 16.70% |
+| 206 | 1024 | 1024 | 169 | 16.50% |
+| 207 | 1023 | 1023 | 168 | 16.41% |
+| 208 | 1024 | 1024 | 163 | 15.92% |
+| 209 | 1024 | 161 | 151 | 14.75% |
+| 210 | 1022 | 832 | 141 | 13.77% |
+
+[Gate records](../examples/retrieval-gate.json) and
+[development records](../examples/retrieval-development.json) give
+hit counts by increasing hop count. Each baseline row gives attempts,
+start-letter hits and one-hop hits. Chance is exact by construction.
+No scheduling validation or held-out test scoring occurred.
+
+## Reproduction record
+
+The [plan](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/7f43ffd)
+preceded measurement. We pinned the timed limits at 005e603 and
+[froze the recipe](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/cbaa253)
+before confirmation. The [generator](../retrieval.py) and
+[training code](../rtt_train/retrieve.py) use fixed seeds. All 24
+combinations of answer and hop occur twice per update. The two evaluation
+families at each stage are disjoint from every training mapping, even
+after renaming and reordering. The query starts in a longest cycle.
+Self-links off the traversed path are allowed. This choice makes the
+evaluation a transfer across cycle structures.
+
+Apple M1 Max, macOS 27.3.1 arm64, Python 3.13.0, NumPy 2.3.5 and PyTorch
+2.10.0. Four workers with one CPU thread each. Process-tree user plus
+system time for calibration, development and confirmation was 4.61,
+2,000.69 and 2,134.85 seconds respectively, **69.00 CPU minutes** in
+total against 120. Wall times were 4.77, 522.17 and 632.27 seconds.
+The work included fresh prompt generation, training, initial NumPy
+checks and scoring. Energy was unmeasured.
+
+The [tests](../tests/test_retrieval.py) check the walks independently,
+verify the cycle split and balance, change the suffix to check causality
+and compare all four passes with NumPy. Run `python retrieval.py` for
+the worked examples and `python -m unittest discover -s tests -v` for
+regression tests. The following commands record how the two published
+measurements were produced. They are not part of CI or scheduled work
+while the stop rule is in force.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -c 'from rtt_train.retrieve import develop; develop()'
+python -m rtt_train.retrieve
+```
+
 ## Step 1 plan, committed before measurement
 
 A prompt has eight directed source-target pairs, the starting letter, a digit

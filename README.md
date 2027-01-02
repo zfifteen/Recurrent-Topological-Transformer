@@ -11,7 +11,7 @@ The Recurrent Topological Transformer (RTT) processes an input several times wit
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-**Active experiment.** The [multi-step retrieval gate](docs/retrieval.md) checks whether the shared decoder can follow three links on unseen mappings before we compare routes. Scheduling fits are paused.
+**The routing claim remains untested.** With full attention, the shared decoder averaged 99.77% on one hop, 65.19% on two and 15.70% on three. No seed reached 90% on three hops. The [multi-step retrieval gate](docs/retrieval.md) stopped the experiment before sparse routing. Scheduling fits are paused.
 
 **Earlier results.** The [shared block](docs/tiny-training.md) memorized two small training batches on ten seeds each. On the [first full training run](docs/trained-routing.md), nine of ten seeds always answered “no”. Adaptive routing scored 49.96% on jointly balanced validation against 50.00% frozen. Grouping matched pairs restored both answers.
 

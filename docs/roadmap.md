@@ -8,7 +8,12 @@ Learning multi-step retrieval with full access would let us test whether rearran
 
 **Claim under test.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
 
-**Next.** Follow the [multi-step retrieval plan](retrieval.md). The recent
+**Stopped at Step 1.** [Zero of ten seeds](retrieval.md#gate-result)
+reached 90% on three hops. The central claim is unresolved. No further
+experiments, diagnostics or Step 2 pending direction.
+
+**Next.** The [multi-step retrieval plan](retrieval.md) is conditional
+on clearing its gate. The recent
 dense scheduling fits did not vary the selected routes. Scheduling has
 not shown reliable learning even with all keys, so it cannot yet resolve
 the central claim.
@@ -79,7 +84,7 @@ The [first trained comparison](trained-routing.md) changed three of 4,240 valida
 
 [Measuring loss on the fitting rows](fit-loss.md) showed that none of the 80 dense fits finished below 0.68 nats after 134 updates. On two disjoint batches of 64 prompts, 600 full-batch steps gave seven perfect fits with true labels and seven with shuffled labels. True minus shuffled was +3.906 and -2.656 points. Both intervals included zero. Thirteen of 34 fits that crossed 0.68 ended above it.
 
-**Next.** The [retrieval gate](retrieval.md) supersedes scheduling work.
+**Next.** The [retrieval gate](retrieval.md) supersedes scheduling work. Its stop rule is active.
 
 The [first triangle comparison](triangle-routing.md) reproduced the missing triangles and tested two deterministic remedies. The fixed-budget swap tied the baseline with triangle gain one. Keep score routing as the default.
 
@@ -98,7 +103,7 @@ Implement matched rewiring and keep complete records of which examples admit val
 Follow the [Apple silicon plan](pretrained.md). Claude proposed introducing recurrence and sparsity incrementally. Preserve every original layer so that an unmodified one-pass execution can serve as the control.
 
 1. **Available.** The [scheduler](../retrofit.py) reuses middle layers and bypasses the bridge on the first pass. Synthetic tests check order, reuse and exact one-pass outputs.
-2. **Next.** Complete the [retrieval plan](retrieval.md) before revisiting this track. Deferred work would connect SmolLM2-135M to MLX and verify logits against the intact checkpoint before any updates. Record the model revision, backend and numerical tolerances.
+2. **Next.** The [retrieval plan](retrieval.md) takes priority. Its stop rule is active. Deferred work would connect SmolLM2-135M to MLX and verify logits against the intact checkpoint before any updates. Record the model revision, backend and numerical tolerances.
 3. Freeze the original weights, install LoRA and a re-entry bridge, then test increasing recurrent depth. Introduce the triangle gain from zero and progressively reduce the key budget.
 4. Compare score routing, topology-aware swaps and variable budgets under matched conditions. Check retention and measure energy per correct answer. Repeat with Qwen2.5-0.5B-Instruct after the smaller model passes the checks.
 

@@ -109,3 +109,25 @@ class ModelTests(unittest.TestCase):
         from rtt_train.retrieve import evaluation, shortcuts
         for shapes in (DEVELOPMENT, GATE):
             self.assertEqual(shortcuts(evaluation(shapes)), [[1024,0,1024],[1024,0,0],[1024,0,0]])
+
+    def test_frozen_recipe_and_gate_record(self):
+        from importlib.util import find_spec
+        if not find_spec("torch"):
+            self.skipTest("Requires torch")
+        import json
+        from pathlib import Path
+        from rtt_train.retrieve import choose, FROZEN
+
+        dev = json.loads(Path("examples/retrieval-development.json").read_text())
+        gate = json.loads(Path("examples/retrieval-gate.json").read_text())
+        self.assertEqual(choose(dev), FROZEN)
+        self.assertEqual([r["seed"] for r in gate["runs"]], list(range(201, 211)))
+        passed = 0
+        for r in gate["runs"]:
+            self.assertEqual((r["steps"], r["width"], r["rate"]), FROZEN)
+            self.assertEqual(r["completed"], r["steps"])
+            hits = r["hits"][str(r["steps"])]
+            self.assertEqual(len(hits), 3)
+            self.assertTrue(all(0 <= n <= 1024 for n in hits))
+            passed += 10 * hits[2] >= 9 * 1024
+        self.assertEqual(passed, 0)

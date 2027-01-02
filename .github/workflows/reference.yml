@@ -36,23 +36,28 @@ jobs:
           python scheduling.py --seed 17 --views 4
           diff -u examples/scheduling-manifest.json runs/scheduling/manifest.json
       - name: Reproduce the triangle policy comparison and permutation bands
-        if: matrix.python == '3.12'
+        if: ${{ false }}  # Paused scheduling readout fits.
         env:
           OPENBLAS_NUM_THREADS: "1"
         run: |
           python routing_comparison.py > runs/routing-comparison.json
           diff -u examples/routing-comparison.json runs/routing-comparison.json
-      - name: Reproduce the joint pilot power calculation
+      - name: Check the joint scheduling manifest
         if: matrix.python == '3.13'
         env:
           OPENBLAS_NUM_THREADS: "1"
         run: |
           python scheduling.py --joint --seed 17 --views 4
           diff -u examples/joint-manifest.json runs/joint/manifest.json
+      - name: Reproduce the joint pilot power calculation
+        if: ${{ false }}  # Paused scheduling readout fits.
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
           python power.py > runs/power.json
           diff -u examples/power.json runs/power.json
       - name: Reproduce tiny training against the E1a tolerances
-        if: false  # Scheduling fits paused for the retrieval gate.
+        if: ${{ false }}  # Scheduling fits paused for the retrieval gate.
         env:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
@@ -62,7 +67,7 @@ jobs:
           python -m rtt_train.check_tiny
 
   retrain:
-    if: false  # Preserve the historical scheduling recipes without launching fits.
+    if: ${{ false }}  # Preserve the historical scheduling recipes without launching fits.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:

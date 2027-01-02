@@ -2,6 +2,19 @@
 
 ## 2027-01-01
 
+### The retrieval gate stopped before the routing comparison
+
+The central claim remains untested. In [Step 1](docs/retrieval.md) for
+#1, full attention reached 99.77%, 65.19% and 15.70% on one, two and
+three hops. Zero of ten new seeds reached 90% on three hops. We used
+69.00 of 120 CPU minutes and stopped. No diagnostic follow-up or Step 2.
+
+The [roadmap](docs/roadmap.md) supersedes earlier scheduling plans.
+Scheduling fits, rankings, edge order, mixed-order training and taper
+are paused. CI keeps reference tests and data manifest checks while
+skipping scheduling fits, including the pilot readouts. All earlier
+results are retained. The scheduling test remains locked.
+
 ### Accuracy followed the edge order used in training
 
 For #17 and #1, [420 reversed-list fits](docs/reordered.md) on the same
