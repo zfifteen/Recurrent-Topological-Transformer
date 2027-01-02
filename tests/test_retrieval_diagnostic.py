@@ -62,3 +62,16 @@ class DiagnosticTests(TestCase):
         self.assertEqual(["".join(sorted(t[17] for t, _ in group)) for group in ordered],
                          ["1"*48]*33 + ["1"*16+"2"*32] + ["2"*48]*32
                          + ["2"*32+"3"*16] + ["3"*48]*33)
+
+    def test_training_shape_totals(self):
+        import json
+        from pathlib import Path
+        report = json.loads(Path("examples/retrieval-diagnostic-a.json").read_text())
+        for seed, expected in (("101", 252), ("102", 311)):
+            rec = report[seed]
+            self.assertEqual(rec["development"]["32000"][2], expected)
+            self.assertEqual(list(map(sum, zip(*rec["by_shape"].values()))), rec["fresh"])
+            for h, (flips, fixed, lost) in enumerate(rec["flips_fixed_lost"]):
+                self.assertGreaterEqual(flips, fixed+lost)
+                self.assertEqual(rec["by_shape"]["5+2+1"][h]+fixed-lost, rec["edited"][h])
+        self.assertLess(sum(report[s]["fresh"][2] for s in ("101","102")), 9216)

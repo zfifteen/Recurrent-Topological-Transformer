@@ -1,6 +1,5 @@
 """Count the saved development predictions without running any model."""
 import csv
-import json
 from collections import Counter
 from statistics import mean
 
@@ -85,3 +84,34 @@ def stage_a():
             edited=hits(pairs), flips_fixed_lost=[
                 list(map(sum, zip(*(row[1:] for row in changes if row[0] == h)))) for h in "123"])
     return report
+
+
+def stage_b():
+    from statistics import stdev
+    from rtt_train.retrieval_diagnostic import written_panel
+    panel, _ = written_panel()
+    targets = dict(panel)
+    cells = {}
+    for seed in (103, 104, 105):
+        for passes in (4, 8):
+            for order in ("mixed", "ordered"):
+                name = f"B-{seed}-{passes}-{order}"
+                scores = {}
+                for step in range(8000, 64001, 8000):
+                    data = read(ROOT / name / f"{step}.csv")
+                    if data.keys() != targets.keys():
+                        raise ValueError("Wrong evaluation panel")
+                    scores[step] = hits(data)
+                cells[name] = scores
+
+    effects = []
+    for seed in (103, 104, 105):
+        a, b, c, d = [100*cells[f"B-{seed}-{p}-{o}"][64000][2]/1280
+                      for p in (4, 8) for o in ("mixed", "ordered")]
+        effects.append(((c-a+d-b)/2, (b-a+d-c)/2, d-c-b+a))
+    intervals = {}
+    for label, values in zip(("depth", "order", "interaction"), zip(*effects)):
+        mid = mean(values)
+        half = 4.302652729696142 * stdev(values) / 3**.5
+        intervals[label] = dict(paired_pp=values, mean_pp=mid, ci95_pp=[mid-half, mid+half])
+    return dict(baselines_pct=panel_checks(targets, 32), checkpoints=cells, effects=intervals)
