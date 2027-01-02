@@ -2,7 +2,7 @@
 
 If the shared block learns unseen three-hop chains with all links available, we can meaningfully test whether changing communication routes helps it follow those chains.
 
-**The central claim remains untested.** Even with full attention, none of
+**The three-hop gate failed.** Even with full attention, none of
 ten new seeds learned three-hop retrieval to the required 90% accuracy.
 Step 1 failed. We stopped without diagnostics or a routing comparison.
 
@@ -10,7 +10,9 @@ The subsequent [approved development diagnostic](retrieval-diagnostic.md)
 tested familiar structures and held out written mappings. It preserves
 this failure. [Stage C](retrieval-reliability.md#result) failed to
 select a reliable recipe. Three-hop work is paused. The later
-[two-hop study](two-hop.md) stopped at seven of ten passes.
+[two-hop study](two-hop.md) stopped at seven of ten passes. A subsequent
+[attention swap](fixed-weights.md) used the saved two-hop models and
+met the support rule for causal selection at fixed weights.
 
 ## Gate result
 

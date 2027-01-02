@@ -4,14 +4,18 @@
 
 ## Central claim and active plan
 
-Learning multi-step retrieval with full access would let us test whether rearranging communication improves capability while the weights stay the same.
+Changing attention alone selected the predicted answer in seven dense
+models that learned two hops. The [fixed-weight test](fixed-weights.md)
+met its support rule. The first stop appeared 99.90% of the time after
+a one-hop swap. In exploratory transfer, seed 306 rose from 13.52% to
+96.02% with seed 307's patterns. Stop here. No new training.
 
 **Claim under test.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
 
-**Stopped at the [two-hop gate](two-hop.md#gate-result).** Seven of
+**The [two-hop gate](two-hop.md#gate-result) still failed.** Seven of
 ten seeds reached 90% on both hops at both final checkpoints. Eight
-were required. No tuning, timing run or routing comparison. The routing
-claim is untested.
+were required. No tuning, timing run or separately trained comparison.
+The intervention used the existing checkpoints.
 
 We changed the task before obtaining any retrieval routing result.
 The second lookup uses the first answer. Mixed development runs kept

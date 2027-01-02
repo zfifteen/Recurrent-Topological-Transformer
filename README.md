@@ -11,10 +11,18 @@ The Recurrent Topological Transformer (RTT) processes an input several times wit
 
 The [motivation](docs/background.md#the-founding-hypothesis) comes from the range of tasks the brain performs within tight limits on space and energy. RTT tests whether choosing the right connections at each step helps a model solve more unseen problems within a fixed parameter count and energy budget.
 
-**The routing claim remains untested.** In the [two-hop gate](docs/two-hop.md),
+**Changing only attention predictably changed the answer at fixed weights.**
+In [seven models that learned two hops](docs/fixed-weights.md), swapping
+in attention from a one-hop question produced the first stop 99.90% of
+the time. Reordering the donor pairs produced the predicted letter at
+the new position 94.24% of the time. Renaming letters preserved 98.125%
+accuracy. Restricting these dense models to five earlier keys scored
+54.62%. The separately trained sparse comparison remains open.
+
+In the [two-hop gate](docs/two-hop.md),
 seven of ten full-attention runs scored at least 90% on both one- and
 two-hop questions at 56,000 and 64,000 updates. Eight were required.
-The study stopped before sparse routing.
+The gate stopped before sparse training.
 
 In the earlier three-hop gate with full attention, the shared decoder averaged 99.77% on one hop, 65.19% on two and 15.70% on three. No seed reached 90% on three hops. The [multi-step retrieval gate](docs/retrieval.md) stopped the experiment before sparse routing. Scheduling fits are paused.
 

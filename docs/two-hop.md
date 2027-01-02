@@ -4,13 +4,14 @@ Two hops can test whether changing communication helps the model use the first l
 
 ## Gate result
 
-**Seven of ten seeds met the learning rule. Eight were required.** The
-routing claim remains untested on this task. Full attention averaged
+**Seven of ten seeds met the learning rule. Eight were required.** A later
+[fixed-weight intervention](fixed-weights.md) used these checkpoints
+without reopening the gate. Full attention averaged
 99.96% and 82.68% on one and two hops at 56,000 updates, then 99.98%
 and 82.91% at 64,000. All seeds cleared one hop at both checkpoints.
 Seeds 302, 304 and 306 missed two hops at both. All fits completed.
 We stopped before the 200-update timing run. No sparse model, replay
-intervention or tuning run was started.
+intervention or tuning run was started during the gate.
 
 Each entry gives one-hop / two-hop correct out of 1,280 per hop.
 The two bold columns decide the gate. Both counts in both columns

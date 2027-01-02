@@ -2,6 +2,24 @@
 
 ## 2027-01-02
 
+### Attention selected the answer at fixed weights
+
+[Pattern swaps](docs/fixed-weights.md) met the support rule on the seven
+dense models selected for learning two hops. One-hop and reordered donors
+produced the predicted answers 99.90% and 94.24% of the time. Renaming
+kept 98.125% accuracy. Own beat Frozen and Average by 87.91 and 93.42
+points. Top five scored 54.62%. Exploratory transfer from 307 to 306
+raised accuracy from 13.52% to 96.02%. The gate remains failed at 7/10.
+No new fits or separately trained comparison. Stop here.
+
+For #1 and #19, fresh detached base a26a7d8, plan c2c3ea0, evaluation
+a55d598. Apple M1 Max, macOS 27.3.1 arm64, `/opt/homebrew/bin/python`
+3.13.0, NumPy 2.3.5, PyTorch 2.10.0. Inference took 12.25 CPU seconds
+of 900. Energy unmeasured. All 149 local tests passed, including Metal
+parity. NumPy and exact self replay passed. An independent recount
+verified the decision from individual predictions. #19's cross-host
+training question stays open. Scheduling and its test stay locked.
+
 ### Two-hop gate stopped one seed short
 
 The routing claim remains untested. We [switched to two hops](docs/two-hop.md)
