@@ -150,3 +150,65 @@ def transfer():
         total += hits[2]
         print(d, hits, predict(model, pairs, d / "matched.csv"), process_time())
     print("Three-hop", total, "/", 10240, "stop" if total >= 9216 else "continue")
+
+
+def mapping(t):
+    return "".join(y for _, y in sorted(zip(t[:16:2], t[1:16:2])))
+
+
+def written_panel():
+    rng = Random(7302)
+    panel, reserved = [], set()
+    shifts = [str.maketrans(LETTERS, LETTERS[i:] + LETTERS[:i]) for i in range(8)]
+    for shape in TRAIN:
+        groups = 0
+        while groups < 32:
+            t = prompt(rng, shape, 1, "A")
+            orbit = [t.translate(shift) for shift in shifts]
+            keys = set(map(mapping, orbit))
+            if len(keys) != 8 or keys & reserved:
+                continue
+            groups += 1
+            reserved.update(keys)
+            for text in orbit:
+                edges = [text[i:i+2] for i in range(0, 16, 2)]
+                for h in "123":
+                    rng.shuffle(edges)
+                    query = "".join(edges) + text[16] + h + "?"
+                    panel.append((query, path(query)[-1]))
+    return panel, reserved
+
+
+def hop_rows(seed, hop, reserved):
+    # Independent streams make the prompt set identical under both orders.
+    rng = Random(10*seed + hop)
+    shapes = list(TRAIN)
+    seen = set()
+    while True:
+        rng.shuffle(shapes)
+        for shape in shapes:
+            for a in LETTERS:
+                t = prompt(rng, shape, hop, a)
+                while t in seen or mapping(t) in reserved:
+                    t = prompt(rng, shape, hop, a)
+                seen.add(t)
+                yield t, a
+
+
+def ordered_batches(seed, ordered, reserved, steps=64000):
+    streams = [hop_rows(seed, h, reserved) for h in (1, 2, 3)]
+    rng = Random(seed)
+    for step in range(steps):
+        rows = []
+        for j in range(3):
+            index = (3*step + j)//steps if ordered else j
+            rows.extend(next(streams[index]) for _ in range(16))
+        rng.shuffle(rows)
+        yield rows
+
+
+def factorial(seed, passes, order):
+    panel, reserved = written_panel()
+    stream = ordered_batches(seed, order == "ordered", reserved)
+    directory = ROOT / f"B-{seed}-{passes}-{order}"
+    fit(directory, seed, passes, stream, 64000, panel, 525 if passes == 4 else 955)

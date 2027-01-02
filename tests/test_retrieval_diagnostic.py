@@ -31,3 +31,34 @@ class DiagnosticTests(TestCase):
                     edited.add(matched(t))
         self.assertEqual(len(edited), 3072)
         self.assertEqual(panel_checks(panel, 128)[2][:6], [0, 0, 20, 20, 40, 40])
+
+    def test_mapping_split(self):
+        from rtt_train.retrieval_diagnostic import mapping, written_panel
+        from rtt_train.retrieval_report import panel_checks
+        panel, reserved = written_panel()
+        self.assertEqual(len(reserved), 1280)
+        self.assertEqual(Counter(mapping(t) for t, _ in panel), Counter(dict.fromkeys(reserved, 3)))
+        self.assertEqual(panel_checks(dict(panel), 32)[2][:6], [0, 0, 20, 20, 40, 40])
+        for t, a in panel:
+            self.assertEqual(path(t)[-1], a)
+            self.assertEqual(len(set(path(t))), int(t[17])+1)
+            self.assertEqual(mapping(t), mapping(t[2:16]+t[:2]+"H3?"))
+
+    def test_same_exposure(self):
+        from rtt_train.retrieval_diagnostic import mapping, ordered_batches, written_panel
+        from rtt_train.retrieval_report import shape
+        _, reserved = written_panel()
+        mixed, ordered = [list(ordered_batches(103, order, reserved, 100)) for order in (False, True)]
+        for group in mixed:
+            self.assertEqual(Counter(t[17] for t, _ in group), Counter(dict.fromkeys("123", 16)))
+        self.assertEqual(sorted(r for group in mixed for r in group),
+                         sorted(r for group in ordered for r in group))
+        rows = [r for group in ordered for r in group]
+        self.assertEqual(len(set(rows)), 4800)
+        self.assertEqual(Counter((shape(t), t[17], a) for t, a in rows),
+                         Counter({("+".join(map(str, s)), h, a): 40
+                                  for s in TRAIN for h in "123" for a in LETTERS}))
+        self.assertFalse(reserved.intersection(mapping(t) for t, _ in rows))
+        self.assertEqual(["".join(sorted(t[17] for t, _ in group)) for group in ordered],
+                         ["1"*48]*33 + ["1"*16+"2"*32] + ["2"*48]*32
+                         + ["2"*32+"3"*16] + ["3"*48]*33)
