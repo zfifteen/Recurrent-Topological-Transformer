@@ -80,8 +80,8 @@ changes which transitions are available to the steering map. Ordering training
 questions by hop count in RTT still supervises just the final answer.
 
 Neither study tests the specific sparse support comparison in the
-[RTT protocol](retrieval.md#step-2-conditional-on-a-pass-and-report).
-Does reselecting three earlier keys on each of eight passes improve
+[two-hop RTT protocol](two-hop.md).
+Does reselecting five earlier keys on each of four passes improve
 unseen accuracy over a fixed content-independent schedule that also
 changes the keys and guarantees full direct coverage? RTT also requires
 a gain over a separately trained frozen-support model and over replaying

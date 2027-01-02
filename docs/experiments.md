@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Run record](run-template.md) · [Roadmap](roadmap.md)
 
-**Active protocol.** Use the [retrieval gate and central test](retrieval.md). The scheduling plans below are paused and their test split stays locked.
+**Active protocol.** Use the [two-hop protocol and its stop rule](two-hop.md). The scheduling plans below are paused and their test split stays locked.
 
 The current code runs the structural checks in Stage 0 and generates the [Stage 2 scheduling data](scheduling.md). The [readout pilot](routing-pilot.md) compares routes on validation examples with a frozen RTT block. The [trainable block check](tiny-training.md) uses training rows exclusively. The [trained validation comparison](trained-routing.md) overrides routes at fixed learned weights. The [six-key comparison](conflict-links.md) checks whether seeing more conflicts improves learning on omitted training pairs. The [dense message experiment](match-mass.md) tests whether attention on earlier identical letters helps and how much of the change in answers a fixed margin shift reproduces. The [fitting check](fit-loss.md) measures whether each binary model reduced loss on its own targets before interpreting transfer. The eight-cell training study remains open. Record decisions before evaluating on the held-out set.
 

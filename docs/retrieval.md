@@ -9,7 +9,8 @@ Step 1 failed. We stopped without diagnostics or a routing comparison.
 The subsequent [approved development diagnostic](retrieval-diagnostic.md)
 tested familiar structures and held out written mappings. It preserves
 this failure. [Stage C](retrieval-reliability.md#result) failed to
-select a reliable recipe. Confirmation and routing remain stopped.
+select a reliable recipe. Three-hop work is paused. The later
+[two-hop study](two-hop.md) stopped at seven of ten passes.
 
 ## Gate result
 
@@ -146,7 +147,7 @@ If learned routing beats a changing schedule that sees every earlier
 position, a frozen policy and unrelated routes at the same weights,
 we gain evidence that choosing communication for the problem adds capability.
 
-**Draft only. No routing is authorized.** Require the
+**Historical eight-pass draft, superseded by the [two-hop protocol](two-hop.md).** Require the
 [reliability decision and confirmation](retrieval-reliability.md), a
 report to Fate and separate approval of the design and CPU budget.
 Use the winning frozen recipe from the gate, the same ten seeds 301 to

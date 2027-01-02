@@ -8,24 +8,21 @@ Learning multi-step retrieval with full access would let us test whether rearran
 
 **Claim under test.** A model can become more capable by learning to rearrange how its parts communicate, while its weights stay the same.
 
-**Stopped after [Stage C](retrieval-reliability.md#result).** Longer
-mixed training passed two of three development seeds, cumulative training
-one. Neither met the three-seed requirement. No confirmation recipe
-was frozen and no further diagnostics are authorized. The original
-[failed gate](retrieval.md#gate-result) and all results stand.
+**Stopped at the [two-hop gate](two-hop.md#gate-result).** Seven of
+ten seeds reached 90% on both hops at both final checkpoints. Eight
+were required. No tuning, timing run or routing comparison. The routing
+claim is untested.
 
-### Conditional sequence on hold
+We changed the task before obtaining any retrieval routing result.
+The second lookup uses the first answer. Mixed development runs kept
+two-hop performance after learning it while three hops proved unstable.
+The [original gate](retrieval.md#gate-result) and [Stage C](retrieval-reliability.md#result)
+remain failed. Three-hop training is paused.
 
-1. [Confirmation](retrieval-reliability.md#conditional-confirmation)
-   required a winning Stage C recipe. Its condition failed. Do not use
-   seeds 301 through 310 or draw the new panel.
-2. [Step 2](retrieval.md#step-2-conditional-on-a-pass-and-report) is an
-   unexecuted draft. Compare adaptive routes primarily with a changing,
-   prompt-independent schedule, secondarily with frozen supports. Require
-   both gains and a same-weight replay gain. The eight-pass cost estimate
-   exceeds the old budget. Separate approval is required.
-3. Only with support, compare one shared block against four separate
-   blocks, add triangle messages, then return to scheduling.
+The [conditional routing protocol](two-hop.md#routing-conditional-on-gate-and-timing-450-cpu-minutes)
+uses five earlier keys, four passes and an adaptive versus scheduled
+primary comparison. Its prerequisite failed. The old eight-pass design
+is historical. Do not advance either protocol without new direction.
 
 **Paused.** All scheduling fits, shuffle rankings, edge order, mixed-order
 training and learning-rate taper. Preserve [all fits](fit-loss.md),

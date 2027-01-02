@@ -2,6 +2,22 @@
 
 ## 2027-01-02
 
+### Two-hop gate stopped one seed short
+
+The routing claim remains untested. We [switched to two hops](docs/two-hop.md)
+for #1 and #19 after reviewing development stability and before any retrieval
+routing result. Seven of ten seeds passed both hops at 56,000 and 64,000.
+Eight were required. Final full-attention means were 99.98% and 82.91%.
+No adaptive timing, routing or tuning ran. The three-hop failures stand.
+Archived three-hop training loss for mixed seed 105 rose from below
+0.000001 to 4.68 in three updates and stayed high through 72,000.
+
+Plan 9d7d760, gate code 919056e, results d153f74. Fresh worktree at
+d9e578e on Apple M1 Max, macOS 27.3.1 arm64, `/usr/local/bin/python`
+3.13.0, NumPy 2.3.5 and PyTorch 2.10.0. All 145 local tests passed.
+80.46 CPU minutes including record checks. Energy unmeasured. The
+scheduling test remains locked. #19's cross-host question stays open.
+
 ### Stage C stopped before confirmation
 
 No reliable recipe emerged for testing whether choosing routes improves

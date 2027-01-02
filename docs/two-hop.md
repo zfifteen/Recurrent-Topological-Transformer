@@ -2,6 +2,55 @@
 
 Two hops can test whether changing communication helps the model use the first lookup to choose the second at fixed weights.
 
+## Gate result
+
+**Seven of ten seeds met the learning rule. Eight were required.** The
+routing claim remains untested on this task. Full attention averaged
+99.96% and 82.68% on one and two hops at 56,000 updates, then 99.98%
+and 82.91% at 64,000. All seeds cleared one hop at both checkpoints.
+Seeds 302, 304 and 306 missed two hops at both. All fits completed.
+We stopped before the 200-update timing run. No sparse model, replay
+intervention or tuning run was started.
+
+Each entry gives one-hop / two-hop correct out of 1,280 per hop.
+The two bold columns decide the gate. Both counts in both columns
+must reach 1,152. [Raw counts](../examples/two-hop-gate.json) include
+the controls and passing seeds.
+
+| Seed | 8k | 16k | 24k | 32k | 40k | 48k | **56k** | **64k** | Pass |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 301 | 1277/210 | 1241/1253 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | Yes |
+| 302 | 1277/197 | 1279/174 | 1271/180 | 1277/239 | 1278/825 | 1280/935 | 1280/935 | 1280/962 | No |
+| 303 | 1167/176 | 1185/195 | 1280/195 | 1280/197 | 1280/159 | 1279/210 | 1275/1234 | 1280/1280 | Yes |
+| 304 | 1280/185 | 1279/203 | 1280/178 | 1280/180 | 1274/211 | 1280/540 | 1280/556 | 1280/548 | No |
+| 305 | 1279/220 | 1275/1263 | 1277/1280 | 1280/1280 | 1280/1280 | 1278/1274 | 1280/1280 | 1278/1249 | Yes |
+| 306 | 1274/181 | 1280/183 | 1280/191 | 1279/175 | 1280/184 | 1280/184 | 1280/178 | 1280/173 | No |
+| 307 | 1255/901 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | Yes |
+| 308 | 1280/193 | 1278/1277 | 1234/1262 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | Yes |
+| 309 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | Yes |
+| 310 | 1278/1265 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | 1280/1280 | Yes |
+
+| Control, in record order | One hop | Two hops |
+| --- | ---: | ---: |
+| Return start | 0% | 0% |
+| First target | 100% | 0% |
+| One backward step | 0% | 0% |
+| Two backward steps | 0% | 20% |
+| Two backward if any self-link, otherwise one | 0% | 0% |
+| Two backward if exactly one self-link, otherwise one | 0% | 0% |
+| Uniform | 12.50% | 12.50% |
+| Exclude start | 14.29% | 14.29% |
+| Exclude visited letters | 14.29% | 16.67% |
+| Also exclude self-links | 16.38% | 19.67% |
+
+The reverse two-step rule succeeds on four-cycles. The elimination
+rows are exact uniform expectations, with partial information supplied.
+The seven passing runs demonstrate that the dense model can solve the
+task on this panel. The observed failures concern training reliability.
+No adaptive contrast was observed, so neither routing decision applies.
+The three-hop record used a different split, training budget and target
+mix. Its two-hop scores are context, not a matched treatment comparison.
+
 ## Plan committed before any two-hop routing result
 
 We changed the target after inspecting development learning curves,
@@ -137,3 +186,32 @@ strictly after first crossing in each run gives 3 for A, 52 for mixed B
 including C1 continuations and 9 for C2. All 64 remained above 90%.
 This tally excludes replacement curricula which dropped earlier hops.
 It is descriptive evidence used for task selection.
+
+## Verification and reproduction
+
+[Plan 9d7d760](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/9d7d760)
+preceded the training instrument at 919056e, decision code at 83f1d4c
+and [counts at d153f74](https://github.com/zfifteen/Recurrent-Topological-Transformer/commit/d153f74).
+Started from d9e578e in an isolated worktree on Apple M1 Max arm64,
+macOS 27.3.1, `/usr/local/bin/python` 3.13.0, NumPy 2.3.5 and
+PyTorch 2.10.0. Five independent single-thread processes at a time.
+Training and scoring used 4,824.47 CPU seconds. With tabulation and
+record checks the measured total was 4,827.42 seconds (80.46 CPU
+minutes of 100). Energy unmeasured. This is one host. [Issue #19](https://github.com/zfifteen/Recurrent-Topological-Transformer/issues/19)
+reports differences when retraining earlier recipes on Linux. Their
+cause remains unresolved.
+
+Verified all 80 model and Adam checkpoints and 640,000 pre-update loss
+rows locally. Recounted 204,800 predictions against independent walks
+over the raw source-target pairs. The archive includes cumulative digests
+of ordered training examples in each checkpoint. No scheduling test
+scoring. The following records the completed commands in a fresh output
+directory. The stop rule remains in effect. CI does not launch these fits.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+for seed in 301 302 303 304 305 306 307 308 309 310; do
+  python -c "from rtt_train.two_hop import gate; gate($seed)"
+done
+python -c 'import json; from rtt_train.two_hop_report import gate_report; print(json.dumps(gate_report(), indent=2))'
+```
