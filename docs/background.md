@@ -61,3 +61,28 @@ For later work on converting pretrained models, see the [retrofit studies, publi
 ## What would change our minds?
 
 If an ordinary recurrent model predicts just as well at the same cost, there is little reason to build a more expensive controller. If simple edge statistics predict the same errors, use them. If the effect vanishes after matching which evidence remains available, information access is a more plausible explanation than loop structure.
+
+## Looped transformers on graph walks
+
+[Sesodia, Sock, Torr and Schroeder de Witt, *Inside the Loop*](https://arxiv.org/abs/2610.24135v2)
+study shuffled edges of a directed cycle. At a fixed effective depth, tying
+layers changed how reliably traversal was learned under their training
+recipe. Probes and interventions show intermediate nodes becoming readable
+at different depths as the loop budget changes. Their width-256, eight-head
+models use blocks of several layers and iteration embeddings. Their
+thresholds do not predict how many passes a single shared RTT layer needs.
+
+[Wu, Hu and Zhang, *Shared Weights, Selected Computations*](https://arxiv.org/abs/2609.39892v1)
+show that a graph walker can stay put or advance by different amounts per
+loop. They steer a frozen loop by transforming its incoming state and
+switch transitions by patching attention patterns. Intermediate supervision
+changes which transitions are available to the steering map. Ordering training
+questions by hop count in RTT still supervises just the final answer.
+
+Neither study tests the specific sparse support comparison in the
+[RTT protocol](retrieval.md#step-2-conditional-on-a-pass-and-report).
+Does reselecting three earlier keys each pass improve unseen accuracy
+against separately training with the first selection frozen, and does
+replaying another prompt's selections hurt at the adaptive model's own
+weights? That comparison still requires a learnable task and approval.
+The [development diagnostic](retrieval-diagnostic.md) uses dense attention throughout.
