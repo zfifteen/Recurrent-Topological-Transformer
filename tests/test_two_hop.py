@@ -46,3 +46,22 @@ class TwoHopTests(TestCase):
             self.assertEqual(report["successes"], list(range(303,311)))
             counts[310][56000][0] = 1151
             self.assertFalse(gate_report()["passed"])
+
+    def test_confirmed_record(self):
+        import json
+        from pathlib import Path
+        from rtt_train.two_hop import SEEDS, STEPS
+        data = json.loads(Path("examples/two-hop-gate.json").read_text())
+        self.assertEqual(set(data["hits"]), set(map(str, SEEDS)))
+        successes = []
+        for seed in SEEDS:
+            results = data["hits"][str(seed)]
+            self.assertEqual(set(results), set(map(str, STEPS)))
+            for counts in results.values():
+                self.assertEqual(len(counts), 2)
+                self.assertTrue(all(0 <= n <= 1280 for n in counts))
+            if all(10*n >= 9*1280 for step in ("56000","64000") for n in results[step]):
+                successes.append(seed)
+        self.assertEqual(successes, data["successes"])
+        self.assertEqual(data["passed"], len(successes) >= 8)
+        self.assertEqual(successes, [301,303,305,307,308,309,310])
