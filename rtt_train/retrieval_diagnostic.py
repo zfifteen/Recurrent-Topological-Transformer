@@ -175,8 +175,8 @@ def mapping(t):
     return "".join(y for _, y in sorted(zip(t[:16:2], t[1:16:2])))
 
 
-def written_panel():
-    rng = Random(7302)
+def written_panel(seed=7302, excluded=frozenset()):
+    rng = Random(seed)
     panel, reserved = [], set()
     shifts = [str.maketrans(LETTERS, LETTERS[i:] + LETTERS[:i]) for i in range(8)]
     for shape in TRAIN:
@@ -185,7 +185,7 @@ def written_panel():
             t = prompt(rng, shape, 1, "A")
             orbit = [t.translate(shift) for shift in shifts]
             keys = set(map(mapping, orbit))
-            if len(keys) != 8 or keys & reserved:
+            if len(keys) != 8 or keys & reserved or keys & excluded:
                 continue
             groups += 1
             reserved.update(keys)
