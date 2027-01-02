@@ -123,8 +123,8 @@ All intervals are paired two-sided Student t intervals over seeds,
 conditional on the selected graphs and assignments. The seed split uses
 ten evaluation seeds. Other contrasts average within each of 20 seeds.
 The controls are exploratory and the intervals are pointwise. No new
-graphs were tested. A direct next test is to retrain on reordered versions
-of the same graphs and measure whether the ranking follows the order.
+graphs were tested. The [retraining experiment](reordered.md) tests both orders
+on the same seeds and assignments.
 
 ## Reproduce
 

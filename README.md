@@ -38,7 +38,7 @@ In the [scheduling experiment](docs/scheduling.md), the model decides whether a 
 
 **Does the model fit real answers more easily?** In [420 matched training fits](docs/crossed.md), true labels beat the average shuffle on ten of twenty seeds in each batch. The mean gaps were +0.03 and -3.32 percentage points.
 
-**Edge order changed the answers.** On the [same training graphs](docs/shuffle-structure.md), reversing the edge list brought accuracy back to about 50%. Renaming the meetings left both answer logits unchanged.
+**Edge order changed the answers.** On the [same training graphs](docs/shuffle-structure.md), reversing the edge list brought accuracy back to about 50%. Renaming the meetings left both answer logits unchanged. [Retraining on the reversed lists](docs/reordered.md) restored accuracy there and brought the original lists back to chance.
 
 **The same local counts can hide different global structures.** Two [seven-position networks](docs/matched-example.md) have identical incoming and outgoing link counts at every position. Both have 15 links and 10 triangles. One has two independent unfilled loops. The other has one.
 

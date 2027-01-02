@@ -2,6 +2,15 @@
 
 ## 2027-01-01
 
+### Accuracy followed the edge order used in training
+
+For #17 and #1, [420 reversed-list fits](docs/reordered.md) on the same
+20 seeds restored true-label accuracy to 72.58% and 69.84% on reversed
+lists. Those weights scored 49.61% and 49.22% on the original lists.
+The easiest shuffled assignments did not reliably repeat across seeds
+even within one order. Next test mixed-order training on a third order
+with the same update budget. The held-out test remains locked.
+
 ### Changing how the same graph is written erased the fitting gain
 
 For #17 and #1 we [tested all 420 weight sets](docs/shuffle-structure.md).
