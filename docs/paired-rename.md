@@ -89,3 +89,16 @@ timings. Compare costs per attempt and per correct answer separately
 from accuracy. Time is machine and load dependent. The Mac power meter
 requires superuser access. Energy is unmeasured. Make no energy or
 efficiency claim.
+
+## Drift check before execution
+
+1. Yes. Fate directly specified this [two-hop sequence](#decision-before-training)
+   for this run, replacing the separate dense continuation plan.
+2. Yes for the directed sparse comparison (rung 3). The dense stage is
+   its prerequisite. Rung 2, gaining a skill by training routes alone,
+   stays open. Neither stage here settles that question.
+3. Yes. A reliable dense baseline lets us test the fixed-weight
+   dependence of any independently trained sparse advantage.
+4. Yes. Decision and limits committed at 4744e4b. No live run or saved
+   progress for these fits. Dense 0 of 6,000 CPU seconds used, sparse
+   0 of 27,000 used. No authorization to repeat either stage.
